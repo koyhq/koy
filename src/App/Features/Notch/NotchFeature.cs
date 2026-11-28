@@ -175,6 +175,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         StartOsdServices();
         StartNotifications();
+        StartTaskReminders();
 
         UpdateStatus.Changed += OnUpdateStatusChanged;
         // Özellik yeniden kurulduğunda (ayar değişimi) denetim sonucu zaten gelmiş olabilir.
@@ -1076,6 +1077,22 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             s_updateCardPolicy.Dismiss(_cardVersion);
     }
 
+    // Saatli görev hatırlatması: tek zamanlayıcı, sıradaki vakte kurulu; saatli görev yokken maliyeti sıfır (bkz. TaskReminderService).
+    private TaskReminderService? _taskReminders;
+
+    private void StartTaskReminders()
+    {
+        if (_windowStates.Count == 0 || _taskReminders is not null || Application.Current?.Dispatcher is not { } dispatcher)
+            return;
+
+        _taskReminders = new TaskReminderService(
+            services.Tasks,
+            () => (_windowStates.Values.FirstOrDefault(s => s.Monitor.IsPrimary) ?? _windowStates.Values.FirstOrDefault())?.ViewModel,
+            () => _focusAssistService?.IsDoNotDisturb ?? false,
+            dispatcher);
+        _taskReminders.Start();
+    }
+
     // ---- Windows bildirimleri çentikte (#64) ----
     // Paketsiz süreçte olay yok; dinleyici bildirim listesini yoklar. Yalnız ayar açıkken, en az bir çentik varken ve
     // izin Allowed iken kurulur; Stop'ta zamanlayıcı sökülür (AGENTS #5). Kart yalnız birincil ekranın çentiğinde çıkar.
@@ -1286,6 +1303,8 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         StopWaitingForCollapse();
         DetachCardOsd();
         StopNotifications();
+        _taskReminders?.Dispose();
+        _taskReminders = null;
         VoiceReplyWindow.CloseCurrent();
         _edgePeekTimer?.Stop();
         _edgePeekTimer = null;

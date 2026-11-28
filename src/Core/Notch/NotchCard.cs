@@ -4,7 +4,9 @@ namespace Koy.Core.Notch;
 public enum NotchCardKind
 {
     Update,
-    Notification
+    Notification,
+    /// <summary>Saatli odak görevinin vakti geldi; birincil düğme "Tamamla".</summary>
+    TaskReminder
 }
 
 /// <summary>

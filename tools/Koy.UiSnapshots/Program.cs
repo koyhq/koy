@@ -942,6 +942,22 @@ public static class Program
         ShotNotch(set, name("kapali-gizlilik"), expanded: false);
         set.Vm.Dispose();
 
+        // Saatli görev hatırlatması: "Tamamla" düğmeli kart (TaskReminderService ile aynı kart modeli).
+        set = MakeNotch(music: false);
+        set.Vm.Osd.ShowCard(
+            new Koy.Core.Notch.NotchCard(Koy.Core.Notch.NotchCardKind.TaskReminder, Sample.T("Sunumu gönder", "Send the slides"), "",
+                Sample.T("Tamamla", "Complete"), Header: Sample.T("Hatırlatma · 14:30", "Reminder · 14:30")),
+            TimeSpan.FromMinutes(5));
+        Flush();
+        // Kart boyutu ShotNotch'ta yok: şekil elle kart ölçüsüne getirilir.
+        var cardShape = (Koy.App.Features.Notch.NotchShape)set.Window.FindName("Notch");
+        cardShape.Width = Koy.Core.Notch.NotchLayout.CardWidth;
+        cardShape.Height = Koy.Core.Notch.NotchLayout.CardHeight;
+        cardShape.CornerRadius = Koy.Core.Notch.NotchSizePolicy.CardPinnedRadius;
+        Settle();
+        RenderElement((FrameworkElement)set.Window.Content, Koy.Core.Notch.NotchLayout.CanvasWidth, Koy.Core.Notch.NotchLayout.CanvasHeight, name("hatirlatma-karti"));
+        set.Vm.Dispose();
+
         // Halka pil ve gün/saat (#63): %43, düşük pil, şarjda, pilsiz kasa, zamanlayıcı, Peek, İngilizce.
         var ring = Koy.Core.Notch.IdleDisplayMode.RingClockDay;
         set = MakeNotch(music: false, idleMode: ring, power: new FakePower(43));

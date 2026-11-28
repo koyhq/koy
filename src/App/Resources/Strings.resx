@@ -4035,5 +4035,11 @@
   <data name="TabSelected" xml:space="preserve">
     <value>Selected</value>
   </data>
+  <data name="TaskReminderHeader" xml:space="preserve">
+    <value>Reminder · {0}</value>
+  </data>
+  <data name="TaskReminderComplete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
 </root>
 
