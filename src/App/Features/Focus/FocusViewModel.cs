@@ -100,6 +100,10 @@ public sealed partial class FocusViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _runningText = "";
 
+    /// <summary>Çalışan zamanlayıcının halka ilerlemesi (0..1); Grafit'te ikinci etkinlik kabarcığı çizer.</summary>
+    [ObservableProperty]
+    private double _runningProgress;
+
     /// <summary>Ana'daki satır ("Odak · 18 dk kaldı").</summary>
     [ObservableProperty]
     private string _homeLine = "";
@@ -197,13 +201,14 @@ public sealed partial class FocusViewModel : ObservableObject, IDisposable
         IsRunning = _timers.IsRunning(Selected);
         CanEditCountdown = _timers.Countdown.State != CountdownState.Running;
         SubText = BuildSubText();
-        Progress = BuildProgress(reading);
+        Progress = BuildProgress(Selected, reading);
         SessionsText = _timers.Pomodoro.CompletedWorkSessions.ToString(System.Globalization.CultureInfo.CurrentCulture);
         CountdownDurationText = DurationFormat.Countdown(_timers.Countdown.Duration);
 
         var running = _timers.Running;
         HasRunning = running is not null;
         RunningText = running is { } r ? FormatReading(r) : "";
+        RunningProgress = running is { } rp ? BuildProgress(rp.Kind, rp) : 0;
         HomeLine = running is { } h ? BuildHomeLine(h) : "";
 
         if (structural)
@@ -227,9 +232,9 @@ public sealed partial class FocusViewModel : ObservableObject, IDisposable
         };
     }
 
-    private double BuildProgress(FocusReading reading)
+    private double BuildProgress(FocusKind kind, FocusReading reading)
     {
-        switch (Selected)
+        switch (kind)
         {
             case FocusKind.Focus or FocusKind.Break:
             {

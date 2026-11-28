@@ -85,7 +85,31 @@ public class NotchShape : ContentControl
         if (_geometry is not null && Background is not null)
             drawingContext.DrawGeometry(Background, null, _geometry);
 
+        // Grafit (Windows 11): içte 1 px üst ışık (%10) ve altta çok hafif yansıma (%3). Kalem şeklin kenarında,
+        // yarısı klibin dışında kalır; yay her karede şekli değiştirdiği için fırça boyuta göre kurulur. Efekt yok.
+        if (_geometry is not null && NotchLook.GetDepth(this) && ActualHeight > 6)
+            drawingContext.DrawGeometry(null, EdgePen(ActualHeight), _geometry);
+
         base.OnRender(drawingContext);
+    }
+
+    private static Pen EdgePen(double height)
+    {
+        var edge = 3 / height;
+        var brush = new LinearGradientBrush
+        {
+            MappingMode = BrushMappingMode.Absolute,
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(0, height),
+        };
+        brush.GradientStops.Add(new GradientStop(NotchLook.RaisedLight, 0));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0xFF, 0xFF, 0xFF), Math.Min(0.5, edge)));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0xFF, 0xFF, 0xFF), Math.Max(0.5, 1 - edge)));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x08, 0xFF, 0xFF, 0xFF), 1));
+        brush.Freeze();
+        var pen = new Pen(brush, 2);
+        pen.Freeze();
+        return pen;
     }
 
     protected override HitTestResult? HitTestCore(PointHitTestParameters hitTestParameters)

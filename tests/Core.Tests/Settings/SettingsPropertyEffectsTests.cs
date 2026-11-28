@@ -19,7 +19,7 @@ public class SettingsPropertyEffectsTests
         "ClipboardHistoryEnabled", "SearchSourcesVersion",
         "ClockHourFormat", "ClockShowSeconds", "ClockShowWeekNumber", "ClockFirstDayOfWeek", "ClockCustomDateFormat",
         "ClockShowDate", "ClockSecondTimeZoneId", "TemperatureUnit", "WindSpeedUnit", "NetworkSpeedUnit",
-        "NotchFollowsMaterial", "MiddleClickAction", "WheelAction", "HideWindowsTaskbar",
+        "NotchFollowsMaterial", "MiddleClickAction", "WheelAction", "HideWindowsTaskbar", "NotchGraphiteDesign",
     };
 
     private static bool IsSettingsBacked(string name) =>
@@ -105,6 +105,6 @@ public class SettingsPropertyEffectsTests
         Assert.Equal(44, SettingsPropertyEffects.NotSaved.Count);
         Assert.Equal(21, SettingsPropertyEffects.AppliesTheme.Count);
         Assert.Equal(9, SettingsPropertyEffects.DockExtraNames.Count);
-        Assert.Equal(65, SettingsPropertyEffects.RebuildsNotch.Count);
+        Assert.Equal(66, SettingsPropertyEffects.RebuildsNotch.Count);
     }
 }

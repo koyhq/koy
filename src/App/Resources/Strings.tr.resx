@@ -2841,6 +2841,12 @@
   <data name="NotchStyleFloating" xml:space="preserve">
     <value>Yüzen</value>
   </data>
+  <data name="NotchGraphiteTitle" xml:space="preserve">
+    <value>0.3 görünümü (önizleme)</value>
+  </data>
+  <data name="NotchGraphiteDesc" xml:space="preserve">
+    <value>Grafit Ada: yüzen ada, kabarık karolar ve geri sekmeyen sakin bir yay. Henüz bitmedi; kapatınca bugünkü çentik geri gelir.</value>
+  </data>
   <data name="DockItemChangeIcon" xml:space="preserve">
     <value>Simgeyi değiştir...</value>
   </data>

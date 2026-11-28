@@ -377,6 +377,10 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private NotchStyleMode _notchStyle = NotchStyleMode.Pinned;
 
+    /// <summary>0.3 Grafit Ada çentik görünümü (önizleme, varsayılan kapalı).</summary>
+    [ObservableProperty]
+    private bool _notchGraphiteDesign;
+
     [ObservableProperty]
     private bool _musicShowWaveform = true;
 
@@ -1346,6 +1350,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             NotchCollapsedBackground = s.Notch.CollapsedBackground;
             IdleDisplayMode = s.Notch.IdleDisplay;
             NotchStyle = s.Notch.Style;
+            NotchGraphiteDesign = s.Notch.GraphiteDesign;
             NotchOpenBehavior = s.Notch.OpenBehavior;
             NotchOpenDelayMs = NearestDelay(s.Notch.OpenDelayMs);
             NotchCloseDelayMs = NearestDelay(s.Notch.CloseDelayMs);
@@ -1784,6 +1789,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 NotificationsHideBody = NotchNotificationsHideBody,
                 IdleDisplay = IdleDisplayMode,
                 Style = NotchStyle,
+                GraphiteDesign = NotchGraphiteDesign,
                 OpenBehavior = NotchOpenBehavior,
                 OpenDelayMs = NotchOpenPolicy.ClampDelay(NotchOpenDelayMs),
                 CloseDelayMs = NotchOpenPolicy.ClampDelay(NotchCloseDelayMs),

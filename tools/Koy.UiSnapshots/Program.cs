@@ -106,6 +106,8 @@ public static class Program
                 RenderUninstall(outDir, prefix, theme);
             else if (scene == "centik")
                 RenderCentik(outDir, prefix, theme);
+            else if (scene == "grafit")
+                RenderGraphite(outDir, prefix, theme);
             else if (scene == "muzik-sarma")
                 RenderScrubScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
             else if (scene == "geri-al")
@@ -118,6 +120,8 @@ public static class Program
                 RenderEffectVideos(outDir, Arg(args, "--preset"), int.TryParse(Arg(args, "--fps"), out var fps) && fps is >= 1 and <= 30 ? fps : 15);
             else if (scene == "efekt-cpu")
                 MeasureEffects();
+            else if (scene is "grafit-olcum" or "klasik-olcum")
+                MeasureNotchMotion(outDir, graphite: scene == "grafit-olcum");
             else if (scene == "muzik-kayit")
                 MusicPromoRecorder.Record(outDir, prefix + "-" + theme, MakeMusicNotchForRecording);
             else if (scene == "sozler-canli")
@@ -363,6 +367,108 @@ public static class Program
         }
     }
 
+    /// <summary>
+    /// 0.3 Grafit Ada çentiği (<c>--scene grafit</c>): aynı durumlar bayrak kapalı (<c>klasik-*</c>) ve açık (<c>grafit-*</c>)
+    /// çizilir, öncesi/sonrası yan yana bakılır. Sonda Windows 10 düz görünümü (<c>grafit-win10-*</c>) ve Koy › Çentik › Davranış
+    /// sayfasındaki bayrak satırı.
+    /// </summary>
+    private static void RenderGraphite(string outDir, string prefix, string theme)
+    {
+        string Name(string n) => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png");
+        foreach (var (graphite, look) in new[] { (false, "klasik"), (true, "grafit") })
+            RenderGraphiteStates(graphite, n => Name($"{look}-{n}"));
+
+        var realBuild = Koy.App.Features.Notch.NotchGraphiteResources.OsBuild;
+        try
+        {
+            Koy.App.Features.Notch.NotchGraphiteResources.OsBuild = 19045;
+            var flat = MakeNotch(music: true, graphite: true);
+            flat.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.Home);
+            flat.Vm.ShowHomePageCommand.Execute(Koy.Core.Notch.NotchHomePage.Music);
+            Flush();
+            ShotNotch(flat, Name("grafit-win10-muzik"), expanded: true);
+            flat.Vm.ShowHomePageCommand.Execute(Koy.Core.Notch.NotchHomePage.Home);
+            Flush();
+            ShotNotch(flat, Name("grafit-win10-ana"), expanded: true);
+            flat.Vm.Dispose();
+        }
+        finally
+        {
+            Koy.App.Features.Notch.NotchGraphiteResources.OsBuild = realBuild;
+        }
+
+        var tempDir = Path.Combine(Path.GetTempPath(), "koy-uisnap-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            var store = new SettingsStore(Path.Combine(tempDir, "settings.json"));
+            store.Save(new AppSettings { General = new GeneralSettings { FirstRunCompleted = true }, Appearance = new AppearanceSettings { Material = Material } });
+            var kvm = new KoyWindowViewModel(store);
+            var win = new KoyWindow(kvm);
+            if (win.FindName("ContentScrollViewer") is System.Windows.Controls.ScrollViewer sv)
+                sv.VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Disabled;
+            ((FrameworkElement)win.Content).Measure(new Size(880, double.PositiveInfinity));
+            for (var sub = 0; sub < 3; sub++)
+            {
+                kvm.SelectPage(1);
+                kvm.NotchSubTabIndex = sub;
+                RenderElement((FrameworkElement)win.Content, 880, 1500, Name($"ayar-centik-{sub}"));
+            }
+        }
+        finally
+        {
+            try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    private static void RenderGraphiteStates(bool graphite, Func<string, string> name)
+    {
+        var set = MakeNotch(music: false, graphite: graphite);
+        ShotNotch(set, name("kapali"), expanded: false);
+        set.Vm.ShowVolume(0.62f, false);
+        Flush();
+        ShotNotch(set, name("ses"), expanded: false);
+        set.Vm.Dispose();
+
+        set = MakeNotch(music: false, graphite: graphite);
+        set.Vm.Osd.ShowCard(new Koy.Core.Notch.NotchCard(Koy.Core.Notch.NotchCardKind.Notification,
+            Sample.T("Sunumu gönder", "Send the slides"), Sample.T("Hatırlatma · 14:30", "Reminder · 2:30 PM"),
+            AppName: "Koy"), TimeSpan.FromMinutes(5));
+        Flush();
+        ShotNotch(set, name("kart"), expanded: false);
+        set.Vm.Dispose();
+
+        set = MakeNotch(music: true, graphite: graphite);
+        ShotNotch(set, name("kapali-muzik"), expanded: false);
+        // İki etkinlik: müzik çalarken odak zamanlayıcısı başlar.
+        set.Timers.Toggle(Koy.Core.Timers.FocusKind.Focus);
+        Flush();
+        ShotNotch(set, name("iki-etkinlik"), expanded: false);
+        set.Timers.Toggle(Koy.Core.Timers.FocusKind.Focus);
+
+        set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.Home);
+        set.Vm.Music.SetSpectrumAllowed(true);
+        set.Vm.Music.Spectrum.Push([0.3f, 0.55f, 0.8f, 0.45f, 0.9f, 0.7f, 0.35f, 0.6f, 0.85f, 1f, 0.5f, 0.3f, 0.45f, 0.75f, 0.9f, 0.6f, 0.35f, 0.7f, 0.85f, 0.45f, 0.3f, 0.5f, 0.7f, 0.35f]);
+        set.Vm.ShowHomePageCommand.Execute(Koy.Core.Notch.NotchHomePage.Music);
+        Flush();
+        ShotNotch(set, name("muzik"), expanded: true);
+        set.Vm.ShowHomePageCommand.Execute(Koy.Core.Notch.NotchHomePage.Home);
+        Flush();
+        ShotNotch(set, name("ana"), expanded: true);
+        foreach (var (panel, label) in new[]
+                 {
+                     (Koy.Core.Notch.NotchPanel.Focus, "odak"), (Koy.Core.Notch.NotchPanel.Calendar, "takvim"),
+                     (Koy.Core.Notch.NotchPanel.ControlCenter, "kontrol"), (Koy.Core.Notch.NotchPanel.System, "sistem"),
+                 })
+        {
+            set.Vm.Controller.GoToPanel(panel);
+            Flush();
+            ShotNotch(set, name(label), expanded: true);
+        }
+
+        set.Vm.Dispose();
+    }
+
     /// <summary>Arka plan iş parçacıklarının Dispatcher.Invoke'ları işlensin diye verilen süre boyunca kuyruğu pompalar.</summary>
     private static void PumpFor(TimeSpan duration)
     {
@@ -388,7 +494,7 @@ public static class Program
         bool brightnessSupported = true, bool wideCover = false, Koy.Core.Notch.NotchStyleMode notchStyle = Koy.Core.Notch.NotchStyleMode.Pinned,
         Koy.Core.Notch.IdleDisplayMode idleMode = Koy.Core.Notch.IdleDisplayMode.ClockAndBattery, FakePower? power = null, string? language = null,
         bool clockShowDate = false, string? liveBackground = null, bool liveClock = false, FakeMedia? media = null,
-        Koy.Core.Notch.HomeCard[]? homeCards = null)
+        Koy.Core.Notch.HomeCard[]? homeCards = null, bool graphite = false)
     {
         var settings = new AppSettings
         {
@@ -399,6 +505,7 @@ public static class Program
             Notch = new NotchSettings
             {
                 Style = notchStyle,
+                GraphiteDesign = graphite,
                 IdleDisplay = idleMode,
                 ClockShowDate = clockShowDate,
                 ControlCenterLayout = tileOrder is null ? new AppSettings().Notch.ControlCenterLayout : new Koy.Core.Settings.ValueList<string>(tileOrder),
@@ -524,6 +631,19 @@ public static class Program
     private static void ShotNotch(NotchSet set, string path, bool expanded)
     {
         var shape = (Koy.App.Features.Notch.NotchShape)set.Window.FindName("Notch");
+        if (set.Vm.IsGraphite)
+        {
+            // Grafit: boyut ve köşe görünüm modelinin hedefinden (kart, gösterge, kabarcık dahil), hareket yerleşmiş.
+            set.Window.SettleForSnapshot();
+            shape.Width = set.Vm.TargetWidth;
+            shape.Height = set.Vm.TargetHeight;
+            shape.CornerRadius = set.Vm.TargetCornerRadius;
+            Settle();
+            set.Window.SettleForSnapshot();
+            RenderElement((FrameworkElement)set.Window.Content, Koy.Core.Notch.NotchLayout.CanvasWidth, Koy.Core.Notch.NotchLayout.CanvasHeight, path);
+            return;
+        }
+
         if (expanded)
         {
             shape.Width = Koy.Core.Notch.NotchLayout.ExpandedWidth;
@@ -590,6 +710,186 @@ public static class Program
             host.Close();
             set.Vm.Dispose();
         }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern bool QueryProcessCycleTime(nint process, out ulong cycles);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern bool QueryThreadCycleTime(nint thread, out ulong cycles);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern nint GetCurrentThread();
+
+    /// <summary>
+    /// Çentik açılış/kapanış hareketinin işlemci ve bellek ölçümü (<c>--scene grafit-olcum</c> / <c>klasik-olcum</c>): gerçek
+    /// NotchWindow ekranın üstünde gösterilir (yazılımla çizim, katmanlı pencere), sahte servislerle Ana sayfaya 12 kez açılıp
+    /// kapanır. İşlemci süreç döngü sayacıyla (tek çekirdekte kalibre), animasyonun başından yay durana kadar; bellek özel
+    /// çalışma kümesi. Her görünüm ayrı süreçte ölçülmeli (bellek karşılaştırması). Sonuç <c>out/&lt;scene&gt;.json</c>.
+    /// </summary>
+    private static void MeasureNotchMotion(string outDir, bool graphite)
+    {
+        System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
+
+        // Döngü → ms: tek çekirdekte 400 ms meşgul döngü (TSC sabit hızlı).
+        double cyclesPerMs = 0;
+        var calib = new Thread(() =>
+        {
+            QueryThreadCycleTime(GetCurrentThread(), out var c0);
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var x = 0.0;
+            while (sw.ElapsedMilliseconds < 400)
+                x += Math.Sqrt(x + 1);
+            QueryThreadCycleTime(GetCurrentThread(), out var c1);
+            cyclesPerMs = (c1 - c0) / sw.Elapsed.TotalMilliseconds;
+            GC.KeepAlive(x);
+        });
+        calib.Start();
+        calib.Join();
+
+        // Sahte tanıtıcı (-1): geçici Process nesnesinin tanıtıcısı sonlandırıcıda kapanabilir.
+        var handle = (nint)(-1);
+        double CpuMs()
+        {
+            QueryProcessCycleTime(handle, out var c);
+            return c / cyclesPerMs;
+        }
+
+        static double PrivateMb() => Math.Round(Koy.Platform.Diagnostics.ProcessMemory.GetPrivateWorkingSetBytes() / 1048576.0, 1);
+
+        void Pump(TimeSpan duration)
+        {
+            var frame = new System.Windows.Threading.DispatcherFrame();
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = duration };
+            timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+            timer.Start();
+            System.Windows.Threading.Dispatcher.PushFrame(frame);
+        }
+
+        double IdlePct(TimeSpan duration)
+        {
+            var c0 = CpuMs();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            Pump(duration);
+            return Math.Round((CpuMs() - c0) / sw.Elapsed.TotalMilliseconds * 100, 2);
+        }
+
+        (double Ms, double Pct, int Frames) Animate(Action start, NotchSet set, int minMs = 0)
+        {
+            var frames = 0;
+            void Count(object? s, EventArgs e) => frames++;
+            System.Windows.Media.CompositionTarget.Rendering += Count;
+            var c0 = CpuMs();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            start();
+            // Yay durana kadar (en çok 2 sn); her 5 ms'de kuyruğu boşalt.
+            Pump(TimeSpan.FromMilliseconds(30));
+            while ((set.Window.IsAnimating || sw.ElapsedMilliseconds < minMs) && sw.ElapsedMilliseconds < 2000)
+                Pump(TimeSpan.FromMilliseconds(5));
+            var ms = sw.Elapsed.TotalMilliseconds;
+            var cpu = CpuMs() - c0;
+            System.Windows.Media.CompositionTarget.Rendering -= Count;
+            return (Math.Round(ms), Math.Round(cpu / ms * 100, 1), frames);
+        }
+
+        // Prizde: pilde "pil tasarrufunda hareketi azalt" yayı atlatır, ölçülecek hareket kalmaz.
+        var set = MakeNotch(music: false, graphite: graphite, power: new FakePower(86, ac: true));
+        set.Window.Show();
+        Pump(TimeSpan.FromSeconds(4));
+        var results = new Dictionary<string, object>
+        {
+            ["look"] = graphite ? "grafit" : "klasik",
+            ["cyclesPerMs"] = Math.Round(cyclesPerMs),
+            ["refreshHz"] = Math.Round(1000.0 / Math.Max(1, MeasureFrameMs())),
+            ["idleCollapsedCpuPct"] = IdlePct(TimeSpan.FromSeconds(5)),
+            ["idleCollapsedPrivateMb"] = PrivateMb(),
+        };
+
+        var opens = new List<(double Ms, double Pct, int Frames)>();
+        var closes = new List<(double Ms, double Pct, int Frames)>();
+        var openIdle = new List<double>();
+        double openMb = 0;
+        for (var i = 0; i < 13; i++)
+        {
+            opens.Add(Animate(() => set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.Home), set));
+            Pump(TimeSpan.FromMilliseconds(400));
+            openIdle.Add(IdlePct(TimeSpan.FromSeconds(2)));
+            openMb = Math.Max(openMb, PrivateMb());
+            closes.Add(Animate(() => set.Vm.Controller.OnClick(), set));
+            Pump(TimeSpan.FromMilliseconds(600));
+        }
+
+        // İlk tur ısınma (JIT, ilk yerleşim): ortalamaya katılmaz.
+        static object Summary(List<(double Ms, double Pct, int Frames)> list)
+        {
+            var warm = list.Skip(1).ToList();
+            var sorted = warm.Select(x => x.Pct).OrderBy(x => x).ToList();
+            return new Dictionary<string, object>
+            {
+                ["meanPct"] = Math.Round(warm.Sum(x => x.Pct * x.Ms) / warm.Sum(x => x.Ms), 1),
+                ["medianPct"] = sorted[sorted.Count / 2],
+                ["p90Pct"] = sorted[(int)(sorted.Count * 0.9)],
+                ["medianMs"] = warm.Select(x => x.Ms).OrderBy(x => x).ElementAt(warm.Count / 2),
+                ["meanFps"] = Math.Round(warm.Average(x => x.Frames / (x.Ms / 1000)), 1),
+                ["first"] = new[] { list[0].Ms, list[0].Pct },
+            };
+        }
+
+        results["open"] = Summary(opens);
+        results["close"] = Summary(closes);
+
+        // Temel çizgi: açılış/kapanış animasyonu kapalı (anında), aynı süre penceresinde. Açılışın kendi işi (sayfa
+        // servisleri, ilk yerleşim, simgeler) iki görünümde ortaktır; animasyonun payı = ölçülen − temel.
+        var window = (int)opens.Skip(1).Select(x => x.Ms).OrderBy(x => x).ElementAt(opens.Count / 2);
+        Koy.App.Resources.Motion.Refresh(new AppSettings { Appearance = new AppearanceSettings { Motion = new Koy.Core.Settings.MotionSettings { NotchOpenClose = false, TabTransitions = false } } });
+        var baseOpens = new List<(double Ms, double Pct, int Frames)>();
+        var baseCloses = new List<(double Ms, double Pct, int Frames)>();
+        for (var i = 0; i < 13; i++)
+        {
+            baseOpens.Add(Animate(() => set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.Home), set, window));
+            Pump(TimeSpan.FromMilliseconds(400));
+            baseCloses.Add(Animate(() => set.Vm.Controller.OnClick(), set, window));
+            Pump(TimeSpan.FromMilliseconds(600));
+        }
+
+        Koy.App.Resources.Motion.Refresh(new AppSettings());
+        results["baselineOpen"] = Summary(baseOpens);
+        results["baselineClose"] = Summary(baseCloses);
+        static double Mean(object summary) => (double)((Dictionary<string, object>)summary)["meanPct"];
+        results["animationOnlyOpenPct"] = Math.Round(Mean(results["open"]) - Mean(results["baselineOpen"]), 1);
+        results["animationOnlyClosePct"] = Math.Round(Mean(results["close"]) - Mean(results["baselineClose"]), 1);
+        results["openIdleCpuPct"] = Math.Round(openIdle.Skip(1).Average(), 2);
+        results["openPrivateMbMax"] = openMb;
+        Pump(TimeSpan.FromSeconds(3));
+        results["afterCloseIdleCpuPct"] = IdlePct(TimeSpan.FromSeconds(5));
+        results["afterClosePrivateMb"] = PrivateMb();
+        results["heavyD3d"] = System.Diagnostics.Process.GetCurrentProcess().Modules.Cast<System.Diagnostics.ProcessModule>()
+            .Select(m => m.ModuleName).Where(n => n.StartsWith("d3d9on12", StringComparison.OrdinalIgnoreCase) || n.StartsWith("d3d12", StringComparison.OrdinalIgnoreCase))
+            .Distinct().ToArray();
+
+        set.Window.Close();
+        set.Vm.Dispose();
+        var json = System.Text.Json.JsonSerializer.Serialize(results, IndentedJson);
+        File.WriteAllText(Path.Combine(outDir, (graphite ? "grafit" : "klasik") + "-olcum.json"), json);
+        Console.WriteLine(json);
+    }
+
+    private static readonly System.Text.Json.JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
+
+    // Ekran yenileme aralığı (ms): 400 ms boyunca kare zamanlarının ortalama aralığı.
+    private static double MeasureFrameMs()
+    {
+        var times = new List<TimeSpan>();
+        void Tick(object? s, EventArgs e) => times.Add(((System.Windows.Media.RenderingEventArgs)e).RenderingTime);
+        System.Windows.Media.CompositionTarget.Rendering += Tick;
+        var frame = new System.Windows.Threading.DispatcherFrame();
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
+        timer.Start();
+        System.Windows.Threading.Dispatcher.PushFrame(frame);
+        System.Windows.Media.CompositionTarget.Rendering -= Tick;
+        var distinct = times.Distinct().ToList();
+        return distinct.Count < 2 ? 16.7 : (distinct[^1] - distinct[0]).TotalMilliseconds / (distinct.Count - 1);
     }
 
     /// <summary>Canlı arka plan önayarları: her biri açık çentiğin Ana sayfasında, müzik çalarken (hareketsiz kare).</summary>

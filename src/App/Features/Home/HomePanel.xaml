@@ -1,4 +1,4 @@
-<UserControl x:Class="Koy.App.Features.Home.HomePanel"
+<UserControl xmlns:notch="clr-namespace:Koy.App.Features.Notch" x:Class="Koy.App.Features.Home.HomePanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -70,11 +70,22 @@
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid>
+              <!-- Grafit: kabarık düğme; gölge çizgisi 2 px aşağıda, üstüne düğme çizilince yalnız alt hilal kalır -->
+              <Ellipse x:Name="Shadow" Fill="{x:Static notch:NotchLook.ShadowLine}" Visibility="Collapsed">
+                <Ellipse.RenderTransform>
+                  <TranslateTransform Y="{x:Static notch:NotchLook.ShadowOffset}" />
+                </Ellipse.RenderTransform>
+              </Ellipse>
               <Ellipse x:Name="Hover" Fill="{DynamicResource KoyNotchHover}" Visibility="Collapsed" />
               <Ellipse Fill="{TemplateBinding Background}" />
+              <Ellipse x:Name="Light" Stroke="{x:Static notch:NotchLook.RaisedLightFade}" StrokeThickness="1" Visibility="Collapsed" />
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Grid>
             <ControlTemplate.Triggers>
+              <DataTrigger Binding="{Binding (notch:NotchLook.Depth), RelativeSource={RelativeSource Self}}" Value="True">
+                <Setter TargetName="Shadow" Property="Visibility" Value="Visible" />
+                <Setter TargetName="Light" Property="Visibility" Value="Visible" />
+              </DataTrigger>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter TargetName="Hover" Property="Visibility" Value="Visible" />
               </Trigger>
@@ -92,6 +103,12 @@
           </ControlTemplate>
         </Setter.Value>
       </Setter>
+      <Style.Triggers>
+        <!-- Grafit: zemini olmayan oynatıcı düğmesi kabarık #2A2729 alır (yerel zemin, ör. beyaz oynat, öncelikli kalır) -->
+        <DataTrigger Binding="{Binding (notch:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
+          <Setter Property="Background" Value="{DynamicResource KoyNotchChip}" />
+        </DataTrigger>
+      </Style.Triggers>
     </Style>
 
     <!-- Kart içi düz düğme: yalnız tıklanabilir yüzey -->
@@ -164,7 +181,7 @@
 
   <Grid>
     <!-- ============================== MÜZİK YÜZÜ ============================== -->
-    <Border x:Name="MusicFace" CornerRadius="20" Padding="18" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1"
+    <notch:NotchTile x:Name="MusicFace" CornerRadius="20" Padding="18" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1"
             MouseLeftButtonDown="MusicCard_MouseLeftButtonDown" RenderOptions.BitmapScalingMode="Linear"
             Visibility="{Binding IsMusicPage, Converter={StaticResource BoolToVis}}">
       <Border.Style>
@@ -177,22 +194,49 @@
             <DataTrigger Binding="{Binding Music.HasBackdrop}" Value="True">
               <Setter Property="Background" Value="{Binding Music.BackdropBrush}" />
             </DataTrigger>
+            <!-- 0.3 Grafit: kabarık karo (#1C1B1E); kapak rengi aşağıdaki durgun sızıntıyla gelir. Son tetikleyici, öncekileri ezer. -->
+            <DataTrigger Binding="{Binding (notch:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
+              <Setter Property="Background" Value="{DynamicResource KoyNotchMusicCard}" />
+            </DataTrigger>
           </Style.Triggers>
         </Style>
       </Border.Style>
 
       <Grid>
         <!-- Albüm kapağı stili: kart zemini büyütülmüş kapak; üstüne kart tonu ve koyu perde. Kenarlara kadar uzanır. -->
-        <Border Margin="-18" CornerRadius="20" IsHitTestVisible="False" Background="{Binding Music.TintOverlayBrush}"
-                Visibility="{Binding Music.HasBackdrop, Converter={StaticResource BoolToVis}}">
+        <Border Margin="-18" CornerRadius="20" IsHitTestVisible="False" Background="{Binding Music.TintOverlayBrush}">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Setter Property="Visibility" Value="{Binding Music.HasBackdrop, Converter={StaticResource BoolToVis}}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding (notch:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
           <Border CornerRadius="20" Background="{StaticResource MusicArtworkVeil}" />
         </Border>
 
         <!-- Akan kapak rengi (#182): kart kapaktan boyanıyorsa üç leke yavaşça dolaşır (çalarken, 15 fps).
              Kartta canlı arka plana göre önceliklidir (Burhan, 2026-11-21): o zaman karttaki canlı arka plan çizilmez. -->
-        <Grid Margin="-18" IsHitTestVisible="False" Visibility="{Binding Music.HasTint, Converter={StaticResource BoolToVis}}">
+        <Grid Margin="-18" IsHitTestVisible="False">
+          <Grid.Style>
+            <Style TargetType="Grid">
+              <Setter Property="Visibility" Value="{Binding Music.HasTint, Converter={StaticResource BoolToVis}}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding (notch:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Grid.Style>
           <music:CoverBlobsView Colors="{Binding Music.BlobColors}" IsPlaying="{Binding Music.IsPlaying}" />
         </Grid>
+
+        <!-- 0.3 Grafit: kapak rengi karoya durgun radyal gradyanla sızar (kapağın olduğu soldan). Windows 10'da düz karo. -->
+        <Border Margin="-18" CornerRadius="20" IsHitTestVisible="False" Background="{Binding Music.CoverLeakBrush}"
+                Visibility="{Binding (notch:NotchLook.Depth), RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}" />
 
         <!-- Canlı arka plan (issue #67): kapalıyken (varsayılan) hiçbir şey çizilmez; koyu perde yazıyı korur. -->
         <!-- Kart kapaktan boyanıyorsa (akan kapak rengi varken) kartta canlı arka plan oynamaz: kare de tutulmaz. -->
@@ -467,7 +511,7 @@
           </Grid>
         </Grid>
       </Grid>
-    </Border>
+    </notch:NotchTile>
 
     <!-- ============================== ANA YÜZÜ ============================== -->
     <Grid Visibility="{Binding IsHomePage, Converter={StaticResource BoolToVis}}">
@@ -478,7 +522,7 @@
       </Grid.ColumnDefinitions>
 
       <!-- SOL: Bugün. Gün, hava (konum yoksa "Konum seç"), ince çizgi, sıradaki etkinlik ve sonraki ikisi. -->
-      <Border Grid.Column="0" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="16,14,16,10">
+      <notch:NotchTile Grid.Column="0" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="16,14,16,10">
         <DockPanel LastChildFill="False">
           <TextBlock DockPanel.Dock="Top" Text="{Binding Status.Greeting}" FontSize="12" Foreground="{DynamicResource KoyNotchMuted}" />
           <TextBlock DockPanel.Dock="Top" Text="{Binding Status.DayDate}" FontFamily="{DynamicResource KoyNotchDisplayFont}" FontSize="21" FontWeight="SemiBold"
@@ -554,7 +598,7 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </DockPanel>
-      </Border>
+      </notch:NotchTile>
 
       <!-- SAĞ: Odak satırı (yalnız Zamanlayıcılar kartı açıksa), sonra kartlar ayardaki sırayla (kulaklık, sistem, hızlı başlat). -->
       <Grid Grid.Column="2">
@@ -563,7 +607,7 @@
           <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Height="58" Margin="0,0,0,10" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="12,0,10,0"
+        <notch:NotchTile Grid.Row="0" Height="58" Margin="0,0,0,10" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="12,0,10,0"
                 Visibility="{Binding ShowFocusRow, Converter={StaticResource BoolToVis}}">
           <Grid>
             <!-- Çalışıyor: halka, tür ve kalan süre, duraklat ve (Pomodoro'da) sonraki aşama -->
@@ -612,7 +656,7 @@
               </Grid>
             </Button>
           </Grid>
-        </Border>
+        </notch:NotchTile>
 
         <!-- Hiç kart açık değilken sağ taraf boş kalmasın: kısa açıklama ve ayarlara götüren bağlantı. -->
         <Button Grid.Row="0" Grid.RowSpan="2" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource CardButtonStyle}"
@@ -641,7 +685,7 @@
           </Grid.RowDefinitions>
 
           <!-- Kulaklık kartı: bağlı ses cihazının adı ve (varsa) pili. -->
-          <Border x:Name="HeadphoneCardBorder" Grid.Row="0" Height="40" Margin="0,0,0,10" CornerRadius="16" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="12,0"
+          <notch:NotchTile x:Name="HeadphoneCardBorder" Grid.Row="0" Height="40" Margin="0,0,0,10" CornerRadius="16" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="12,0"
                   Visibility="{Binding ShowHeadphoneCard, Converter={StaticResource BoolToVis}}">
             <Grid DataContext="{Binding Bluetooth.PrimaryAudio}">
               <Grid.ColumnDefinitions>
@@ -665,12 +709,12 @@
               <TextBlock Grid.Column="2" Text="{Binding BatteryText}" FontSize="12" Foreground="{DynamicResource KoyNotchMuted}" VerticalAlignment="Center"
                          Visibility="{Binding HasBattery, Converter={StaticResource BoolToVis}}" />
             </Grid>
-          </Border>
+          </notch:NotchTile>
 
           <!-- Sistem: işlemci, bellek ve ağ tek kartta; tıklayınca Sistem sayfası -->
           <Button x:Name="SystemCardGrid" Grid.Row="1" Margin="0,0,0,10" Style="{StaticResource CardButtonStyle}" Command="{Binding OpenSystemCommand}"
                   Visibility="{Binding ShowSystemCard, Converter={StaticResource BoolToVis}}">
-            <Border CornerRadius="18" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="16,0">
+            <notch:NotchTile CornerRadius="18" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="16,0">
               <StackPanel VerticalAlignment="Center">
                 <Grid>
                   <TextBlock Text="{Binding [HomeCpu], Source={x:Static res:Loc.Instance}}" FontSize="12.5" />
@@ -698,11 +742,11 @@
                   </TextBlock>
                 </Grid>
               </StackPanel>
-            </Border>
+            </notch:NotchTile>
           </Button>
 
           <!-- Hızlı başlat: başlık ve simgeler tek satırda -->
-          <Border x:Name="QuickLaunchCardBorder" Grid.Row="2" Height="54" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="14,0,10,0"
+          <notch:NotchTile x:Name="QuickLaunchCardBorder" Grid.Row="2" Height="54" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1" Padding="14,0,10,0"
                   Visibility="{Binding ShowQuickLaunchCard, Converter={StaticResource BoolToVis}}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <TextBlock Text="{Binding [QuickLaunchTitle], Source={x:Static res:Loc.Instance}}" FontSize="12" Foreground="{DynamicResource KoyNotchMuted}"
@@ -773,7 +817,7 @@
                 </Grid>
               </Button>
             </StackPanel>
-          </Border>
+          </notch:NotchTile>
         </Grid>
       </Grid>
     </Grid>

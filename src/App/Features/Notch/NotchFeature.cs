@@ -310,7 +310,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             ViewModel = viewModel,
             VisibilityController = visibilityController,
             Controller = controller,
-            Line = settings.Notch.EdgeLine ? new NotchLineWindow(monitor, settings.Notch.EdgeLineColor, settings.Notch.EdgeLineThickness, NotchStyle.TopOffsetDip(settings.Notch.Style)) : null
+            Line = settings.Notch.EdgeLine ? new NotchLineWindow(monitor, settings.Notch.EdgeLineColor, settings.Notch.EdgeLineThickness, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign)) : null
         };
 
         stateRef = state;
@@ -321,7 +321,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             state.Hwnd = hwnd;
             visibilityController.NotchHandle = hwnd;
             _fullscreenDetector?.IgnoredHandles.Add(hwnd);
-            UpdateNotchBounds(window, visibilityController, monitor, NotchStyle.TopOffsetDip(settings.Notch.Style));
+            UpdateNotchBounds(window, visibilityController, monitor, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign));
         };
 
         window.DisplayChangeHandler = () =>
@@ -347,7 +347,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             line.Show();
         }
         window.Show();
-        UpdateNotchBounds(window, visibilityController, monitor, NotchStyle.TopOffsetDip(settings.Notch.Style));
+        UpdateNotchBounds(window, visibilityController, monitor, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign));
     }
 
     private void StartOsdServices()
@@ -430,7 +430,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
                 existingState.Line?.Place(monitor);
                 // Ekran eklendi/çıkarıldı: parlaklık kaynağı (dahili/harici) yeniden belirlenir.
                 existingState.ViewModel.ControlCenter.RefreshBrightness();
-                UpdateNotchBounds(existingState.Window, existingState.VisibilityController, monitor, NotchStyle.TopOffsetDip(settings.Notch.Style));
+                UpdateNotchBounds(existingState.Window, existingState.VisibilityController, monitor, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign));
             }
             else
             {
@@ -542,7 +542,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
                     var minX = bounds.Left - 30;
                     var maxX = bounds.Right + 30;
                     // Yüzen adada ekran kenarı ile ada arasındaki 9 DIP boşluk da kenar bölgesidir.
-                    var edgeBottom = top + NotchStyle.EdgeTriggerBottomPixels(settings.Notch.Style, monitor.DpiScaleY);
+                    var edgeBottom = top + NotchGraphite.EdgeTriggerBottomPixels(settings.Notch.Style, settings.Notch.GraphiteDesign, monitor.DpiScaleY);
                     var isAtEdge = y >= top && y <= edgeBottom && (bounds.IsEmpty || (x >= minX && x <= maxX));
 
                     if (isAtEdge)
