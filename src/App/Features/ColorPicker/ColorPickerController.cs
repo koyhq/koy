@@ -71,12 +71,34 @@ public static class ColorPickerController
         if (s_hook is null || s_reader is null || s_window is null)
             return;
 
-        var (left, top) = ColorPickerMath.GridOrigin(x, y);
-        if (s_reader.Read(left, top, s_pixels))
-            s_window.Update(x, y, ColorPickerMath.MonitorAt(s_monitors, x, y), s_pixels);
+        try
+        {
+            var (left, top) = ColorPickerMath.GridOrigin(x, y);
+            if (s_reader.Read(left, top, s_pixels))
+                s_window.Update(x, y, ColorPickerMath.MonitorAt(s_monitors, x, y), s_pixels);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("ColorPicker.Move", ex);
+            Teardown();
+        }
     }
 
+    // Kanca tıklamaları yutar: işleyicide hata olursa seçici sökülmeli, yoksa fare tıklamaları kalıcı olarak kaybolur.
     private static void OnAccept(int x, int y)
+    {
+        try
+        {
+            Accept(x, y);
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("ColorPicker.Accept", ex);
+            Teardown();
+        }
+    }
+
+    private static void Accept(int x, int y)
     {
         if (s_hook is null || s_reader is null || s_window is null)
             return;
