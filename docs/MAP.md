@@ -253,6 +253,19 @@ Sürümler release-please ile otomatiktir, elle etiket atılmaz. Ayrıntı: `CON
 | App | `src/App/Features/Notch/NotchFeature.cs` | `NotchBounds` ve fare kenar bölgesi (`CheckEdgePeek`) ofseti sayar |
 | Core, App | `src/Core/Notch/NotchEdgeLine.cs`, `src/App/Features/Notch/NotchLineWindow.cs` | Üst kenar çizgisi: kalınlık, renk kaynağı, görünürlük kararı Core'da; pencere App'te, `NotchFeature` çentik penceresiyle birlikte kurar ve z-sırasını korur |
 
+## 0.3 Grafit Ada çentiği (önizleme bayrağı, varsayılan kapalı)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/Notch/NotchGraphite.cs` | Kararlar: 10 DIP üst boşluk, hap / 40 DIP köşe, kritik sönümlü yay (k 400, eşikler), 60 fps sınırı, kademeli giriş zamanlaması, ikinci etkinlik kabarcığı, Windows 10'da düz renk. Test: `tests/Core.Tests/Notch/NotchGraphiteTests.cs` |
+| Core | `src/Core/Settings/SettingsSections.cs` (`NotchSettings.GraphiteDesign`), `src/Core/Animation/Spring.cs` (`VelocityThreshold`) | Bayrak; ayrı hız eşiği (büyük mesafede görünmez kuyruk kare çizdirmesin) |
+| App | `src/App/Features/Notch/NotchGraphiteResources.cs` | Renkler (ada #131214, karo #1C1B1E, kabarık #2A2729, oyuk #0E0D0F) çentik penceresinin kendi kaynaklarına yazılır; uygulama geneline dokunmaz, yüksek karşıtlıkta uygulanmaz |
+| App | `src/App/Features/Notch/NotchLook.cs` | Kalıtılan `NotchLook.IsGraphite` / `NotchLook.Depth` (Windows 11'de ışık + gölge çizgisi); `NotchTile`: sayfa kartı (klasikte düz Border, Grafit'te kabarık karo). Yeni çentik kartı `notch:NotchTile` ile yazılır |
+| App | `NotchWindow.xaml(.cs)` | Grafit hareketi (`ConfigureGraphite`, `OnGraphiteStateChanged`, `AnimateBubble`), kabarcık (`ActivityBubble`), içe gömük sekme oyukları; `NotchShape` kenar ışığı |
+| App | `Home/HomePanel.xaml`, `Music/MusicViewModel.cs` (`CoverLeakBrush`) | Müzik karosu: kapak renginden durgun radyal sızıntı (akan lekeler Grafit'te çizilmez) |
+| Araç | `tools/Koy.UiSnapshots` `--scene grafit` (klasik / grafit / win10 karşılaştırma), `--scene grafit-olcum` / `klasik-olcum` (aç/kapa CPU ve bellek, temel çizgiyle) | Görsel kanıt ve ölçüm |
+
+Unutma: bayrak kapalıyken eski çentik piksel piksel aynı kalmalı (`--scene centik` öncesi/sonrası karşılaştırması). DropShadowEffect / BlurEffect yok.
+
 ## Malzeme (Katı / Buzlu / Cam) ve okunabilirlik koruması
 | Katman | Dosya | Ne yapılır |
 |---|---|---|

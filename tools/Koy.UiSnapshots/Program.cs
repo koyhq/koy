@@ -631,9 +631,9 @@ public static class Program
     private static void ShotNotch(NotchSet set, string path, bool expanded)
     {
         var shape = (Koy.App.Features.Notch.NotchShape)set.Window.FindName("Notch");
-        if (set.Vm.IsGraphite)
+        if (set.Vm.IsGraphite || set.Vm.Osd.IsActive)
         {
-            // Grafit: boyut ve köşe görünüm modelinin hedefinden (kart, gösterge, kabarcık dahil), hareket yerleşmiş.
+            // Grafit (ve gösterge / kart): boyut ve köşe görünüm modelinin hedefinden, hareket yerleşmiş.
             set.Window.SettleForSnapshot();
             shape.Width = set.Vm.TargetWidth;
             shape.Height = set.Vm.TargetHeight;
