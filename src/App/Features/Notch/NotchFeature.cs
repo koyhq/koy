@@ -96,6 +96,9 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
     private readonly BatteryNotificationPolicy _batteryPolicy = new();
     private BluetoothService? _bluetoothService;
     private readonly BluetoothHudPolicy _bluetoothPolicy = new();
+
+    // Güç ve Bluetooth olayları WinRT/izleyici iş parçacıklarından eşzamanlı gelebilir; politikalar iş parçacığı güvenli değil.
+    private readonly Lock _policyGate = new();
     private NetworkService? _networkService;
     private WeatherService? _weatherService;
     // Cihaz konumunun yer adı: bütün ekranların çentikleri tek servisi paylaşır (koordinat başına tek istek).
@@ -136,7 +139,8 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         _powerService.PowerChanged += OnPowerChanged;
         _bluetoothService = services.AcquireBluetoothService();
         _bluetoothService.DevicesChanged += OnBluetoothDevicesChanged;
-        _bluetoothPolicy.Update(_bluetoothService.Devices);
+        lock (_policyGate)
+            _bluetoothPolicy.Update(_bluetoothService.Devices);
         _networkService = services.AcquireNetworkService();
         if (settings.Clipboard.HistoryEnabled)
             _clipboardHistory = services.AcquireClipboardHistory();
@@ -937,7 +941,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
     private void OnPowerChanged(object? sender, PowerChangedEventArgs e)
     {
-        var alert = _batteryPolicy.Update(e);
+        BatteryAlertResult alert;
+        lock (_policyGate)
+            alert = _batteryPolicy.Update(e);
+
         if (alert.Kind == BatteryAlertKind.None)
             return;
 
@@ -955,7 +962,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         if (_bluetoothService is null)
             return;
 
-        var events = _bluetoothPolicy.Update(_bluetoothService.Devices);
+        IReadOnlyList<BluetoothHudEvent> events;
+        lock (_policyGate)
+            events = _bluetoothPolicy.Update(_bluetoothService.Devices);
+
         if (events.Count == 0)
             return;
 
