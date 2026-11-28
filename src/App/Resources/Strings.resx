@@ -2817,6 +2817,21 @@
   <data name="NotificationsHideBodyDesc" xml:space="preserve">
     <value>Cards show only the app name and the title, not the message text.</value>
   </data>
+  <data name="ScreenshotCardTitle" xml:space="preserve">
+    <value>Show a card for new screenshots</value>
+  </data>
+  <data name="ScreenshotCardDesc" xml:space="preserve">
+    <value>When you save a screenshot (Win+PrtScn or Snipping Tool), the notch shows a thumbnail with Add to shelf, Open and Show in folder.</value>
+  </data>
+  <data name="ScreenshotCardAddToShelf" xml:space="preserve">
+    <value>Add to shelf</value>
+  </data>
+  <data name="ScreenshotCardOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ScreenshotCardShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
   <data name="NotificationTimeNow" xml:space="preserve">
     <value>just now</value>
   </data>

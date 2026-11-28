@@ -46,7 +46,7 @@ public static class SettingsPropertyEffects
     {
         "NotchVisibility", "NotchHideInFullscreen", "NotchEdgeLine", "NotchEdgeLineColor", "NotchEdgeLineThickness",
         "MusicShowWaveform", "MusicCardStyle", "MusicLyricsEnabled", "ShowVolumeOsd", "ShowBrightnessOsd",
-        "ShowPrivacyIndicator", "NotchShowNotifications", "NotchNotificationsHideBody", "IdleDisplayMode", "NotchStyle",
+        "ShowPrivacyIndicator", "NotchShowNotifications", "NotchNotificationsHideBody", "NotchShowScreenshotCard", "IdleDisplayMode", "NotchStyle",
         "Material", "MaterialReadabilityGuard", "NotchFollowsMaterial", "NotchOpenBehavior", "WheelAction",
         "BatterySaverReduceMotion", "NotchOpenDelayMs", "NotchCloseDelayMs", "NotchTabBarStyle", "NotchTabOrderVersion",
         "HomeCardOrderVersion", "VisualizerStyle", "VisualizerColorSource", "VisualizerBarCount", "LiveBackgroundTarget",

@@ -109,6 +109,19 @@ public sealed partial class OsdIndicatorViewModel : ObservableObject, IDisposabl
 
     public bool HasCardIcon => CardIcon is not null;
 
+    /// <summary>Ekran görüntüsü kartının küçük resmi (~160 px genişlikte çözülmüş, dondurulmuş); yoksa görünüm simge çizer.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCardThumbnail))]
+    private ImageSource? _cardThumbnail;
+
+    public bool HasCardThumbnail => CardThumbnail is not null;
+
+    /// <summary>Kartın ikinci yazı eylemine ("Aç") basıldı.</summary>
+    public event Action<NotchCard>? SecondaryActionRequested;
+
+    /// <summary>Kartın üçüncü yazı eylemine ("Klasörde göster") basıldı.</summary>
+    public event Action<NotchCard>? TertiaryActionRequested;
+
     /// <summary>Kartın birincil düğmesine ("Güncelle") basıldı; kapanan kartı verir (aynı gösterge birden çok kartın sahibi olabilir).</summary>
     public event Action<NotchCard>? PrimaryActionRequested;
 
@@ -372,7 +385,7 @@ public sealed partial class OsdIndicatorViewModel : ObservableObject, IDisposabl
     /// Çentikte düğmeli bir kart gösterir. Çentik açıkken (<see cref="CanShow"/>) gösterilmez ve false döner;
     /// çağıran çentik kapanınca yeniden dener. <paramref name="lifetime"/> sonunda kendiliğinden kapanır.
     /// </summary>
-    public bool ShowCard(NotchCard card, TimeSpan lifetime)
+    public bool ShowCard(NotchCard card, TimeSpan lifetime, ImageSource? thumbnail = null)
     {
         if (_disposed || !(CanShow?.Invoke() ?? true))
             return false;
@@ -380,6 +393,7 @@ public sealed partial class OsdIndicatorViewModel : ObservableObject, IDisposabl
         Card = card;
         // Simge yalnız bu kartın kendi baytlarından çözülür; boş/saydam/bozuksa kabuk simgesi, o da yoksa görünüm zil çizer.
         CardIcon = DecodeIcon(card.Icon) ?? DecodeIcon(card.FallbackIcon);
+        CardThumbnail = thumbnail;
         Type = OsdType.Card;
         IsActive = true;
 
@@ -396,6 +410,26 @@ public sealed partial class OsdIndicatorViewModel : ObservableObject, IDisposabl
 
         Dismiss();
         PrimaryActionRequested?.Invoke(card);
+    }
+
+    /// <summary>Kartın ikinci yazı eylemi: kart kapanır, sahibi eylemi yürütür.</summary>
+    public void RequestSecondaryAction()
+    {
+        if (Type != OsdType.Card || Card is not { } card)
+            return;
+
+        Dismiss();
+        SecondaryActionRequested?.Invoke(card);
+    }
+
+    /// <summary>Kartın üçüncü yazı eylemi: kart kapanır, sahibi eylemi yürütür.</summary>
+    public void RequestTertiaryAction()
+    {
+        if (Type != OsdType.Card || Card is not { } card)
+            return;
+
+        Dismiss();
+        TertiaryActionRequested?.Invoke(card);
     }
 
     /// <summary>Kartın × düğmesi: kart kapanır, sahibi bunu "bu oturumda gösterme" diye kaydeder.</summary>
@@ -478,6 +512,7 @@ public sealed partial class OsdIndicatorViewModel : ObservableObject, IDisposabl
         VoiceState = VoiceState.Idle;
         Card = null;
         CardIcon = null;
+        CardThumbnail = null;
         Dismissed?.Invoke(this, EventArgs.Empty);
     }
 
