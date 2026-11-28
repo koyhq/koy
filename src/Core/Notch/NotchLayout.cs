@@ -45,4 +45,10 @@ public static class NotchLayout
     /// <summary>Şarkı adı ve sanatçıyı gösteren ipucu yerleşimi çizilsin mi.</summary>
     public static bool ShowPeekLayout(NotchState state, bool hasTrack) =>
         state == NotchState.Peek && hasTrack;
+
+    /// <summary>
+    /// Gizli çentiğin dikey kaydırması: şekil ekranın tepesinin tamamen üstünde kalır (yüzen adanın boşluğu dahil).
+    /// Gizliyken şekil büyürse (bildirim kartı, ses göstergesi) en büyük yükseklikle yeniden hesaplanmalıdır.
+    /// </summary>
+    public static double HiddenOffset(double shapeHeight) => shapeHeight > 0 ? -(shapeHeight + 20) : -150;
 }
