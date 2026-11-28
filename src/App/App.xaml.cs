@@ -302,6 +302,9 @@ public partial class App : Application, IDisposable
             case ShortcutAction.OpenSearchClipboard:
                 _features.OfType<NotchFeature>().FirstOrDefault()?.ToggleSearch(useClipboard: true);
                 break;
+            case ShortcutAction.ColorPicker:
+                Koy.App.Features.ColorPicker.ColorPickerController.Toggle();
+                break;
             case ShortcutAction.VoiceCommand:
                 _features.OfType<NotchFeature>().FirstOrDefault()?.ToggleVoiceCommand();
                 break;

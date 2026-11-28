@@ -195,6 +195,13 @@ Görev çubuğu dosyalarını değiştirirken dikkat: gözcü `TaskbarService.cs
 
 Kısayollar sayfasındaki satır `ShortcutBindings.All` listesinden kendiliğinden çıkar. Sistem kısayolları `src/Core/Shortcuts/ShortcutManager.cs` içindeki `ShortcutConflicts` ile elenir.
 
+## Ekrandan renk seçici (kısayol: Ctrl+Alt+C)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/ColorPicker/ColorPickerMath.cs` | Hex biçimi, 11×11 ızgara bölgesi, imleç → monitör ve DPI'lı yer paylaşım konumu (testli) |
+| Platform | `src/Platform/Shell/ScreenPixelReader.cs`, `ColorPickerHook.cs` | BitBlt ile yeniden kullanılan küçük DIB'e okuma; yalnız seçici açıkken WH_MOUSE_LL + WH_KEYBOARD_LL (sol/sağ tık ve Esc yutulur) |
+| App | `src/App/Features/ColorPicker/` | `ColorPickerController.Toggle` (başlat/söküm, yoklama yok), `ColorPickerOverlayWindow` (büyüteç + hex). Bitişte kanca, pencere ve zamanlayıcı kalmaz |
+
 ## Ekran köşesi eylemi eklemek
 | Katman | Dosya | Ne yapılır |
 |---|---|---|

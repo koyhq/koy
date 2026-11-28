@@ -259,3 +259,9 @@ PROCESS_INFORMATION
 InitializeProcThreadAttributeList
 UpdateProcThreadAttribute
 DeleteProcThreadAttributeList
+GetDC
+ReleaseDC
+CreateDIBSection
+SelectObject
+BitBlt
+BITMAPINFO
