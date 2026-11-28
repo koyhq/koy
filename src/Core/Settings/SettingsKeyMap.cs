@@ -62,7 +62,7 @@ public static class SettingsKeyMap
             "VoiceCustomCommand=CustomCommand", "VoiceWorkingDirectory=WorkingDirectory", "VoiceTimeoutSeconds=TimeoutSeconds");
         Add("Search", "SearchRetainPrior=RetainPrior", "SearchHistoryMode=HistoryMode", "SearchDisabledSources=DisabledSources",
             "SearchPinned=Pinned");
-        Add("Focus", "PomodoroWorkMinutes", "PomodoroShortBreakMinutes", "PomodoroLongBreakMinutes");
+        Add("Focus", "PomodoroWorkMinutes", "PomodoroShortBreakMinutes", "PomodoroLongBreakMinutes", "KeepAwakeDuringFocus");
         Add("Weather", "WeatherRefreshInterval=RefreshInterval", "WeatherLatitude=Latitude", "WeatherLongitude=Longitude",
             "WeatherCity=City", "WeatherLocationSource=LocationSource", "WeatherUseLocation=UseLocation",
             "WeatherLocationUpdatedUnix=LocationUpdatedUnix");

@@ -1320,6 +1320,21 @@
   <data name="PomodoroLongBreakTitle" xml:space="preserve">
     <value>Long break (min)</value>
   </data>
+  <data name="KeepAwake" xml:space="preserve">
+    <value>Keep awake</value>
+  </data>
+  <data name="KeepAwakeFocus" xml:space="preserve">
+    <value>During Focus</value>
+  </data>
+  <data name="KeepAwakeTooltip" xml:space="preserve">
+    <value>Prevent sleep and screen off</value>
+  </data>
+  <data name="KeepAwakeDuringFocusTitle" xml:space="preserve">
+    <value>Keep awake during Focus</value>
+  </data>
+  <data name="KeepAwakeDuringFocusDesc" xml:space="preserve">
+    <value>The PC will not sleep and the screen will stay on while a Pomodoro focus session is running.</value>
+  </data>
   <data name="WindowMinimize" xml:space="preserve">
     <value>Minimize</value>
   </data>

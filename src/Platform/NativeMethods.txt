@@ -259,3 +259,5 @@ PROCESS_INFORMATION
 InitializeProcThreadAttributeList
 UpdateProcThreadAttribute
 DeleteProcThreadAttributeList
+SetThreadExecutionState
+EXECUTION_STATE

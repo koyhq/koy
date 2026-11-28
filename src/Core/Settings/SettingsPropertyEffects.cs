@@ -52,7 +52,7 @@ public static class SettingsPropertyEffects
         "HomeCardOrderVersion", "VisualizerStyle", "VisualizerColorSource", "VisualizerBarCount", "LiveBackgroundTarget",
         "LiveBackgroundSource", "LiveBackgroundPreset", "LiveBackgroundFilePath", "LiveBackgroundScrimPercent",
         "NotchCollapsedBackground", "WeatherRefreshInterval", "PomodoroWorkMinutes", "PomodoroShortBreakMinutes",
-        "PomodoroLongBreakMinutes", "PanelFocus", "PanelShelf", "PanelCalendar", "PanelControlCenter", "PanelClipboard",
+        "PomodoroLongBreakMinutes", "KeepAwakeDuringFocus", "PanelFocus", "PanelShelf", "PanelCalendar", "PanelControlCenter", "PanelClipboard",
         "PanelSystem", "ClipboardHistoryEnabled", "VoiceHarness", "VoiceClaudePermission", "VoiceModel",
         "VoiceCustomCommand", "VoiceWorkingDirectory", "VoiceTimeoutSeconds", "SearchRetainPrior", "SearchHistoryMode",
         "SearchSourcesVersion", "ClockHourFormat", "ClockShowSeconds", "ClockShowWeekNumber", "ClockFirstDayOfWeek",

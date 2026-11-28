@@ -81,6 +81,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
     // Pomodoro, sayaç ve kronometre tek örnekte yaşar: sekme değişse, pencere yeniden kurulsa ya da birden çok
     // monitör olsa da süre aynı yerden akar (görünüme bağlı değil).
     private FocusTimers? _focusTimers;
+    private KeepAwakeController? _keepAwake;
     private readonly ShellActionService _shellActions = new();
 
     // Pano geçmişi yalnız ayar açıkken alınır (dinleyici ancak o zaman kurulur); Stop'ta bırakılır. Etkinlik defteri
@@ -131,6 +132,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         _focusTimers = new FocusTimers(PomodoroConfig.FromMinutes(
             settings.Focus.PomodoroWorkMinutes, settings.Focus.PomodoroShortBreakMinutes, settings.Focus.PomodoroLongBreakMinutes));
+
+        // Uyanık tut: tek örnek, bütün monitörlerin Kontrol sayfaları paylaşır. Odak çalışırken ayar açıksa kendiliğinden devreye girer.
+        _keepAwake = new KeepAwakeController(new ExecutionStateService(), settings.Focus.KeepAwakeDuringFocus);
+        _focusTimers.Changed += OnFocusTimersChangedForKeepAwake;
 
         _powerService = services.AcquirePowerService();
         _powerService.PowerChanged += OnPowerChanged;
@@ -270,7 +275,8 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             settings,
             wifiFactory: () => services.AcquireWifiService(),
             wifiRelease: services.ReleaseWifiService,
-            bluetoothDevices: new BluetoothDevicesViewModel(() => services.AcquireBluetoothService(), services.ReleaseBluetoothService));
+            bluetoothDevices: new BluetoothDevicesViewModel(() => services.AcquireBluetoothService(), services.ReleaseBluetoothService),
+            keepAwake: _keepAwake);
         var statusVm = new StatusViewModel(_powerService!, _weatherService!, settings, networkService: _networkService, placeNameService: _placeNameService);
         var tasksVm = new TasksViewModel(services.Tasks);
         var focusVm = new FocusViewModel(_focusTimers!, settings, tasks: tasksVm);
@@ -1279,6 +1285,15 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         services.ReleaseNotificationListener();
     }
 
+    // Odak (Pomodoro çalışma) oturumu başladı ya da durdu; olay arka plan iş parçacığından gelebilir, denetleyici güvenlidir.
+    private void OnFocusTimersChangedForKeepAwake(object? sender, EventArgs e)
+    {
+        var keepAwake = _keepAwake;
+        var timers = _focusTimers;
+        if (keepAwake is not null && timers is not null)
+            keepAwake.SetFocusRunning(timers.IsRunning(FocusKind.Focus));
+    }
+
     public void Stop()
     {
         _stopped = true;
@@ -1364,8 +1379,14 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         _shelfService?.Dispose();
         _shelfService = null;
 
+        if (_focusTimers is not null)
+            _focusTimers.Changed -= OnFocusTimersChangedForKeepAwake;
         _focusTimers?.Dispose();
         _focusTimers = null;
+
+        // Uyku engeli bırakılır (ES_CONTINUOUS); pencereler yukarıda söküldü, arayüz artık dinlemiyor.
+        _keepAwake?.Dispose();
+        _keepAwake = null;
 
         // Pencereler yukarıda Dispose edildi (olay abonelikleri kalktı); pano dinleyicisi şimdi bırakılır.
         if (_clipboardHistory is not null)
