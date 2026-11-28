@@ -124,8 +124,18 @@ public sealed class ScreenshotWatcher : IScreenshotWatcher
             _gate.Complete(path, DateTimeOffset.UtcNow);
         }
 
-        if (ready && !_disposed)
+        if (!ready || _disposed)
+            return;
+
+        // Görev arka planda, gözlenmeden çalışır: abone hatası sessizce kaybolmasın.
+        try
+        {
             ScreenshotSaved?.Invoke(path);
+        }
+        catch (Exception ex)
+        {
+            Koy.Core.Diagnostics.CrashLog.Write("ScreenshotWatcher.ScreenshotSaved abonesi", ex);
+        }
     }
 
     // Yazan uygulama dosyayı tutarken paylaşımsız açma başarısız olur; boş dosya da henüz yazılmamış sayılır.
