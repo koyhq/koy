@@ -99,8 +99,9 @@
             </ItemsControl>
         </Border>
 
-        <!-- Seçili ekran -->
-        <StackPanel Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+        <!-- Seçili ekran (dış sarmalayıcı yalnız filtreleme için; iç panel HasSelection bağını korur) -->
+        <Grid x:Name="SelectionHost">
+            <StackPanel Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
             <StackPanel Orientation="Horizontal" Margin="2,24,0,8">
                 <TextBlock Text="{Binding SelectedHeader}" FontSize="{DynamicResource KoyFontSection}" FontWeight="SemiBold" Foreground="{DynamicResource KoyTextMuted}" VerticalAlignment="Center" />
                 <Border Background="{DynamicResource KoyAccentSubtle}" CornerRadius="{DynamicResource KoyRadiusSmall}" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center"
@@ -144,7 +145,8 @@
                               Style="{StaticResource ToggleSwitchStyle}" />
                 </Grid>
             </Border>
-        </StackPanel>
+            </StackPanel>
+        </Grid>
 
         <!-- YENİ EKRANLAR -->
         <TextBlock Text="{Binding [NewDisplaysHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />

@@ -548,7 +548,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     private NotchOpenBehavior _notchOpenBehavior = NotchOpenBehavior.Click;
 
     // --- ÇENTİK DÜZENİ (issue #78) ---
-    public IReadOnlyList<int> NotchDelayOptions { get; } = [0, 150, 300, 500, 800, 1200, 2000];
+    public IReadOnlyList<int> NotchDelayOptions { get; } = [0, 150, 300, 400, 500, 800, 1200, 2000];
 
     [ObservableProperty]
     private int _notchOpenDelayMs;
