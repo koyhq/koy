@@ -21,6 +21,7 @@ namespace Koy.UiSnapshots;
 /// <c>--scene uninstall</c>: yalnız Hakkında sayfası ve kaldırma onay görünümü (kaldırıcı hiçbir zaman çalıştırılmaz).
 /// <c>--scene efekt-video</c>: video arka planlı çentiğin 4 sn'lik döngüsü kare kare (&lt;out&gt;/&lt;önayar&gt;/f000.png). <c>--preset a,b</c> süzer, <c>--fps</c> (vars. 15).
 /// <c>--scene sitedock</c>: tanıtım sitesi için, görev çubuğuna sabitlenmiş gerçek uygulamalarla kapsül dock.
+/// <c>--scene dock-kip-degisimi</c>: ekranda gerçek DockWindow; kapsül ↔ tam genişlik geçişinde Win32 penceresi ile WPF düzenini karşılaştırır.
 /// <c>--user-theme &lt;yol&gt;</c>: o user-theme.json dosyasını (ör. store/ tema paketinin theme.json'ı) uygulayarak çizer; %AppData% dosyasına dokunulmaz.
 /// <c>--lang en|tr</c>: arayüz dili (çentik sahneleri; verilmezse makinenin dili). İngilizce README ve site görüntüleri için.
 /// <c>--transparent</c>: gri zemin çizilmez (siteye doğrudan konacak görüntüler). <c>--scale 2</c>: çözünürlük çarpanı (varsayılan 1,5).
@@ -127,6 +128,8 @@ public static class Program
             }
             else if (scene == "arama")
                 SearchSnapshots.Render(outDir, prefix, theme, RenderElement);
+            else if (scene == "dock-kip-degisimi")
+                DockSwitchMeasure.Run(outDir);
             else if (scene == "sitedock")
                 DockBarSnapshots.RenderSite(outDir, prefix, theme, RenderElement);
             else if (scene is "dockbar" or "dockbars")
@@ -168,7 +171,8 @@ public static class Program
         }
 
         Console.WriteLine($"Bitti: {outDir}");
-        return 0;
+        // Ölçüm sahneleri (dock-kip-degisimi) uyumsuzlukta Environment.ExitCode = 1 bırakır.
+        return Environment.ExitCode;
     }
 
     // Kayıt sahnesi için: örnek medya dışarıdan yönetilir (parça değişimi), konum gerçek zamanla ilerler.
