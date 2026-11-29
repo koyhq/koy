@@ -5,6 +5,36 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına day
 
 ---
 
+## [0.3.0](https://github.com/koyhq/koy/compare/v0.2.20...v0.3.0) (2026-11-29)
+Öne çıkanlar:
+- **0.3 "Grafit Ada" yenilenen tasarım (varsayılan açık):** Kabarık karolu, geri sekmesiz yay animasyonlu ve ikinci etkinlik kabarcıklı yüzen Grafit Ada çentik; grup karoları (D2 varsayılan, D1 tek ada seçenekli), hover yükselmesi, açılış zıplaması ve etkin uygulama haplı Grafit Ada dock; canlı önizlemeli, açılır Gelişmiş bölümlü 6 sayfalık yeni Koy penceresi ve aynı dilde sağ alt menü. Mevcut v5 ayarların otomatik olarak v6'ya taşınır.
+- **Yeni üretkenlik araçları:** Ekrandan renk seçici (`Ctrl+Alt+C`), Kontrol Merkezi'nde 4'lü tek satır düzende `Uyanık tut` kutucuğu, yeni ekran görüntüleri için çentikte hızlı raf/aç/klasörde göster kartı ve saatli odak görevleri için hatırlatma kartı.
+- **Kararlılık ve performans:** İlk çentik açılışlarındaki arka plan JIT ısınma yükü (`TieredPGO`) kaldırıldı, imleç uzaktayken kenar yoklaması seyrekleştirildi, tepsi z-sırası kilidi ve WinRT geri çağrıları sertleştirildi, tam ekranda siyah şerit ve çalışırken tam genişlik dock'a geçiş düzeni düzeltildi.
+
+### Eklenenler
+
+* **çentik:** 0.3 Grafit Ada yüzen çentik (kabarık karolar, geri sekmesiz yay hareketi, ikinci etkinlik kabarcığı) ([4829f40](https://github.com/koyhq/koy/commit/4829f4038a5aa6c28fc28bb3a32ae4dc6de190ee))
+* **dock:** 0.3 Grafit Ada dock (D2 grup karoları varsayılan, D1 tek ada seçeneği, 44 DIP tam genişlik, "Yer ayır"da küçülmeden yapışma) ([f60a58b](https://github.com/koyhq/koy/commit/f60a58b4f45dc117cc969e6bbbf4e7c5d8e56020), [d48b9ad](https://github.com/koyhq/koy/commit/d48b9ad03063617de293072179f0d6a083490936))
+* **ayarlar:** canlı önizlemeli, açılır Gelişmiş bölümlü 6 sayfalık 0.3 Grafit Ada Koy penceresi ve v5→v6 varsayılan göçü ([c8ce62b](https://github.com/koyhq/koy/commit/c8ce62b0b32c67c1610e84a6e46f9bc2488fda39), [3081081](https://github.com/koyhq/koy/commit/30810818f4a5bfdca1a5466ea3bbd89890b81b5d))
+* **menü:** başlık çakışması giderilmiş 0.3 Grafit Ada sağ alt menüsü ([f1a2320](https://github.com/koyhq/koy/commit/f1a2320f4185442701e7030f15b6f61f37e2d424))
+* **kısayollar:** ekrandan renk seçici (`Ctrl+Alt+C`) eklendi ([026dd9d](https://github.com/koyhq/koy/commit/026dd9ddaf86e6610ff5a1b26322cdfb24fe3cf8))
+* **çentik:** Kontrol Merkezi'ne 4'lü düzende `Uyanık tut` kutucuğu eklendi ([62631df](https://github.com/koyhq/koy/commit/62631dfec462ab4acd6058e37c9a584f3f86d002))
+* **çentik:** yeni ekran görüntüleri için rafa at, aç ve klasörde göster eylemli kart eklendi ([9ae0c8e](https://github.com/koyhq/koy/commit/9ae0c8efd39631d79036664113e2a3b839a8111f))
+* **odak:** saatli görevler için çentikte hatırlatma kartı eklendi ([e829086](https://github.com/koyhq/koy/commit/e8290860db1db87af6d99e876e3e6c5a50ea1ed3))
+
+### Düzeltmeler
+
+* **platform:** tepsi z-sırası kilidi, müzik spektrumu toparlanması ve korumasız WinRT olay geri çağrıları sertleştirildi ([a5712d6](https://github.com/koyhq/koy/commit/a5712d633ecf9723dbdfad025d2d5204ec119f46))
+* **çentik:** tam ekranda büyüyen gizli çentiğin üst kenarda siyah şerit bırakması giderildi ([e03a93c](https://github.com/koyhq/koy/commit/e03a93c87bb0a1e20f7d41b55e3cc198f6ce28a7))
+* **dock:** çalışan dock tam genişliğe geçirilirken düzenin kırpık kalması giderildi ([9f541c6](https://github.com/koyhq/koy/commit/9f541c66899d24bf9215c35740ceecc7a29f8927))
+* **ayarlar:** Ekranlar seçim paneli bağı korundu, 400 ms kapanma gecikmesi eklendi, "Varsayılana döndür" köşe çizgileri ve Genel sayfasındaki çift ayarlar temizlendi ([c759b33](https://github.com/koyhq/koy/commit/c759b33fccebcca97ff1f87287efc3eda7a29ba1), [7fcc6b1](https://github.com/koyhq/koy/commit/7fcc6b1495944207fe5d853863418d8a89f932f9))
+* **renk seçici ve ekran görüntüsü:** hata anında kanca temizliği ve izleyici hata günlüğü eklendi ([18f4b36](https://github.com/koyhq/koy/commit/18f4b36ec783e7f99e3ddec677d23bddb6cf376f), [019ddff](https://github.com/koyhq/koy/commit/019ddff586df4fd3373c2049546e2483e36fd459))
+
+### Performans
+
+* **uygulama:** ilk çentik açılışlarındaki arka plan JIT yükünü kesmek için `TieredPGO` kapatıldı ([efd269b](https://github.com/koyhq/koy/commit/efd269bc6a4603e02a80dc41d064fd0cf0a1cf4b))
+* **görünürlük:** imleç gizli çentik veya dock kenarından uzaktayken yoklama sıklığı azaltıldı ([7a70b9f](https://github.com/koyhq/koy/commit/7a70b9fbdd6efd049370525b4ce872e349342712))
+
 ## [0.2.20](https://github.com/koyhq/koy/compare/v0.2.19...v0.2.20) (2026-11-24)
 Öne çıkanlar:
 - **Medya oturumu çökme düzeltmesi (v0.2.19 ve öncesinde bulunan hata):** Medya oturumları değişirken veya kapanırken `MediaService.BindToSessionAsync` içinde oluşabilen `NullReferenceException` yarış durumu ve yakalanmayan WinRT olay istisnaları giderildi. v0.2.19 sürümünde de bulunan bu çökme hatası nedeniyle v0.2.20'ye güncellemeni öneririz.
