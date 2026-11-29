@@ -96,6 +96,9 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
     private readonly BatteryNotificationPolicy _batteryPolicy = new();
     private BluetoothService? _bluetoothService;
     private readonly BluetoothHudPolicy _bluetoothPolicy = new();
+
+    // Güç ve Bluetooth olayları WinRT/izleyici iş parçacıklarından eşzamanlı gelebilir; politikalar iş parçacığı güvenli değil.
+    private readonly Lock _policyGate = new();
     private NetworkService? _networkService;
     private WeatherService? _weatherService;
     // Cihaz konumunun yer adı: bütün ekranların çentikleri tek servisi paylaşır (koordinat başına tek istek).
@@ -136,7 +139,8 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         _powerService.PowerChanged += OnPowerChanged;
         _bluetoothService = services.AcquireBluetoothService();
         _bluetoothService.DevicesChanged += OnBluetoothDevicesChanged;
-        _bluetoothPolicy.Update(_bluetoothService.Devices);
+        lock (_policyGate)
+            _bluetoothPolicy.Update(_bluetoothService.Devices);
         _networkService = services.AcquireNetworkService();
         if (settings.Clipboard.HistoryEnabled)
             _clipboardHistory = services.AcquireClipboardHistory();
@@ -524,11 +528,17 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         if (_windowTracker.GetCursorPosition(out var x, out var y))
         {
+            var interval = EdgePollPolicy.Far;
             foreach (var (_, state) in _windowStates)
             {
                 var vc = state.VisibilityController;
                 if (vc.IsFullscreen)
                     continue;
+
+                var near = EdgePollPolicy.IntervalFor(
+                    EdgePollPolicy.DistanceToEdge(Koy.Core.Dock.DockEdge.Top, x, y, state.Monitor.Bounds), state.Monitor.DpiScaleY);
+                if (near < interval)
+                    interval = near;
 
                 var monitor = state.Monitor;
                 var top = monitor.Bounds.Top;
@@ -555,6 +565,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
                     }
                 }
             }
+
+            // İmleç kenardan uzaktayken seyrek yoklanır (EdgePollPolicy); Interval yalnız değişince yazılır (yeniden başlatır).
+            if (_edgePeekTimer is not null && _edgePeekTimer.Interval != interval)
+                _edgePeekTimer.Interval = interval;
         }
     }
 
@@ -937,7 +951,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
     private void OnPowerChanged(object? sender, PowerChangedEventArgs e)
     {
-        var alert = _batteryPolicy.Update(e);
+        BatteryAlertResult alert;
+        lock (_policyGate)
+            alert = _batteryPolicy.Update(e);
+
         if (alert.Kind == BatteryAlertKind.None)
             return;
 
@@ -955,7 +972,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         if (_bluetoothService is null)
             return;
 
-        var events = _bluetoothPolicy.Update(_bluetoothService.Devices);
+        IReadOnlyList<BluetoothHudEvent> events;
+        lock (_policyGate)
+            events = _bluetoothPolicy.Update(_bluetoothService.Devices);
+
         if (events.Count == 0)
             return;
 

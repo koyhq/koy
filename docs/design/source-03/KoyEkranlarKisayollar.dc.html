@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Koy penceresi · Ekranlar ve Kısayollar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.win{width:880px;height:730px;border-radius:20px;background:#131214;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 0 0 1px rgba(0,0,0,0.55),0 2px 0 rgba(0,0,0,0.5);display:flex;overflow:hidden}
+.side{width:228px;flex-shrink:0;background:#111012;border-right:1px solid rgba(255,255,255,0.06);padding:16px 12px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.main{flex:1;min-width:0;padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.karo{border-radius:16px;background:#1C1B1E;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 2px 0 rgba(0,0,0,0.5);overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px}
+.row+.row{border-top:1px solid rgba(255,255,255,0.05)}
+.sw{position:relative;width:40px;height:22px;border-radius:11px;border:none;padding:0;cursor:pointer;flex-shrink:0;transition:background-color 200ms ease}
+.swk{position:absolute;top:2px;width:18px;height:18px;border-radius:9px;background:#F5F4F2;box-shadow:0 1px 0 rgba(0,0,0,0.4)}
+.swk.onAnim{animation:swOn 210ms cubic-bezier(.22,1,.36,1) forwards}
+.swk.offAnim{animation:swOff 210ms cubic-bezier(.22,1,.36,1) forwards}
+@keyframes swOn{0%{left:2px;transform:scaleX(1.12)}65%{left:21px;transform:scaleX(0.96)}100%{left:20px;transform:scaleX(1)}}
+@keyframes swOff{0%{left:20px;transform:scaleX(1.12)}65%{left:1px;transform:scaleX(0.96)}100%{left:2px;transform:scaleX(1)}}
+.advbody{overflow:hidden;transform-origin:top center}
+.advbody.opening{animation:advIn 240ms cubic-bezier(.22,1,.36,1) both}
+.advbody.closing{animation:advOut 180ms cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+@keyframes advIn{0%{opacity:0;transform:translateY(-8px);max-height:0}100%{opacity:1;transform:translateY(0);max-height:420px}}
+@keyframes advOut{0%{opacity:1;transform:translateY(0);max-height:420px}100%{opacity:0;transform:translateY(-8px);max-height:0}}
+.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:#0E0D0F;box-shadow:inset 0 1px 2px rgba(0,0,0,0.65)}
+.segb{height:26px;padding:0 10px;border:none;border-radius:9px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.navb{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:none;border-radius:12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;width:100%}
+.chip{padding:4px 8px;border:none;border-radius:8px;background:#1C1B1E;color:#ACA8A2;font:inherit;font-size:11px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08)}
+.btn{height:28px;padding:0 11px;border:none;border-radius:9px;background:#2A2729;color:#F5F4F2;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 2px 0 rgba(0,0,0,0.45)}
+.kbd{height:28px;padding:0 10px;border:none;border-radius:9px;font-family:'Cascadia Mono','Consolas',monospace;font-size:11.5px;font-weight:600;cursor:pointer}
+.mon{position:relative;border:none;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#F5F4F2;font:inherit;transition:transform 180ms cubic-bezier(.22,1,.36,1)}
+.mon:hover{transform:translateY(-2px)}
+.advbtn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:none;background:none;color:#F5F4F2;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.chev{transition:transform 220ms cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){.swk.onAnim,.swk.offAnim,.advbody.opening,.advbody.closing{animation:none!important}.sw,.mon,.chev{transition-duration:1ms!important}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; box-sizing: border-box; background: #121110; color: #F5F4F2; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 28px 40px">
+  <div style="width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Koy penceresi · Ekranlar ve Kısayollar</h1>
+      <p style="margin: 0; font-size: 13.5px; color: #ACA8A2">Eski Ekranlar ve Kısayollar tek sayfada birleşti: etkileşimli monitör haritası, genel kısayollar ve katlanır Gelişmiş bölümünde sıcak köşeler.</p>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #ACA8A2">5. sayfa · tüm ayarlar etkileşimli</p>
+  </div>
+
+  <div class="win">
+    <aside class="side">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 6px">
+        <div style="display: flex; align-items: center; gap: 9px">
+          <svg width="24" height="24" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-23.3 -23.3) scale(1.182)"><path fill="#2563EB" d="M80 24H176C208 24 232 48 232 80V176C232 208 208 232 176 232H80C48 232 24 208 24 176V80C24 48 48 24 80 24Z"></path><path fill="#93C5FD" d="M78 24C86 42 98 56 114 56H142C158 56 170 42 178 24H78Z"></path><rect x="70" y="80" width="36" height="114" rx="18" fill="#FFFFFF"></rect><path fill="#FFFFFF" d="M106 137L150 85C156 78 168 77 175 83C182 89 183 100 176 107L138 143L176 181C183 188 182 199 175 205C168 211 156 210 150 203L106 149Z"></path></g></svg>
+          <span style="font-size: 15px; font-weight: 700">Koy</span>
+        </div>
+        <span style="padding: 2px 7px; border-radius: 8px; background: #1C1B1E; font-size: 10.5px; font-weight: 600; color: #ACA8A2">0.3</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px; border-radius: 11px; background: #0E0D0F; box-shadow: inset 0 1px 2px rgba(0,0,0,0.65)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ACA8A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input type="text" value="{{q}}" onInput="{{onSearch}}" placeholder="Ayarlarda ara..." aria-label="Ayarlarda ara" style="flex: 1; min-width: 0; border: none; background: transparent; color: #F5F4F2; font: inherit; font-size: 12px; outline: none">
+          <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{clearSearch}}" aria-label="Temizle" style="border: none; background: none; color: #ACA8A2; cursor: pointer; padding: 0; display: flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+          </sc-if>
+        </div>
+        <div style="display: flex; gap: 4px; flex-wrap: wrap">
+          <sc-for list="{{quickSearches}}" as="qs" hint-placeholder-count="3">
+            <button class="chip" onClick="{{qs.pick}}">{{qs.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <nav aria-label="Koy ayar sayfaları" style="display: flex; flex-direction: column; gap: 4px; flex: 1">
+        <sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+          <button class="navb" aria-current="{{n.cur}}" style="background: {{n.bg}}; color: {{n.fg}}; box-shadow: {{n.sh}}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+            <span style="flex: 1">{{n.label}}</span>
+          </button>
+        </sc-for>
+      </nav>
+
+      <div style="padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06)">
+        <button style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: none; border-radius: 11px; background: #1C1B1E; color: #FB7185; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; width: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 0 rgba(0,0,0,0.45)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
+          Koy'dan çık
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <div>
+            <h2 style="margin: 0; font-size: 18px; font-weight: 700">Arama: "{{q}}"</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; color: #ACA8A2">{{searchCount}} sonuç</p>
+          </div>
+          <button class="btn" onClick="{{clearSearch}}">Geri dön</button>
+        </div>
+        <div class="karo">
+          <sc-for list="{{searchResults}}" as="sr" hint-placeholder-count="4">
+            <div class="row">
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13px; font-weight: 600">{{sr.title}}</span>
+                <span style="font-size: 11.5px; color: #ACA8A2">{{sr.desc}}</span>
+              </div>
+              <span style="padding: 4px 10px; border-radius: 10px; background: #2A2729; color: #93C5FD; font-size: 11px; font-weight: 600; white-space: nowrap">{{sr.page}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showPage}}" hint-placeholder-val="{{ true }}">
+        <!-- Canlı Monitör Haritası -->
+        <div style="position: relative; padding: 14px 16px; border-radius: 16px; background: radial-gradient(120% 110% at 30% 100%, #5A3A22 0%, #2A1E18 48%, #0F0D0C 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 10px; flex-shrink: 0">
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <span style="font-size: 12px; font-weight: 600; color: #F5F4F2">Bağlı ekranlar · ayarlamak için monitöre tıkla</span>
+            <button class="btn" onClick="{{identify}}">{{idBtnTxt}}</button>
+          </div>
+          <div style="display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding: 4px 0">
+            <!-- Monitör 1 -->
+            <button class="mon" onClick="{{pickMon1}}" style="width: 196px; height: 106px; background: {{m1Bg}}; box-shadow: {{m1Sh}}">
+              <sc-if value="{{m1Notch}}" hint-placeholder-val="{{ true }}">
+                <span style="position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 44px; height: 7px; border-radius: 4px; background: #F5F4F2; opacity: 0.8"></span>
+              </sc-if>
+              <sc-if value="{{identifying}}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; inset: 0; border-radius: 12px; background: rgba(37,99,235,0.85); display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 700">1</span>
+              </sc-if>
+              <span style="font-size: 13px; font-weight: 700">1 · Ana ekran</span>
+              <span style="font-size: 10.5px; color: #ACA8A2">2560×1440 · %125</span>
+              <sc-if value="{{m1Dock}}" hint-placeholder-val="{{ true }}">
+                <span style="position: absolute; bottom: 5px; left: 22px; right: 22px; height: 7px; border-radius: 4px; background: #60A5FA"></span>
+              </sc-if>
+            </button>
+            <!-- Monitör 2 -->
+            <button class="mon" onClick="{{pickMon2}}" style="width: 158px; height: 92px; background: {{m2Bg}}; box-shadow: {{m2Sh}}">
+              <sc-if value="{{m2Notch}}" hint-placeholder-val="{{ true }}">
+                <span style="position: absolute; top: 5px; left: 50%; transform: translateX(-50%); width: 38px; height: 7px; border-radius: 4px; background: #F5F4F2; opacity: 0.8"></span>
+              </sc-if>
+              <sc-if value="{{identifying}}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; inset: 0; border-radius: 12px; background: rgba(37,99,235,0.85); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700">2</span>
+              </sc-if>
+              <span style="font-size: 12.5px; font-weight: 700">2 · Yan ekran</span>
+              <span style="font-size: 10.5px; color: #ACA8A2">1920×1080 · %100</span>
+              <sc-if value="{{m2Dock}}" hint-placeholder-val="{{ true }}">
+                <span style="position: absolute; bottom: 5px; left: 18px; right: 18px; height: 7px; border-radius: 4px; background: #60A5FA"></span>
+              </sc-if>
+            </button>
+          </div>
+        </div>
+
+        <!-- Seçili ekran ayarları -->
+        <div class="karo">
+          <div class="row">
+            <div style="display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 12.5px; font-weight: 600">{{selMonTitle}}</span>
+              <span style="font-size: 11px; color: #ACA8A2">Bu ekrandaki çentik, dock ve pencere kapsamı</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #ACA8A2">
+                Çentik
+                <button class="sw" role="switch" aria-checked="{{selNotchAria}}" onClick="{{toggleSelNotch}}" style="background: {{selNotchBg}}"><span class="swk {{selNotchCls}}" style="left: {{selNotchLeft}}px"></span></button>
+              </span>
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #ACA8A2">
+                Dock
+                <button class="sw" role="switch" aria-checked="{{selDockAria}}" onClick="{{toggleSelDock}}" style="background: {{selDockBg}}"><span class="swk {{selDockCls}}" style="left: {{selDockLeft}}px"></span></button>
+              </span>
+            </div>
+          </div>
+          <div class="row">
+            <span style="font-size: 12.5px; font-weight: 600">Yeni bağlanan ekranda</span>
+            <div class="seg">
+              <sc-for list="{{newScreens}}" as="o" hint-placeholder-count="3">
+                <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <!-- Genel kısayollar -->
+        <div class="karo">
+          <sc-for list="{{shortcuts}}" as="sc" hint-placeholder-count="5">
+            <div class="row">
+              <div style="display: flex; flex-direction: column; gap: 1px">
+                <span style="font-size: 12.5px; font-weight: 600">{{sc.label}}</span>
+                <sc-if value="{{sc.hasNote}}" hint-placeholder-val="{{ false }}">
+                  <span style="font-size: 11px; color: {{sc.noteFg}}">{{sc.note}}</span>
+                </sc-if>
+              </div>
+              <button class="kbd" onClick="{{sc.pick}}" style="background: {{sc.bg}}; color: {{sc.fg}}; box-shadow: {{sc.sh}}">{{sc.keys}}</button>
+            </div>
+          </sc-for>
+        </div>
+
+        <!-- Gelişmiş (katlanır: Sıcak köşeler + Tekerlek/Orta tık — hepsi etkileşimli) -->
+        <div class="karo">
+          <button class="advbtn" onClick="{{toggleAdv}}" aria-expanded="{{advExpanded}}">
+            <span style="display: flex; align-items: center; gap: 8px">
+              Gelişmiş · sıcak köşeler, tekerlek ve orta tık
+              <span style="font-size: 11px; font-weight: 500; color: #ACA8A2">(etkileşimli)</span>
+            </span>
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ACA8A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{advRot}}deg)" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <sc-if value="{{advMounted}}" hint-placeholder-val="{{ false }}">
+            <div class="advbody {{advCls}}">
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Çentik üstünde tekerlek</span>
+                <div class="seg">
+                  <sc-for list="{{wheels}}" as="o" hint-placeholder-count="2">
+                    <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Dock simgesine orta tık</span>
+                <div class="seg">
+                  <sc-for list="{{mids}}" as="o" hint-placeholder-count="2">
+                    <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="row">
+                <div style="display: flex; flex-direction: column; gap: 1px">
+                  <span style="font-size: 12px; font-weight: 600">Sıcak köşeler (sol üst · sağ üst)</span>
+                  <span style="font-size: 11px; color: #ACA8A2">Tıklayarak köşe eylemini değiştir · tam ekranda kapalı</span>
+                </div>
+                <div style="display: flex; gap: 6px">
+                  <button class="btn" onClick="{{cycleTL}}">Sol üst: {{tlLabel}}</button>
+                  <button class="btn" onClick="{{cycleTR}}">Sağ üst: {{trLabel}}</button>
+                </div>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Tam ekranda sıcak köşeleri kapat</span>
+                <button class="sw" role="switch" aria-checked="{{hcFsAria}}" onClick="{{toggleHcFs}}" style="background: {{hcFsBg}}"><span class="swk {{hcFsCls}}" style="left: {{hcFsLeft}}px"></span></button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      q: '',
+      selMon: 1,
+      m1Notch: true, m1Dock: true,
+      m2Notch: true, m2Dock: false,
+      identifying: false,
+      newScreen: 'both',
+      recKey: null,
+      scKeys: { notch: 'Ctrl+Alt+N', shelf: 'Ctrl+Alt+R', dock: 'Ctrl+Alt+D', search: 'Win+Shift+Q', play: 'Ctrl+Alt+Space' },
+      advState: 'closed',
+      wheel: 'panel',
+      midClick: 'new',
+      tlIdx: 0, trIdx: 1,
+      hcFs: true,
+      animSw: null
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tAdv); clearTimeout(this.tId); }
+  toggleAdv() {
+    clearTimeout(this.tAdv);
+    if (this.state.advState === 'open') {
+      this.setState({ advState: 'closing', animSw: null });
+      this.tAdv = setTimeout(() => this.setState({ advState: 'closed' }), 180);
+    } else {
+      this.setState({ advState: 'open', animSw: null });
+    }
+  }
+  flip(key, id) {
+    const next = {}; next[key] = !this.state[key]; next.animSw = id + ':' + (next[key] ? 'on' : 'off');
+    this.setState(next);
+  }
+  renderVals() {
+    const s = this.state;
+    const INDEX = [
+      { title: 'Bağlı ekranlar ve monitör başına ayar', desc: 'Her ekranda çentik ve dock ayrı açılıp kapanır', page: 'Ekranlar ve Kısayollar' },
+      { title: 'Genel kısayollar', desc: 'Ctrl+Alt+N, R, D, Win+Shift+Q, oynat/duraklat', page: 'Ekranlar ve Kısayollar' },
+      { title: 'Sıcak köşeler', desc: 'Ekran köşelerinde bekleyince eylem tetikle', page: 'Ekranlar ve Kısayollar › Gelişmiş' },
+      { title: 'Çentikte tekerlek & Dock orta tık', desc: 'Panel değiştir / ses, yeni pencere / kapat', page: 'Ekranlar ve Kısayollar › Gelişmiş' },
+      { title: 'Windows görev çubuğunu gizle', desc: 'Dock açıkken görev çubuğunu gizler', page: 'Genel' },
+      { title: 'Dock biçimi', desc: 'Yüzen ada veya Tam genişlik', page: 'Dock' }
+    ];
+    const q = (s.q || '').trim();
+    const ql = q.toLowerCase();
+    const searchResults = ql ? INDEX.filter((x) => (x.title + ' ' + x.desc + ' ' + x.page).toLowerCase().indexOf(ql) >= 0) : [];
+    const nav = (id, label, d) => {
+      const on = id === 'ekran';
+      return { label, d, cur: on ? 'page' : 'false', bg: on ? '#2A2729' : 'transparent', fg: on ? '#F5F4F2' : '#ACA8A2', sh: on ? 'inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45)' : 'none' };
+    };
+    const seg = (cur, key, label, pick) => ({ label, bg: cur === key ? '#2A2729' : 'transparent', fg: cur === key ? '#F5F4F2' : '#ACA8A2', sh: cur === key ? 'inset 0 1px 0 rgba(255,255,255,0.10)' : 'none', pick });
+    const sw = (v, id) => ({
+      aria: v ? 'true' : 'false',
+      bg: v ? '#3B82F6' : '#2A2729',
+      left: v ? 20 : 2,
+      cls: s.animSw === id + ':on' ? 'onAnim' : s.animSw === id + ':off' ? 'offAnim' : ''
+    });
+    const isM1 = s.selMon === 1;
+    const sNotch = sw(isM1 ? s.m1Notch : s.m2Notch, 'selNotch');
+    const sDock = sw(isM1 ? s.m1Dock : s.m2Dock, 'selDock');
+    const sHcFs = sw(s.hcFs, 'hcFs');
+    const CORNERS = ['Yok', 'Çentiği aç', 'Arama', 'Rafı aç'];
+    const SCDEF = [
+      ['notch', 'Çentiği aç / kapat'],
+      ['shelf', 'Rafı aç'],
+      ['dock', 'Dock’u göster / gizle'],
+      ['search', 'Arama paneli'],
+      ['play', 'Oynat / duraklat']
+    ];
+    const ALTS = { notch: 'Ctrl+Alt+C', shelf: 'Ctrl+Alt+S', dock: 'Ctrl+Alt+B', search: 'Alt+Space', play: 'Ctrl+Alt+P' };
+    const shortcuts = SCDEF.map(([id, label]) => {
+      const rec = s.recKey === id;
+      return {
+        label,
+        keys: rec ? 'Tuşa bas... (tıkla: uygula)' : s.scKeys[id],
+        bg: rec ? '#2563EB' : '#0E0D0F',
+        fg: rec ? '#FFFFFF' : '#F5F4F2',
+        sh: rec ? 'inset 0 1px 0 rgba(255,255,255,0.22)' : 'inset 0 1px 2px rgba(0,0,0,0.65)',
+        hasNote: rec || id === 'search',
+        note: rec ? 'Windows’un ayırdığı (Win+L, Alt+Tab) kombinasyonlar engellenir' : 'Arama panelini açık çentikte açar',
+        noteFg: rec ? '#93C5FD' : '#ACA8A2',
+        pick: () => {
+          if (rec) {
+            const next = Object.assign({}, s.scKeys);
+            next[id] = next[id] === ALTS[id] ? (id === 'search' ? 'Win+Shift+Q' : 'Ctrl+Alt+' + id[0].toUpperCase()) : ALTS[id];
+            this.setState({ scKeys: next, recKey: null, animSw: null });
+          } else {
+            this.setState({ recKey: id, animSw: null });
+          }
+        }
+      };
+    });
+    return {
+      q: s.q, hasQuery: q.length > 0, showPage: q.length === 0, searchResults, searchCount: searchResults.length,
+      onSearch: (e) => this.setState({ q: e.target.value, animSw: null }),
+      clearSearch: () => this.setState({ q: '', animSw: null }),
+      quickSearches: [
+        { label: 'köşe', pick: () => this.setState({ q: 'köşe', animSw: null }) },
+        { label: 'tekerlek', pick: () => this.setState({ q: 'tekerlek', animSw: null }) },
+        { label: 'kısayol', pick: () => this.setState({ q: 'kısayol', animSw: null }) }
+      ],
+      navItems: [
+        nav('genel', 'Genel', 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
+        nav('centik', 'Çentik', 'M4 5h16a2 2 0 0 1 2 2v2a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a2 2 0 0 1 2-2z'),
+        nav('dock', 'Dock', 'M3 16h18a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z'),
+        nav('gorunum', 'Görünüm', 'M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5a4.5 4.5 0 0 0 0-9A10 10 0 0 0 12 2z'),
+        nav('ekran', 'Ekranlar ve Kısayollar', 'M2 4h20v12H2zM8 20h8M12 16v4')
+      ],
+      m1Notch: s.m1Notch, m1Dock: s.m1Dock, m2Notch: s.m2Notch, m2Dock: s.m2Dock,
+      m1Bg: isM1 ? '#2A2729' : '#1C1B1E',
+      m1Sh: isM1 ? 'inset 0 0 0 1.5px #60A5FA, 0 2px 0 rgba(0,0,0,0.5)' : 'inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.5)',
+      m2Bg: !isM1 ? '#2A2729' : '#1C1B1E',
+      m2Sh: !isM1 ? 'inset 0 0 0 1.5px #60A5FA, 0 2px 0 rgba(0,0,0,0.5)' : 'inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.5)',
+      pickMon1: () => this.setState({ selMon: 1, animSw: null }),
+      pickMon2: () => this.setState({ selMon: 2, animSw: null }),
+      identifying: s.identifying,
+      idBtnTxt: s.identifying ? 'Gizle' : 'Ekranları tanımla',
+      identify: () => {
+        clearTimeout(this.tId);
+        const next = !s.identifying;
+        this.setState({ identifying: next, animSw: null });
+        if (next) this.tId = setTimeout(() => this.setState({ identifying: false }), 1600);
+      },
+      selMonTitle: isM1 ? '1 · Ana ekran (2560×1440)' : '2 · Yan ekran (1920×1080)',
+      selNotchAria: sNotch.aria, selNotchBg: sNotch.bg, selNotchLeft: sNotch.left, selNotchCls: sNotch.cls,
+      toggleSelNotch: () => this.flip(isM1 ? 'm1Notch' : 'm2Notch', 'selNotch'),
+      selDockAria: sDock.aria, selDockBg: sDock.bg, selDockLeft: sDock.left, selDockCls: sDock.cls,
+      toggleSelDock: () => this.flip(isM1 ? 'm1Dock' : 'm2Dock', 'selDock'),
+      newScreens: [
+        seg(s.newScreen, 'both', 'Çentik ve dock', () => this.setState({ newScreen: 'both', animSw: null })),
+        seg(s.newScreen, 'notch', 'Yalnız çentik', () => this.setState({ newScreen: 'notch', animSw: null })),
+        seg(s.newScreen, 'none', 'Hiçbiri', () => this.setState({ newScreen: 'none', animSw: null }))
+      ],
+      shortcuts,
+      advMounted: s.advState !== 'closed',
+      advCls: s.advState === 'open' ? 'opening' : 'closing',
+      advExpanded: s.advState === 'open' ? 'true' : 'false',
+      advRot: s.advState === 'open' ? 180 : 0,
+      toggleAdv: () => this.toggleAdv(),
+      wheels: [
+        seg(s.wheel, 'panel', 'Panel değiştir', () => this.setState({ wheel: 'panel', animSw: null })),
+        seg(s.wheel, 'vol', 'Ses', () => this.setState({ wheel: 'vol', animSw: null }))
+      ],
+      mids: [
+        seg(s.midClick, 'new', 'Yeni pencere', () => this.setState({ midClick: 'new', animSw: null })),
+        seg(s.midClick, 'close', 'Kapat', () => this.setState({ midClick: 'close', animSw: null }))
+      ],
+      tlLabel: CORNERS[s.tlIdx],
+      trLabel: CORNERS[s.trIdx],
+      cycleTL: () => this.setState({ tlIdx: (s.tlIdx + 1) % CORNERS.length, animSw: null }),
+      cycleTR: () => this.setState({ trIdx: (s.trIdx + 1) % CORNERS.length, animSw: null }),
+      hcFsAria: sHcFs.aria, hcFsBg: sHcFs.bg, hcFsLeft: sHcFs.left, hcFsCls: sHcFs.cls,
+      toggleHcFs: () => this.flip('hcFs', 'hcFs')
+    };
+  }
+}
+</script>
+</body>
+</html>

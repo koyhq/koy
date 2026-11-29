@@ -188,8 +188,21 @@ public partial class App : Application, IDisposable
         if (settings.Dock.Enabled)
             _features.Add(CreateDockFeature(settings));
 
-        foreach (var feature in _features)
-            feature.Start();
+        // Bir özelliğin açılış hatası diğerlerini ve sonraki adımları (kısayollar, kurallar, güncelleme) durdurmaz;
+        // yarım kurulan özellik geri alınır (Stop görev çubuğunu da geri getirir).
+        foreach (var feature in _features.ToArray())
+        {
+            try
+            {
+                feature.Start();
+            }
+            catch (Exception ex)
+            {
+                CrashLog.Write($"{feature.GetType().Name}.Start", ex);
+                CrashLog.Guard($"{feature.GetType().Name}.Stop (açılış hatası sonrası)", feature.Stop);
+                _features.Remove(feature);
+            }
+        }
 
         // Oturum açılışında Explorer görev çubuğu henüz kurulmamışsa hazır olana kadar sınırlı süre beklenir.
         if (!TaskbarService.IsExplorerTaskbarReady)

@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Dock · Tam genişlik (44 px)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.ic{position:relative;padding:0;border:none;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#F5F4F2;font:inherit}
+.ic:focus-visible{outline:2px solid #60A5FA;outline-offset:3px;border-radius:12px}
+.lift{position:relative;display:flex;align-items:center;transition:transform 260ms cubic-bezier(.22,1,.36,1)}
+.ic:hover .lift,.ic:focus-visible .lift{transform:translateY(var(--lift))}
+.lift.boing{animation:boing 540ms linear}
+@keyframes boing{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.3,1)}42%{transform:translateY(-14px);animation-timing-function:cubic-bezier(.55,0,.4,1)}100%{transform:translateY(0)}}
+.tile{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:26px;height:26px;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.26),0 2px 0 rgba(0,0,0,0.45)}
+.tile svg{width:15px;height:15px}
+.d1 .tile{width:28px;height:28px;border-radius:8px}
+.d1 .tile svg{width:15px;height:15px}
+.karo{display:flex;align-items:center;background:#1C1B1E;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 2px 0 rgba(0,0,0,0.5)}
+.lbl{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translate(-50%,4px);opacity:0;padding:5px 12px;border-radius:14px;background:#1C1B1E;color:#F5F4F2;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 2px 0 rgba(0,0,0,0.5),0 0 0 1px rgba(0,0,0,0.55);transition:opacity 120ms ease,transform 220ms cubic-bezier(.22,1,.36,1);z-index:20}
+.ic:hover .lbl,.ic:focus-visible .lbl{opacity:1;transform:translate(-50%,0);transition-delay:60ms}
+.ind{position:absolute;left:50%;height:3px;border-radius:2px;transform:translateX(-50%);transition:width 380ms cubic-bezier(.22,1,.36,1),opacity 200ms ease,background-color 200ms ease}
+.nm{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;font-weight:600;transition:max-width 380ms cubic-bezier(.22,1,.36,1),opacity 200ms ease}
+.pill{transition:background-color 200ms ease,box-shadow 200ms ease,padding 380ms cubic-bezier(.22,1,.36,1)}
+.dockbar{transition:transform 360ms cubic-bezier(.22,1,.36,1),opacity 220ms ease}
+.handle{cursor:pointer;border:none;padding:0;transition:width 220ms cubic-bezier(.22,1,.36,1),background-color 180ms ease}
+.handle:hover{width:144px!important;background:#2A2729!important}
+.seg{display:flex;gap:3px;padding:3px;border-radius:16px;background:#0E0D0F;box-shadow:inset 0 1px 2px rgba(0,0,0,0.65)}
+.segb{height:32px;padding:0 12px;border:none;border-radius:13px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+@media (prefers-reduced-motion: reduce){.lift,.lbl,.ind,.nm,.pill,.dockbar,.handle{transition-duration:1ms!important;transition-delay:0ms!important}.lift.boing{animation:none}}
+</style>
+</helmet>
+<div style="--lift: -{{lift}}px; width: 1280px; height: 900px; box-sizing: border-box; background: #121110; color: #F5F4F2; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 16px; padding: 32px 44px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 5px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Dock · Tam genişlik (44 px)</h1>
+      <p style="margin: 0; font-size: 14px; color: #ACA8A2">Ekranın altına yapışık Grafit Ada şeridi. Solda Başlat + müzik, ortada uygulamalar (etkin hap), sağda tepsi oku + Koy; saat ve pil çentikte.</p>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #ACA8A2; white-space: nowrap">44 px · ilke 1 · bulanıklık yok</p>
+  </div>
+
+  <div style="position: relative; height: 500px; border-radius: 16px; overflow: hidden; background: {{wallBg}}; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08)">
+    <!-- Üstte çentik (saat ve pil burada — ilke 1) -->
+    <div aria-label="Çentik, boşta" style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 196px; height: 36px; border-radius: 18px; background: #131214; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(0,0,0,0.5), 0 2px 0 rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: space-between; padding: 0 16px; box-sizing: border-box; z-index: 5">
+      <span style="font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; color: #F5F4F2">16:04</span>
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ACA8A2">
+        <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><rect x="0.75" y="0.75" width="16" height="10.5" rx="3" fill="none" stroke="#ACA8A2" stroke-width="1.3"></rect><rect x="2.5" y="2.5" width="11" height="7" rx="1.5" fill="#4ADE80"></rect><rect x="18" y="4" width="1.6" height="4" rx="0.8" fill="#ACA8A2"></rect></svg>
+        86%
+      </span>
+    </div>
+
+    <!-- Otomatik gizle kiplerinde büyütülmüş pencere simülasyonu -->
+    <sc-if value="{{showMaxWin}}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" style="position: absolute; inset: 56px 18px {{winBottom}}px 18px; border-radius: 14px; background: {{winBg}}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(0,0,0,0.45); display: flex; flex-direction: column; overflow: hidden">
+        <div style="height: 36px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.06)">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: {{winFg}}">
+            <span style="width: 10px; height: 10px; border-radius: 5px; background: #3FB8AF"></span>
+            Tarayıcı — Büyütülmüş pencere
+          </span>
+          <span style="font-size: 11px; color: {{winMuted}}">{{autoHideHint}}</span>
+        </div>
+        <div style="flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+          <div style="width: 42%; height: 14px; border-radius: 7px; background: {{winSkeleton}}"></div>
+          <div style="width: 78%; height: 10px; border-radius: 5px; background: {{winSkeletonSoft}}"></div>
+          <div style="width: 66%; height: 10px; border-radius: 5px; background: {{winSkeletonSoft}}"></div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; flex: 1">
+            <div style="border-radius: 10px; background: {{winSkeletonSoft}}"></div>
+            <div style="border-radius: 10px; background: {{winSkeletonSoft}}"></div>
+            <div style="border-radius: 10px; background: {{winSkeletonSoft}}"></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- Taşma açılır menüsü (+5 tıklanınca) -->
+    <sc-if value="{{overflowOpen}}" hint-placeholder-val="{{ false }}">
+      <div role="dialog" aria-label="Diğer uygulamalar" style="position: absolute; bottom: 54px; left: {{overflowLeft}}; transform: {{overflowTx}}; width: 276px; padding: 10px; border-radius: 18px; background: #131214; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(0,0,0,0.55), 0 2px 0 rgba(0,0,0,0.5); z-index: 15; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 6px">
+          <span style="font-size: 12px; font-weight: 600; color: #ACA8A2">Diğer açık ve sabitli uygulamalar</span>
+          <button onClick="{{toggleOverflow}}" aria-label="Kapat" style="width: 22px; height: 22px; border: none; border-radius: 11px; background: #1C1B1E; color: #ACA8A2; cursor: pointer; display: flex; align-items: center; justify-content: center">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          </button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{overflowApps}}" as="oa" hint-placeholder-count="5">
+            <button onClick="{{oa.click}}" style="display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: none; border-radius: 12px; background: {{oa.cardBg}}; color: #F5F4F2; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 0 rgba(0,0,0,0.45); text-align: left">
+              <span class="tile" style="background: {{oa.bg}}"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{oa.d}}"></path></svg></span>
+              <span style="display: flex; flex-direction: column; min-width: 0">
+                <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{oa.name}}</span>
+                <span style="font-size: 10px; font-weight: 500; color: #ACA8A2">{{oa.stateTxt}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- Gizli modda alt kenar tutamağı -->
+    <sc-if value="{{isHidden}}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 22px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 5px; gap: 4px; z-index: 10">
+        <button class="handle" onClick="{{revealFromHandle}}" aria-label="Dock'u geri çıkar" title="Fare alt kenarda 150 ms bekleyince (ya da tıklayınca) dock geri çıkar" style="width: 120px; height: 4px; border-radius: 2px; background: #1C1B1E; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 0 1px rgba(0,0,0,0.55)"></button>
+      </div>
+      <div style="position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 5px 12px; border-radius: 14px; background: #131214; color: #ACA8A2; font-size: 11px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(0,0,0,0.5); pointer-events: none">
+        Dock gizli · 120×4 px alt kenar tutamağına tıkla (150 ms sonra geri çıkar)
+      </div>
+    </sc-if>
+
+    <!-- 44 px Tam Genişlik Dock Şeridi (D2: Karolu / D1: Tek ada) -->
+    <sc-if value="{{barVisible}}" hint-placeholder-val="{{ true }}">
+      <nav aria-label="Dock, tam genişlik" class="dockbar {{styleCls}}" style="position: absolute; left: 0; right: 0; bottom: 0; height: 44px; border-radius: 0 0 16px 16px; background: #131214; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 -1px 0 rgba(0,0,0,0.55); display: grid; grid-template-columns: {{gridCols}}; align-items: center; gap: 6px; padding: 0 {{barPad}}px; box-sizing: border-box; z-index: 12">
+
+        <!-- SOL: Başlat + Müzik -->
+        <div style="position: relative; display: flex; align-items: center; gap: {{leftGap}}px; min-width: 0">
+          <!-- D1'de müzik sızıntısı doğrudan adaya yayılır -->
+          <sc-if value="{{d1MusicGlow}}" hint-placeholder-val="{{ false }}">
+            <span aria-hidden="true" style="position: absolute; left: 28px; top: -5px; bottom: -5px; width: 220px; background: radial-gradient(60% 120% at 24% 50%, rgba(245,158,11,0.18) 0%, rgba(219,39,119,0.07) 52%, rgba(19,18,20,0) 84%); pointer-events: none"></span>
+          </sc-if>
+
+          <!-- Başlat -->
+          <sc-if value="{{isD2}}" hint-placeholder-val="{{ true }}">
+            <button class="ic karo" aria-label="Başlat" style="width: 34px; height: 34px; border-radius: 17px; flex-shrink: 0">
+              <span class="lift"><svg width="24" height="24" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-23.3 -23.3) scale(1.182)"><path fill="#2563EB" d="M80 24H176C208 24 232 48 232 80V176C232 208 208 232 176 232H80C48 232 24 208 24 176V80C24 48 48 24 80 24Z"></path><path fill="#93C5FD" d="M78 24C86 42 98 56 114 56H142C158 56 170 42 178 24H78Z"></path><rect x="70" y="80" width="36" height="114" rx="18" fill="#FFFFFF"></rect><path fill="#FFFFFF" d="M106 137L150 85C156 78 168 77 175 83C182 89 183 100 176 107L138 143L176 181C183 188 182 199 175 205C168 211 156 210 150 203L106 149Z"></path></g></svg></span>
+              <span class="lbl">Başlat</span>
+            </button>
+          </sc-if>
+          <sc-if value="{{isD1}}" hint-placeholder-val="{{ false }}">
+            <button class="ic" aria-label="Başlat" style="width: 32px; height: 44px; flex-shrink: 0">
+              <span class="lift"><svg width="26" height="26" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-23.3 -23.3) scale(1.182)"><path fill="#2563EB" d="M80 24H176C208 24 232 48 232 80V176C232 208 208 232 176 232H80C48 232 24 208 24 176V80C24 48 48 24 80 24Z"></path><path fill="#93C5FD" d="M78 24C86 42 98 56 114 56H142C158 56 170 42 178 24H78Z"></path><rect x="70" y="80" width="36" height="114" rx="18" fill="#FFFFFF"></rect><path fill="#FFFFFF" d="M106 137L150 85C156 78 168 77 175 83C182 89 183 100 176 107L138 143L176 181C183 188 182 199 175 205C168 211 156 210 150 203L106 149Z"></path></g></svg></span>
+              <span class="lbl">Başlat</span>
+            </button>
+          </sc-if>
+
+          <!-- Müzik (varsa) -->
+          <sc-if value="{{hasMusic}}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{isD2}}" hint-placeholder-val="{{ true }}">
+              <button class="ic karo" aria-label="Çalan: Gece Yolu, Örnek Sanatçı" style="height: 34px; padding: 0 11px 0 4px; border-radius: 17px; overflow: visible; flex-shrink: 0">
+                <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: 17px; background: radial-gradient(72% 145% at 14% 50%, rgba(245,158,11,0.22) 0%, rgba(219,39,119,0.09) 50%, rgba(28,27,30,0) 85%); pointer-events: none"></span>
+                <span class="lift" style="gap: 8px">
+                  <span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: linear-gradient(135deg, #F59E0B, #DB2777); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3); flex-shrink: 0"></span>
+                  <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15">
+                    <span style="font-size: 12px; font-weight: 600">Gece Yolu</span>
+                    <span style="font-size: 10px; color: #ACA8A2">Örnek Sanatçı</span>
+                  </span>
+                  <span aria-hidden="true" style="display: flex; align-items: center; gap: 2px; height: 14px">
+                    <span style="width: 3px; height: 7px; border-radius: 2px; background: #F59E0B"></span><span style="width: 3px; height: 12px; border-radius: 2px; background: #F59E0B"></span><span style="width: 3px; height: 9px; border-radius: 2px; background: #F59E0B"></span><span style="width: 3px; height: 14px; border-radius: 2px; background: #F59E0B"></span>
+                  </span>
+                </span>
+                <span class="lbl">Müzik · Çentikte aç</span>
+              </button>
+            </sc-if>
+            <sc-if value="{{isD1}}" hint-placeholder-val="{{ false }}">
+              <span aria-hidden="true" style="width: 1px; height: 22px; background: rgba(0,0,0,0.65); box-shadow: 1px 0 0 rgba(255,255,255,0.07); flex-shrink: 0"></span>
+              <button class="ic" aria-label="Çalan: Gece Yolu, Örnek Sanatçı" style="position: relative; height: 44px; flex-shrink: 0">
+                <span class="lift" style="gap: 8px">
+                  <span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: linear-gradient(135deg, #F59E0B, #DB2777); box-shadow: inset 0 1px 0 rgba(255,255,255,0.3)"></span>
+                  <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15">
+                    <span style="font-size: 12px; font-weight: 600">Gece Yolu</span>
+                    <span style="font-size: 10px; color: #ACA8A2">Örnek Sanatçı</span>
+                  </span>
+                  <span aria-hidden="true" style="display: flex; align-items: center; gap: 2px; height: 14px">
+                    <span style="width: 3px; height: 7px; border-radius: 2px; background: #F59E0B"></span><span style="width: 3px; height: 12px; border-radius: 2px; background: #F59E0B"></span><span style="width: 3px; height: 9px; border-radius: 2px; background: #F59E0B"></span><span style="width: 3px; height: 14px; border-radius: 2px; background: #F59E0B"></span>
+                  </span>
+                </span>
+                <span class="lbl">Müzik · Çentikte aç</span>
+              </button>
+            </sc-if>
+          </sc-if>
+        </div>
+
+        <!-- ORTA: Uygulamalar (Sol / Orta / Sağ hizalanabilir) -->
+        <div style="display: flex; align-items: center; justify-content: {{alignJustify}}; min-width: 0">
+          <div class="{{appWrapCls}}" style="display: flex; align-items: center; height: 34px; padding: 0 {{appWrapPad}}px; border-radius: 17px; gap: {{appGap}}px">
+            <sc-for list="{{visibleApps}}" as="it" hint-placeholder-count="8">
+              <button class="ic" aria-label="{{it.aria}}" aria-pressed="{{it.pressed}}" onClick="{{it.click}}" style="height: 34px">
+                <span class="{{it.cls}}">
+                  <span class="pill" style="display: flex; align-items: center; gap: 7px; padding: 2px {{it.pillPad}}px 2px 2px; border-radius: 15px; background: {{it.pillBg}}; box-shadow: {{it.pillSh}}">
+                    <span class="tile" style="background: {{it.bg}}"><svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{it.d}}"></path></svg></span>
+                    <span class="nm" aria-hidden="true" style="max-width: {{it.nameW}}px; opacity: {{it.nameOp}}">{{it.name}}</span>
+                  </span>
+                  <sc-if value="{{it.hasBadge}}" hint-placeholder-val="{{ false }}">
+                    <span aria-hidden="true" style="position: absolute; top: -3px; left: 21px; min-width: 15px; height: 15px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #EF4444; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px {{badgeRing}}">{{it.badge}}</span>
+                  </sc-if>
+                </span>
+                <span class="ind" aria-hidden="true" style="top: 31px; width: {{it.indW}}px; opacity: {{it.indOp}}; background: {{it.indBg}}"></span>
+                <span class="lbl">{{it.name}}</span>
+              </button>
+            </sc-for>
+
+            <!-- Taşma düğmesi (yalnız 14 uygulamada) -->
+            <sc-if value="{{hasOverflow}}" hint-placeholder-val="{{ false }}">
+              <button class="ic" onClick="{{toggleOverflow}}" aria-label="Taşan 5 uygulama" aria-expanded="{{overflowExpanded}}" style="height: 34px; margin-left: 2px">
+                <span class="lift" style="height: 26px; padding: 0 9px; border-radius: 13px; background: {{overflowBtnBg}}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 0 rgba(0,0,0,0.45); font-size: 11px; font-weight: 700; color: #F5F4F2; gap: 3px">
+                  +5
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+                </span>
+                <span class="lbl">5 uygulama daha</span>
+              </button>
+            </sc-if>
+          </div>
+        </div>
+
+        <!-- SAĞ: Yalnız tepsi oku + Koy simgesi (İlke 1) -->
+        <div style="display: flex; align-items: center; justify-content: flex-end; flex-shrink: 0">
+          <div class="{{rightWrapCls}}" style="display: flex; align-items: center; height: 34px; padding: 0 4px; border-radius: 17px; gap: 5px">
+            <button class="ic" aria-label="Sistem tepsisi" style="width: 28px; height: 34px">
+              <span class="lift"><span style="width: 26px; height: 26px; border-radius: 13px; background: {{trayBtnBg}}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#D6D3CF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg></span></span>
+              <span class="lbl">Sistem tepsisi</span>
+            </button>
+            <button class="ic" aria-label="Koy" style="width: 28px; height: 34px">
+              <span class="lift"><svg width="24" height="24" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-23.3 -23.3) scale(1.182)"><path fill="#2563EB" d="M80 24H176C208 24 232 48 232 80V176C232 208 208 232 176 232H80C48 232 24 208 24 176V80C24 48 48 24 80 24Z"></path><path fill="#93C5FD" d="M78 24C86 42 98 56 114 56H142C158 56 170 42 178 24H78Z"></path><rect x="70" y="80" width="36" height="114" rx="18" fill="#FFFFFF"></rect><path fill="#FFFFFF" d="M106 137L150 85C156 78 168 77 175 83C182 89 183 100 176 107L138 143L176 181C183 188 182 199 175 205C168 211 156 210 150 203L106 149Z"></path></g></svg></span>
+              <span class="lbl">Koy</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </sc-if>
+  </div>
+
+  <!-- Durum geçiş düğmeleri -->
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span style="font-size: 11px; color: #ACA8A2; font-weight: 600">Hiza</span>
+        <div role="group" aria-label="İkon hizası" class="seg">
+          <sc-for list="{{aligns}}" as="o" hint-placeholder-count="3">
+            <button class="segb" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span style="font-size: 11px; color: #ACA8A2; font-weight: 600">Müzik</span>
+        <div role="group" aria-label="Müzik" class="seg">
+          <sc-for list="{{musics}}" as="o" hint-placeholder-count="2">
+            <button class="segb" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span style="font-size: 11px; color: #ACA8A2; font-weight: 600">Uygulama</span>
+        <div role="group" aria-label="Taşma durumu" class="seg">
+          <sc-for list="{{densities}}" as="o" hint-placeholder-count="2">
+            <button class="segb" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px">
+        <span style="font-size: 11px; color: #ACA8A2; font-weight: 600">Otomatik gizle</span>
+        <div role="group" aria-label="Otomatik gizle" class="seg">
+          <sc-for list="{{autoHides}}" as="o" hint-placeholder-count="3">
+            <button class="segb" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+      <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+        <div style="display: flex; align-items: center; gap: 6px">
+          <span style="font-size: 11px; color: #ACA8A2; font-weight: 600">Grup karoları</span>
+          <div role="group" aria-label="Grup karoları" class="seg">
+            <sc-for list="{{tiles}}" as="o" hint-placeholder-count="2">
+              <button class="segb" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 6px">
+          <span style="font-size: 11px; color: #ACA8A2; font-weight: 600">Duvar kağıdı</span>
+          <div role="group" aria-label="Duvar kağıdı" class="seg">
+            <sc-for list="{{walls}}" as="o" hint-placeholder-count="2">
+              <button class="segb" aria-pressed="{{o.pressed}}" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <button onClick="{{reset}}" style="height: 38px; padding: 0 14px; border: none; border-radius: 16px; background: #1C1B1E; color: #F5F4F2; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45)">Baştan al</button>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #ACA8A2">Kapalı uygulamaya tıkla (zıplama + çizgi) · Çok modunda +5 düğmesine tıkla</p>
+    </div>
+  </div>
+
+  <!-- Tasarım notları & taşma önerisi -->
+  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+    <span style="padding: 6px 12px; border-radius: 14px; background: #1C1B1E; font-size: 11.5px; color: #ACA8A2; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06)">Taşma çözümü: önce etkin hap adı daralır (72 px), sonra taşanlar +N kabarık açılır kutusuna geçer (kaydırma çubuğu yok)</span>
+    <span style="padding: 6px 12px; border-radius: 14px; background: #1C1B1E; font-size: 11.5px; color: #ACA8A2; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06)">Hover: 5 px yükselme + kabarık etiket · Açılış: 540 ms tek zıplama → nokta → 16 px çizgi</span>
+    <span style="padding: 6px 12px; border-radius: 14px; background: #1C1B1E; font-size: 11.5px; color: #ACA8A2; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06)">Win10 uyumlu: bulanıklık ve gölge efekti yok</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"lift":{"editor":"range","default":5,"min":0,"max":10,"step":1,"unit":"px"},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      align: 'center',
+      music: true,
+      density: 'normal',
+      autoHide: 'show',
+      tiles: 'd2',
+      wall: 'dark',
+      overflowOpen: false,
+      running: ['files', 'web', 'mail', 'music', 'code', 'notes', 'slack'],
+      active: 'web',
+      launching: null
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  tap(id) {
+    if (this.state.launching) return;
+    if (this.state.running.indexOf(id) >= 0) { this.setState({ active: id, overflowOpen: false }); return; }
+    this.setState({ launching: id, overflowOpen: false });
+    this.t1 = setTimeout(() => {
+      this.setState({ running: this.state.running.concat([id]), launching: null });
+      this.t2 = setTimeout(() => this.setState({ active: id }), 160);
+    }, 540);
+  }
+  renderVals() {
+    const s = this.state;
+    const isD2 = s.tiles === 'd2';
+    const crowded = s.density === 'many';
+    const APPS_ALL = [
+      { id: 'files', name: 'Dosyalar', bg: 'linear-gradient(160deg,#5B8DEF,#3B5BCC)', d: 'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z' },
+      { id: 'web', name: 'Tarayıcı', bg: 'linear-gradient(160deg,#3FB8AF,#1F7A8C)', d: 'M2 12a10 10 0 1 0 20 0a10 10 0 1 0-20 0M12 2a14.5 14.5 0 0 0 0 20a14.5 14.5 0 0 0 0-20M2 12h20' },
+      { id: 'mail', name: 'Posta', bg: 'linear-gradient(160deg,#60A5FA,#2563EB)', d: 'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 7l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7', badge: '3' },
+      { id: 'music', name: 'Müzik', bg: 'linear-gradient(160deg,#F59E0B,#DB2777)', d: 'M9 18V5l12-2v13M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0M15 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0' },
+      { id: 'term', name: 'Terminal', bg: 'linear-gradient(160deg,#3A3740,#1E1C21)', d: 'M4 17l6-6-6-6M12 19h8' },
+      { id: 'cal', name: 'Takvim', bg: 'linear-gradient(160deg,#F87171,#DC2626)', d: 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18' },
+      { id: 'code', name: 'Kod', bg: 'linear-gradient(160deg,#34D399,#059669)', d: 'M16 18l6-6-6-6M8 6l-6 6 6 6' },
+      { id: 'photos', name: 'Fotoğraflar', bg: 'linear-gradient(160deg,#A78BFA,#7C3AED)', d: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM7 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M21 15l-3.09-3.09a2 2 0 0 0-2.83 0L6 21' },
+      { id: 'notes', name: 'Notlar', bg: 'linear-gradient(160deg,#FBBF24,#D97706)', d: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5' },
+      { id: 'slack', name: 'Sohbet', bg: 'linear-gradient(160deg,#EC4899,#BE185D)', d: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' },
+      { id: 'figma', name: 'Tasarım', bg: 'linear-gradient(160deg,#FB7185,#E11D48)', d: 'M12 19l7-7 3 3-7 7-3-3zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z' },
+      { id: 'calc', name: 'Hesap', bg: 'linear-gradient(160deg,#64748B,#334155)', d: 'M4 2h16v20H4zM8 6h8M8 10h2M14 10h2M8 14h2M14 14h2' },
+      { id: 'pdf', name: 'Okuyucu', bg: 'linear-gradient(160deg,#F97316,#C2410C)', d: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z' },
+      { id: 'git', name: 'Depo', bg: 'linear-gradient(160deg,#38BDF8,#0284C7)', d: 'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9' }
+    ];
+    const mapApp = (a) => {
+      const run = s.running.indexOf(a.id) >= 0;
+      const act = run && s.active === a.id;
+      const pillBgOn = isD2 ? '#2A2729' : '#1C1B1E';
+      const pillShOn = isD2
+        ? 'inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45)'
+        : 'inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.5)';
+      return {
+        id: a.id, name: a.name, bg: a.bg, d: a.d, badge: a.badge || '', hasBadge: !!a.badge,
+        cls: s.launching === a.id ? 'lift boing' : 'lift',
+        indW: act ? 16 : 5,
+        indOp: run ? 1 : 0,
+        indBg: act ? '#F5F4F2' : 'rgba(245,244,242,0.55)',
+        pressed: act ? 'true' : 'false',
+        aria: a.name + (act ? ', etkin' : run ? ', açık' : ''),
+        nameW: act ? (crowded ? 72 : 104) : 0,
+        nameOp: act ? 1 : 0,
+        pillPad: act ? 10 : 2,
+        pillBg: act ? pillBgOn : 'rgba(42,39,41,0)',
+        pillSh: act ? pillShOn : 'none',
+        cardBg: act ? '#2A2729' : '#1C1B1E',
+        stateTxt: act ? 'Etkin' : run ? 'Açık' : 'Sabitli',
+        click: () => this.tap(a.id)
+      };
+    };
+    const visibleSlice = crowded ? APPS_ALL.slice(0, 9) : APPS_ALL.slice(0, 7);
+    const overflowSlice = crowded ? APPS_ALL.slice(9) : [];
+    const seg = (cur, key, label, pick) => ({
+      label,
+      pressed: cur === key ? 'true' : 'false',
+      bg: cur === key ? '#2A2729' : 'transparent',
+      fg: cur === key ? '#F5F4F2' : '#ACA8A2',
+      sh: cur === key ? 'inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45)' : 'none',
+      pick
+    });
+    const isDarkWall = s.wall === 'dark';
+    const alignJustify = s.align === 'left' ? 'flex-start' : s.align === 'right' ? 'flex-end' : 'center';
+    const gridCols = s.align === 'center' ? 'minmax(0, 1fr) auto minmax(0, 1fr)' : 'auto minmax(0, 1fr) auto';
+    const isHidden = s.autoHide === 'hidden';
+    const isPeek = s.autoHide === 'peek';
+    return {
+      lift: this.props.lift ?? 5,
+      wallBg: isDarkWall
+        ? 'radial-gradient(120% 100% at 30% 100%, #5A3A22 0%, #2A1E18 45%, #0F0D0C 100%)'
+        : 'radial-gradient(120% 100% at 30% 100%, #EFE5D8 0%, #D9CCBC 50%, #BEB1A0 100%)',
+      isD2, isD1: !isD2,
+      styleCls: isD2 ? 'd2' : 'd1',
+      hasMusic: s.music,
+      d1MusicGlow: !isD2 && s.music,
+      barPad: isD2 ? 5 : 10,
+      leftGap: isD2 ? 5 : 10,
+      appWrapCls: isD2 ? 'karo' : '',
+      appWrapPad: isD2 ? 5 : 2,
+      appGap: crowded ? 2 : 4,
+      rightWrapCls: isD2 ? 'karo' : '',
+      trayBtnBg: isD2 ? '#2A2729' : '#1C1B1E',
+      badgeRing: isD2 ? '#1C1B1E' : '#131214',
+      alignJustify, gridCols,
+      visibleApps: visibleSlice.map(mapApp),
+      overflowApps: overflowSlice.map(mapApp),
+      hasOverflow: crowded,
+      overflowOpen: crowded && s.overflowOpen && !isHidden,
+      overflowExpanded: s.overflowOpen ? 'true' : 'false',
+      overflowBtnBg: s.overflowOpen ? '#3B82F6' : (isD2 ? '#2A2729' : '#1C1B1E'),
+      overflowLeft: s.align === 'right' ? 'auto' : s.align === 'left' ? '440px' : '50%',
+      overflowTx: s.align === 'center' ? 'translateX(-50%)' : 'none',
+      toggleOverflow: () => this.setState({ overflowOpen: !this.state.overflowOpen }),
+      isHidden,
+      barVisible: !isHidden,
+      showMaxWin: isHidden || isPeek,
+      winBottom: isHidden ? 14 : 44,
+      winBg: isDarkWall ? '#1A191C' : '#F4F1EC',
+      winFg: isDarkWall ? '#F5F4F2' : '#1A191C',
+      winMuted: isDarkWall ? '#ACA8A2' : '#6B6762',
+      winSkeleton: isDarkWall ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.10)',
+      winSkeletonSoft: isDarkWall ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
+      autoHideHint: isHidden ? 'Otomatik gizli · tam çalışma alanı' : 'Alt kenardan 150 ms sonra geri çıktı',
+      revealFromHandle: () => this.setState({ autoHide: 'peek' }),
+      aligns: [
+        seg(s.align, 'left', 'Sol', () => this.setState({ align: 'left' })),
+        seg(s.align, 'center', 'Orta', () => this.setState({ align: 'center' })),
+        seg(s.align, 'right', 'Sağ', () => this.setState({ align: 'right' }))
+      ],
+      musics: [
+        seg(s.music, true, 'Var', () => this.setState({ music: true })),
+        seg(s.music, false, 'Yok', () => this.setState({ music: false }))
+      ],
+      densities: [
+        seg(s.density, 'normal', 'Normal (7)', () => this.setState({ density: 'normal', overflowOpen: false })),
+        seg(s.density, 'many', 'Çok (14 · taşma)', () => this.setState({ density: 'many' }))
+      ],
+      autoHides: [
+        seg(s.autoHide, 'show', 'Göster', () => this.setState({ autoHide: 'show' })),
+        seg(s.autoHide, 'hidden', 'Gizli (tutamak)', () => this.setState({ autoHide: 'hidden', overflowOpen: false })),
+        seg(s.autoHide, 'peek', 'Geri çıkış', () => this.setState({ autoHide: 'peek' }))
+      ],
+      tiles: [
+        seg(s.tiles, 'd2', 'Açık (D2)', () => this.setState({ tiles: 'd2' })),
+        seg(s.tiles, 'd1', 'Kapalı (D1)', () => this.setState({ tiles: 'd1' }))
+      ],
+      walls: [
+        seg(s.wall, 'dark', 'Koyu', () => this.setState({ wall: 'dark' })),
+        seg(s.wall, 'light', 'Açık', () => this.setState({ wall: 'light' }))
+      ],
+      reset: () => {
+        clearTimeout(this.t1); clearTimeout(this.t2);
+        this.setState({ align: 'center', music: true, density: 'normal', autoHide: 'show', tiles: 'd2', wall: 'dark', overflowOpen: false, running: ['files', 'web', 'mail', 'music', 'code', 'notes', 'slack'], active: 'web', launching: null });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>
