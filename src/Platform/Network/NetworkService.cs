@@ -27,7 +27,14 @@ public sealed class NetworkService : INetworkService
             return;
 
         Current = next;
-        Changed?.Invoke(this, next);
+        try
+        {
+            Changed?.Invoke(this, next);
+        }
+        catch (Exception ex)
+        {
+            Koy.Core.Diagnostics.CrashLog.Write("NetworkService.Changed abonesi", ex);
+        }
     }
 
     private static NetworkStatus Read()

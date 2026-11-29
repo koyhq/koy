@@ -59,6 +59,16 @@ Unutma:
 | Core | `src/Core/Shell/WindowHookPolicy.cs` | Pencere izleyicisinin WinEvent kancaları: hangi tüketici (çentik, dock, bağlam kuralları) hangi bilgiyi ister (`WindowHookNeeds`), buna yetecek en az kanca kümesi (`HooksFor`), olay sınıflandırma ve ucuz ön süzgeç |
 | Platform | `src/Platform/Shell/WindowTracker.cs` + `WindowHookLease.cs` | Kancalar tüketici kiralarının birleşimine göre kurulur/sökülür (`Start(WindowHookNeeds)` kira döner, bırakılınca kancalar çekilir); dock yokken pencere listesi ve başlık kancaları kurulmaz |
 
+## Uyanık tut (Kontrol döşemesi)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/Power/KeepAwakePolicy.cs`, `KeepAwakeController.cs`, `IExecutionStateSetter.cs` | Elle açma + Odak oturumu + `FocusSettings.KeepAwakeDuringFocus` birleşik kararı; yalnız değişince ayarlayıcıya iletir (testli: `tests/Core.Tests/Power/KeepAwakeTests.cs`) |
+| Platform | `src/Platform/Power/ExecutionStateService.cs` | `SetThreadExecutionState`: her etkinleştirme kendi iş parçacığında, bırakınca `ES_CONTINUOUS` ile temizlenip biter; etkin değilken iş parçacığı yok |
+| App | `src/App/Features/Notch/NotchFeature.cs` | Tek denetleyiciyi kurar (bütün monitörler paylaşır), `FocusTimers.Changed` ile besler, `Stop`'ta bırakır |
+| App | `src/App/Features/ControlCenter/` | `ControlCenterViewModel` (`ToggleKeepAwake`, `KeepAwakeStatus`), `ControlCenterPanel.xaml` (`TileKeepAwake`), simge `IconCoffee` |
+
+Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`), bu yüzden elle açık "Uyanık tut" yeniden kurulumda kapanır. Zamanlayıcı ya da yoklama yok.
+
 ## Çentik kartı ve Windows bildirimleri
 | Katman | Dosya | Ne yapılır |
 |---|---|---|
@@ -68,10 +78,22 @@ Unutma:
 | Platform | `src/Platform/Shell/FocusAssistService.cs` | `IsDoNotDisturb` (Sessiz saatler, sunum modu) |
 | App | `src/App/Features/Notch/NotchFeature.cs` | Dinleyiciyi kurar/söker (ayar açık + çentik var + izin), kuyruk → `Osd.ShowCard` |
 | App | `src/App/Features/Notch/OSD/OsdIndicatorViewModel.cs`, `NotchCardView.xaml` | Kart gösterimi, simge çözme, başlık üstü satırı |
+| Core | `src/Core/Tasks/TaskReminders.cs` | Saatli görev hatırlatması kararları: `NextDue`, `DueNow`, `TaskReminderTracker` (bir kez hatırlat, açılışta geçmişleri sessizce say) |
+| App | `src/App/Features/Focus/TaskReminderService.cs` | Tek zamanlayıcı sıradaki vakte kurulur (görev değişimi, uyku dönüşü, saat değişimi yeniden kurar); kart `NotchCardKind.TaskReminder`, "Tamamla" düğmeli; Rahatsız Etme'de atlanır. NotchFeature kurar |
 | App | `src/App/SharedServices.cs` | `AcquireNotificationListener` / `ReleaseNotificationListener` (sayaçlı) |
 | App | `src/App/Features/Settings/Pages/CentikPage.xaml` | `NotchShowNotifications`, `NotchNotificationsHideBody` satırları |
 
 Unutma: Bildirim yoklaması AGENTS #5'in tek yoklama istisnasıdır (paketsiz süreçte olay yok); yalnız ayar açıkken ve çentik varken çalışır, `Stop`'ta sökülür. Core arayüzünde WinRT tipi yok: simge `byte[]?`, kimlik `uint`. Bildirim kartı yalnız birincil ekranın çentiğinde çıkar.
+
+## Ekran görüntüsü kartı
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/Screenshots/` | `ScreenshotFilter` (resim mi, geçici dosya mı), `ScreenshotEventGate` (olay yağmurunu tek işe indirir), `ScreenshotReadyPolicy` (yazım bitene kadar yeniden deneme), `ScreenshotFolderResolver`, `ScreenshotCardModel` (kart + süre) ve `IScreenshotWatcher` |
+| Platform | `src/Platform/Screenshots/ScreenshotWatcher.cs` | `SHGetKnownFolderPath(FOLDERID_Screenshots)` (yoksa Resimler\Screenshots) üzerinde olay tabanlı `FileSystemWatcher`; yoklama yok |
+| App | `src/App/Features/Notch/NotchFeature.cs` | İzleyiciyi yalnız `NotchShowScreenshotCard` açıkken kurar/söker; kartı `Osd.ShowCard` ile gösterir (çentik açıkken ya da başka gösterge sürerken bekler, 30 sn sonra düşer); Rafa ekle / Aç / Klasörde göster |
+| App | `src/App/Features/Notch/OSD/ScreenshotThumbnail.cs`, `NotchCardView.xaml` | Küçük resim (160 px, `OnLoad`, dondurulmuş) ve kartın yazı eylemleri |
+
+Görsel kanıt: `--scene ekran-karti`.
 
 ## Canlı arka plan (çentik ve müzik kartı)
 | Katman | Dosya | Ne yapılır |
@@ -160,6 +182,7 @@ Unutma: Servis yalnız gerektiğinde çalışır, son bırakan zamanlayıcıyı 
 | Katman | Dosya | Ne yapılır |
 |---|---|---|
 | Core | `src/Core/Dock/` | Konum, yakınlık, kenar ve hiza kararları (`DockPositionResolver`, `DockLayoutMath`, `DockFitMath`) |
+| App | `src/App/Features/Dock/DockWindow.xaml.cs` (`SetViewModel`, `Reposition`) | Dock penceresinin yerleşimi ve çalışırken stil değişimi (ayar → `DockFeature.RebuildViewModel` → `SetViewModel`, pencere yeniden oluşturulmaz). Tam genişlikte `SizeToContent = Manual` + `SetWindowPos`, kapsülde `WidthAndHeight`. `DpiChanged` yalnız pencerenin kendi olayına bakar: `Image.DpiChanged` aynı olayı kabarcıkla taşır, düzen ortasında yerleşim WM_SIZE'ı kaybettirir. Kanıt `Koy.UiSnapshots --scene dock-kip-degisimi` (ekranda gerçek pencere; Win32 ↔ WPF düzeni, iki yön, üç yakınlık kipi, DPI) |
 | Core | `src/Core/Shell/TaskbarStatePolicy.cs`, `TaskbarBarSelector.cs`, `TaskbarRunOncePolicy.cs`, `TaskbarShutdownGuard.cs`, `WatchdogPolicy.cs` | Görev çubuğu durumu, hangi çubuk gizlenir, RunOnce yedeği, oturum kapanışı ve gözcü kararları; geri yüklemede AUTOHIDE doğrulaması (`IsAutoHideApplied`) ve Koy/gözcü arası kilit adı (`StateMutexName`) |
 | Core | `src/Core/Dock/WindowsTaskbarPolicy.cs` | Windows görev çubuğu gizlenir mi: "Windows görev çubuğunu gizle" ayarı ya da tam genişlik stili (tam genişlikte ayardan bağımsız hep gizli; ayar satırı orada kilitli). `DockFeature.HidesWindowsTaskbar` ve `DockSettingsDiff` bunu sorar |
 | Core, Platform, App | `src/Core/Dock/AppBarMath.cs` (`ReservedPixels`, `AutoHideBottomCompensationPx`, `FinalRect`), `src/Core/Dock/AppBarOwnership.cs` (`OwnsBottomEdgeAtStart`), `src/Platform/Shell/AppBarService.cs`, `src/Platform/Shell/TrayHostService.cs` (`WithExplorerTrayFirst`), `DockFeature.ApplyTaskbarPolicy` | "Yer ayır" payı: görev çubuğu gizlenecekse AppBar ilk kayıttan itibaren monitör kenarından hesaplanır (Gezgin'in çubuğunun üstüne yığılmaz), `SHAppBarMessage` çağrıları sırasında Koy'un `Shell_TrayWnd` penceresi geçici olarak Gezgin'in arkasına alınır; alt kenarda `ABS_AUTOHIDE` 2 px kesintisi düşülür. Uyuşmazlık tanısı `%LocalAppData%\Koy\crash.log` ("AppBar yeniden iddia") |
@@ -194,6 +217,13 @@ Görev çubuğu dosyalarını değiştirirken dikkat: gözcü `TaskbarService.cs
 | App | `src/App/Resources/Strings.resx`, `src/App/Resources/Strings.tr.resx` | `Shortcut<EylemAdı>` anahtarı |
 
 Kısayollar sayfasındaki satır `ShortcutBindings.All` listesinden kendiliğinden çıkar. Sistem kısayolları `src/Core/Shortcuts/ShortcutManager.cs` içindeki `ShortcutConflicts` ile elenir.
+
+## Ekrandan renk seçici (kısayol: Ctrl+Alt+C)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/ColorPicker/ColorPickerMath.cs` | Hex biçimi, 11×11 ızgara bölgesi, imleç → monitör ve DPI'lı yer paylaşım konumu (testli) |
+| Platform | `src/Platform/Shell/ScreenPixelReader.cs`, `ColorPickerHook.cs` | BitBlt ile yeniden kullanılan küçük DIB'e okuma; yalnız seçici açıkken WH_MOUSE_LL + WH_KEYBOARD_LL (sol/sağ tık ve Esc yutulur) |
+| App | `src/App/Features/ColorPicker/` | `ColorPickerController.Toggle` (başlat/söküm, yoklama yok), `ColorPickerOverlayWindow` (büyüteç + hex). Bitişte kanca, pencere ve zamanlayıcı kalmaz |
 
 ## Ekran köşesi eylemi eklemek
 | Katman | Dosya | Ne yapılır |
@@ -262,7 +292,7 @@ Sürümler release-please ile otomatiktir, elle etiket atılmaz. Ayrıntı: `CON
 | App | `src/App/Features/Notch/NotchLook.cs` | Kalıtılan `NotchLook.IsGraphite` / `NotchLook.Depth` (Windows 11'de ışık + gölge çizgisi); `NotchTile`: sayfa kartı (klasikte düz Border, Grafit'te kabarık karo). Yeni çentik kartı `notch:NotchTile` ile yazılır |
 | App | `NotchWindow.xaml(.cs)` | Grafit hareketi (`ConfigureGraphite`, `OnGraphiteStateChanged`, `AnimateBubble`), kabarcık (`ActivityBubble`), içe gömük sekme oyukları; `NotchShape` kenar ışığı |
 | App | `Home/HomePanel.xaml`, `Music/MusicViewModel.cs` (`CoverLeakBrush`) | Müzik karosu: kapak renginden durgun radyal sızıntı (akan lekeler Grafit'te çizilmez) |
-| Araç | `tools/Koy.UiSnapshots` `--scene grafit` (klasik / grafit / win10 karşılaştırma), `--scene grafit-olcum` / `klasik-olcum` (aç/kapa CPU ve bellek, temel çizgiyle) | Görsel kanıt ve ölçüm |
+| Araç | `tools/Koy.UiSnapshots` `--scene grafit` (klasik / grafit / win10 karşılaştırma), `--scene grafit-olcum` / `klasik-olcum` (aç/kapa CPU ve bellek, temel çizgiyle; soğuk = ilk 12 açılış, ılık = JIT sonrası 12; iş parçacığı payı; `--sample-threads` sıcak iş parçacıklarının yığını, `ThreadSampler.cs`) | Görsel kanıt ve ölçüm. Araç uygulamanın TieredPGO/GC ayarlarını taşır: `Koy.App.csproj` değişirse araçta da değiştir |
 
 Unutma: bayrak kapalıyken eski çentik piksel piksel aynı kalmalı (`--scene centik` öncesi/sonrası karşılaştırması). DropShadowEffect / BlurEffect yok.
 
