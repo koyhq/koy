@@ -7,6 +7,55 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 
 ---
 
+## [0.3.0](https://github.com/koyhq/koy/compare/v0.2.20...v0.3.0) (2026-11-29)
+
+
+### Added
+
+* **dock:** add Graphite Island preview behind a setting flag ([f60a58b](https://github.com/koyhq/koy/commit/f60a58b4f45dc117cc969e6bbbf4e7c5d8e56020))
+* **dock:** add Graphite Island preview behind a setting flag ([c943917](https://github.com/koyhq/koy/commit/c943917c015cf8d9752c50f69358e72f80abe9ac))
+* **dock:** snap the Graphite island in reserve space without shrinking ([d48b9ad](https://github.com/koyhq/koy/commit/d48b9ad03063617de293072179f0d6a083490936))
+* **focus:** remind timed tasks with a notch card ([e829086](https://github.com/koyhq/koy/commit/e8290860db1db87af6d99e876e3e6c5a50ea1ed3))
+* **focus:** remind timed tasks with a notch card ([79fc35b](https://github.com/koyhq/koy/commit/79fc35b3465141a246088d17a3bd99b4b76b74e7))
+* **menu:** add 0.3 Graphite Island design to quick menu ([f1a2320](https://github.com/koyhq/koy/commit/f1a2320f4185442701e7030f15b6f61f37e2d424))
+* **notch:** add Graphite Island preview behind a setting flag ([4829f40](https://github.com/koyhq/koy/commit/4829f4038a5aa6c28fc28bb3a32ae4dc6de190ee))
+* **notch:** add Graphite Island preview behind a setting flag ([991218e](https://github.com/koyhq/koy/commit/991218e7a0d3264b9cdf8c0c6babdcfd3eade0ee))
+* **notch:** add keep-awake tile to the control center ([62631df](https://github.com/koyhq/koy/commit/62631dfec462ab4acd6058e37c9a584f3f86d002))
+* **notch:** add keep-awake tile to the control center ([0f1de1b](https://github.com/koyhq/koy/commit/0f1de1b1584d490a6255969b50cf3bec6c0a1d09))
+* **notch:** add screenshot card with shelf, open and show-in-folder actions ([9ae0c8e](https://github.com/koyhq/koy/commit/9ae0c8efd39631d79036664113e2a3b839a8111f))
+* **notch:** add screenshot card with shelf, open and show-in-folder actions ([7769aea](https://github.com/koyhq/koy/commit/7769aea2b72bb63bab854502cd87468ee69085db))
+* prepare v0.3.0 (Graphite defaults, v5→v6 migration, quick menu & settings polish) ([d1f5a55](https://github.com/koyhq/koy/commit/d1f5a555e71aaf8d555690d9fb6327ebda52a1a4))
+* **settings:** add 0.3 Graphite Island Koy window (preview) ([c8ce62b](https://github.com/koyhq/koy/commit/c8ce62b0b32c67c1610e84a6e46f9bc2488fda39))
+* **settings:** add Graphite Island Koy window preview behind a setting flag (WIP) ([27da68c](https://github.com/koyhq/koy/commit/27da68c7db22f1d1a4d659bb208c6dce45bd7f9d))
+* **settings:** align General, Displays wallpaper, and 0.3 doc screenshots ([4f93aa4](https://github.com/koyhq/koy/commit/4f93aa437eacce17ab2540b5938c18f0b591db27))
+* **settings:** complete Graphite Island cards, knob scaleX, light contrast, and measurements ([4dcea31](https://github.com/koyhq/koy/commit/4dcea3181d60e11296b2fa55b7dad3b690949406))
+* **settings:** enable 0.3 Graphite Island design by default and migrate v5 to v6 ([3081081](https://github.com/koyhq/koy/commit/30810818f4a5bfdca1a5466ea3bbd89890b81b5d))
+* **shortcuts:** add screen color picker (eyedropper) ([026dd9d](https://github.com/koyhq/koy/commit/026dd9ddaf86e6610ff5a1b26322cdfb24fe3cf8))
+* **shortcuts:** add screen color picker (eyedropper) ([066a14f](https://github.com/koyhq/koy/commit/066a14f4c37530d1fe797cf7b6bab8829b08be2d))
+
+
+### Fixed
+
+* **color-picker:** tear down the input hook if a picker handler throws ([18f4b36](https://github.com/koyhq/koy/commit/18f4b36ec783e7f99e3ddec677d23bddb6cf376f))
+* **dock:** keep layout in sync when switching a running dock to full width ([9f541c6](https://github.com/koyhq/koy/commit/9f541c66899d24bf9215c35740ceecc7a29f8927))
+* **dock:** keep layout in sync when switching a running dock to full width ([c7cac23](https://github.com/koyhq/koy/commit/c7cac23bf686f4ccf56e2d2806261d21b224b267))
+* **notch:** keep the hidden notch fully above the screen when it grows ([e03a93c](https://github.com/koyhq/koy/commit/e03a93c87bb0a1e20f7d41b55e3cc198f6ce28a7))
+* **notch:** keep the hidden notch fully above the screen when it grows ([e57acc8](https://github.com/koyhq/koy/commit/e57acc84548298ba47aad2548b939531d8b9e27b))
+* **platform:** harden tray z-order lock, spectrum recovery and WinRT callbacks ([a5712d6](https://github.com/koyhq/koy/commit/a5712d633ecf9723dbdfad025d2d5204ec119f46))
+* **platform:** harden tray z-order lock, spectrum recovery and WinRT callbacks ([cc024f1](https://github.com/koyhq/koy/commit/cc024f19db2ae46b5730da57f05538bdb0b26a40))
+* **screenshots:** log subscriber errors from the watcher's background task ([019ddff](https://github.com/koyhq/koy/commit/019ddff586df4fd3373c2049546e2483e36fd459))
+* **settings:** align 0.3 Graphite window with HTML specs and remove duplicates ([7fcc6b1](https://github.com/koyhq/koy/commit/7fcc6b1495944207fe5d853863418d8a89f932f9))
+* **settings:** preserve Displays selection binding, add 400 ms delay, update principle 4 ([c759b33](https://github.com/koyhq/koy/commit/c759b33fccebcca97ff1f87287efc3eda7a29ba1))
+* **settings:** preserve Displays selection binding, add 400 ms delay, update principle 4 ([ed8f55d](https://github.com/koyhq/koy/commit/ed8f55d1ad37510490fa1eb2e90c9b90c43054b0))
+
+
+### Performance
+
+* **app:** disable tiered PGO to cut background JIT during the first notch openings ([efd269b](https://github.com/koyhq/koy/commit/efd269bc6a4603e02a80dc41d064fd0cf0a1cf4b))
+* **notch:** disable tiered PGO, the per-frame window overhead was JIT warm-up ([40e5cd9](https://github.com/koyhq/koy/commit/40e5cd91014d57a54e8c4d294e724dbfe3974c6e))
+* **visibility:** poll the hidden notch and dock edge less often when the cursor is far ([7a70b9f](https://github.com/koyhq/koy/commit/7a70b9fbdd6efd049370525b4ce872e349342712))
+* **visibility:** poll the hidden notch and dock edge less often when the cursor is far ([5546a3d](https://github.com/koyhq/koy/commit/5546a3d480c70697d11f8330b5663e6925684fa3))
+
 ## [0.2.20](https://github.com/koyhq/koy/compare/v0.2.19...v0.2.20) (2026-11-24)
 Highlights:
 - **Media session crash fix (affects v0.2.19 and earlier):** fixed a `NullReferenceException` race in `MediaService.BindToSessionAsync` and unhandled `async void` WinRT media event callbacks that could crash Koy when media sessions changed or closed. Users on v0.2.19 should update to v0.2.20.
