@@ -34,6 +34,8 @@ internal static class KoyGraphiteSnapshots
         new SettingsStore(temp).Save(new AppSettings
         {
             General = new GeneralSettings { FirstRunCompleted = true },
+            Notch = new NotchSettings { GraphiteDesign = graphite },
+            Dock = new DockSettings { GraphiteDesign = graphite },
             Appearance = new AppearanceSettings { Material = material, GraphiteWindow = graphite },
         });
         var vm = new KoyWindowViewModel(new SettingsStore(temp));

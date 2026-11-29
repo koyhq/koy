@@ -160,6 +160,10 @@ public sealed class KoyGraphiteLayout
                 ApplyAdvanced(page, panel);
             if (index == KoyWindowPageIndex.General)
                 ApplyGeneralCard(panel);
+            if (index == KoyWindowPageIndex.Performance)
+                HidePerformanceMemoryRow(panel);
+            if (index == KoyWindowPageIndex.Displays)
+                ApplyDisplaysWallpaper(page);
             if (index == KoyWindowGraphite.PrimaryIndex(KoyWindowGraphite.PageOf(index)) && KoyWindowGraphite.HasLivePreview(KoyWindowGraphite.PageOf(index)))
                 ApplyTop(index, panel);
         }
@@ -239,12 +243,48 @@ public sealed class KoyGraphiteLayout
     private void ApplyGeneralCard(Panel panel)
     {
         var card = new KoyGraphiteGeneralCard(_vm);
+        var quick = new KoyGraphiteGeneralQuickCard(_vm);
         var subtitleStyle = Application.Current?.TryFindResource("PageSubtitleStyle") as Style;
         var after = panel.Children.OfType<TextBlock>().LastOrDefault(t => t.Style == subtitleStyle && subtitleStyle is not null)
                     ?? panel.Children.OfType<TextBlock>().FirstOrDefault();
         var at = after is null ? 0 : panel.Children.IndexOf(after) + 1;
         panel.Children.Insert(at, card);
-        _undo.Add(() => panel.Children.Remove(card));
+        panel.Children.Insert(at + 1, quick);
+        _undo.Add(() =>
+        {
+            panel.Children.Remove(quick);
+            panel.Children.Remove(card);
+        });
+    }
+
+    private void HidePerformanceMemoryRow(Panel panel)
+    {
+        if (panel.Children.OfType<Border>().FirstOrDefault() is not { } memoryRow)
+            return;
+
+        var local = memoryRow.ReadLocalValue(UIElement.VisibilityProperty);
+        memoryRow.Visibility = Visibility.Collapsed;
+        _undo.Add(() => Restore(memoryRow, UIElement.VisibilityProperty, local));
+    }
+
+    private void ApplyDisplaysWallpaper(FrameworkElement page)
+    {
+        if (page.FindName("SchemaItems") is not FrameworkElement schema || schema.Parent is not Border border)
+            return;
+
+        var bg = border.ReadLocalValue(Border.BackgroundProperty);
+        var brush = border.ReadLocalValue(Border.BorderBrushProperty);
+        var radius = border.ReadLocalValue(Border.CornerRadiusProperty);
+
+        border.CornerRadius = new CornerRadius(16);
+        border.Background = GraphiteShapes.WarmWallpaper;
+        border.BorderBrush = KoyGraphiteResources.Solid("#1FFFFFFF");
+        _undo.Add(() =>
+        {
+            Restore(border, Border.BackgroundProperty, bg);
+            Restore(border, Border.BorderBrushProperty, brush);
+            Restore(border, Border.CornerRadiusProperty, radius);
+        });
     }
 
     private void ApplyTop(int index, Panel panel)
