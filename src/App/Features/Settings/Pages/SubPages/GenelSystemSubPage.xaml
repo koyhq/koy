@@ -15,9 +15,9 @@
 
     <StackPanel>
         <!-- BAŞLANGIÇ -->
-        <TextBlock Text="{Binding [StartupHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="StartupHeader" Text="{Binding [StartupHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
-        <Border Style="{StaticResource SettingRowStyle}">
+        <Border x:Name="RunAtStartupRow" Style="{StaticResource SettingRowStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -31,7 +31,7 @@
             </Grid>
         </Border>
 
-        <Border Style="{StaticResource SettingRowStyle}">
+        <Border x:Name="HideWindowsTaskbarRow" Style="{StaticResource SettingRowStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -51,9 +51,9 @@
         </Border>
 
         <!-- DİL -->
-        <TextBlock Text="{Binding [LanguageHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="LanguageHeader" Text="{Binding [LanguageHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
-        <Border Style="{StaticResource SettingRowStyle}">
+        <Border x:Name="InterfaceLanguageRow" Style="{StaticResource SettingRowStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -73,7 +73,7 @@
         <!-- GÜNCELLEMELER -->
         <TextBlock Text="{Binding [UpdatesHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
-        <Border Style="{StaticResource SettingRowStyle}">
+        <Border x:Name="AutoCheckUpdatesRow" Style="{StaticResource SettingRowStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>

@@ -4156,7 +4156,7 @@
     <value>Single island</value>
   </data>
   <data name="GraphiteMemorySummary" xml:space="preserve">
-    <value>Idle CPU 0% · software rendering active</value>
+    <value>Idle CPU 0%</value>
   </data>
   <data name="GraphiteAccentDesc" xml:space="preserve">
     <value>Hover to preview · Windows accent option supported</value>

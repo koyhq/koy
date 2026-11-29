@@ -5,13 +5,12 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using Koy.App.Features.ControlCenter;
 using Koy.App.Resources;
-using Koy.Core.Settings;
 
 namespace Koy.App.Features.Settings.Graphite;
 
 /// <summary>
-/// 0.3 Genel sayfasındaki günlük ayar karoları (tasarım: <c>KoyGenel.dc.html</c> satır 147–189):
-/// Windows açılınca başlat, görev çubuğunu gizle, arayüz dili, otomatik güncelleme ve güncelleme kanalı.
+/// 0.3 Genel sayfasındaki günlük ayar karoları (tasarım: <c>KoyGenel.dc.html</c> satır 147–197):
+/// Windows açılınca başlat, görev çubuğunu gizle, arayüz dili, otomatik güncelleme ve pil tasarrufunda hareketi azalt.
 /// Yalnız Grafit bayrağı açıkken eklenir; kapatılınca kaldırılır.
 /// </summary>
 public sealed class KoyGraphiteGeneralQuickCard : StackPanel
@@ -26,8 +25,9 @@ public sealed class KoyGraphiteGeneralQuickCard : StackPanel
         var lang = Row("InterfaceLanguageTitle", null, LanguageSegment());
         Children.Add(Tile(new Thickness(0, 0, 0, 8), startup, taskbar, lang));
 
-        var updates = Row("AutoCheckUpdatesTitle", null, UpdatesControls());
-        Children.Add(Tile(new Thickness(0, 0, 0, 10), updates));
+        var updates = ToggleRow("AutoCheckUpdatesTitle", null, nameof(KoyWindowViewModel.AutoCheckUpdates));
+        var battery = ToggleRow("BatteryReduceMotion", null, nameof(KoyWindowViewModel.BatterySaverReduceMotion));
+        Children.Add(Tile(new Thickness(0, 0, 0, 10), updates, battery));
     }
 
     private static Border Tile(Thickness margin, params UIElement[] rows)
@@ -77,26 +77,6 @@ public sealed class KoyGraphiteGeneralQuickCard : StackPanel
         var seg = new Border { VerticalAlignment = VerticalAlignment.Center, Child = panel };
         seg.SetResourceReference(StyleProperty, "SegmentContainerStyle");
         return seg;
-    }
-
-    private static StackPanel UpdatesControls()
-    {
-        var panel = new StackPanel { Orientation = Orientation.Horizontal };
-        panel.Children.Add(SegmentOption(null, "ChannelStable", "GraphiteUpdateChan", nameof(KoyWindowViewModel.UpdateChannel), UpdateChannel.Stable));
-        panel.Children.Add(SegmentOption(null, "ChannelPreview", "GraphiteUpdateChan", nameof(KoyWindowViewModel.UpdateChannel), UpdateChannel.Preview));
-
-        var seg = new Border { VerticalAlignment = VerticalAlignment.Center, Child = panel };
-        seg.SetResourceReference(StyleProperty, "SegmentContainerStyle");
-
-        var toggle = new CheckBox { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0) };
-        toggle.SetResourceReference(StyleProperty, "ToggleSwitchStyle");
-        AutomationProperties.SetName(toggle, Strings.Get("AutoCheckUpdatesTitle"));
-        toggle.SetBinding(ToggleButton.IsCheckedProperty, new Binding(nameof(KoyWindowViewModel.AutoCheckUpdates)));
-
-        var host = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        host.Children.Add(seg);
-        host.Children.Add(toggle);
-        return host;
     }
 
     private static RadioButton SegmentOption(string? literal, string? key, string group, string path, object value)

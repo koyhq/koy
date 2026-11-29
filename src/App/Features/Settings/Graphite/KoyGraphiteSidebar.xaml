@@ -117,7 +117,7 @@
             <!-- Marka ve sürüm rozeti -->
             <Grid DockPanel.Dock="Top" Margin="6,0,6,12">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Path Fill="{DynamicResource KoyAccent}" Data="{StaticResource KoyLogoGeometry}" Width="20" Height="20" Stretch="Uniform" />
+                    <Path Fill="{DynamicResource KoyAccent}" Data="{StaticResource KoyLogoGeometry}" Width="24" Height="24" Stretch="Uniform" />
                     <TextBlock Text="Koy" FontSize="15" FontWeight="Bold" Margin="9,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource KoyTextPrimary}" />
                 </StackPanel>
                 <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource KoyGraphiteTile}" CornerRadius="8" Padding="7,2">

@@ -41,6 +41,8 @@ public static class SettingsMigration
             MigrateV3ToV4(root);
         if (original < 5)
             MigrateV4ToV5(root);
+        if (original < 6)
+            MigrateV5ToV6(root);
 
         root["Version"] = AppSettings.CurrentVersion;
         return original;
@@ -104,6 +106,20 @@ public static class SettingsMigration
 
         if (root["Dock"] is JsonObject dock && IsFalse(dock["HideWindowsTaskbar"]) && IsFalse(dock["Enabled"]))
             dock["HideWindowsTaskbar"] = true;
+    }
+
+    /// <summary>
+    /// Sürüm 5 → 6: 0.3 "Grafit Ada" tasarımı varsayılan olur. Eski dosyalarda bu üç alan eski varsayılan olarak
+    /// <c>false</c> yazılı kalmış olabilir; bir kez <c>true</c> yapılır. v6'da kullanıcı kapatırsa tekrar dokunulmaz.
+    /// </summary>
+    private static void MigrateV5ToV6(JsonObject root)
+    {
+        if (root["Appearance"] is JsonObject appearance && IsFalse(appearance["GraphiteWindow"]))
+            appearance["GraphiteWindow"] = true;
+        if (root["Dock"] is JsonObject dock && IsFalse(dock["GraphiteDesign"]))
+            dock["GraphiteDesign"] = true;
+        if (root["Notch"] is JsonObject notch && IsFalse(notch["GraphiteDesign"]))
+            notch["GraphiteDesign"] = true;
     }
 
     private static bool IsTrue(JsonNode? node) => node is JsonValue v && v.TryGetValue<bool>(out var b) && b;

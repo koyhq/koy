@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:m="clr-namespace:Koy.App.Resources">
+                    xmlns:m="clr-namespace:Koy.App.Resources"
+                    xmlns:g="clr-namespace:Koy.App.Features.Settings.Graphite">
     <!--
         Koy penceresi, kurulum sihirbazı ve sağ alt menü için ortak bileşen stilleri.
         Bütün renk, boyut ve köşe değerleri token'dan gelir (Theme.*.xaml, Tokens.xaml) ve DynamicResource ile okunur;
@@ -356,6 +357,9 @@
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter TargetName="root" Property="Opacity" Value="0.5" />
+                        </Trigger>
+                        <Trigger Property="g:KoyGraphiteLook.IsGraphite" Value="True">
+                            <Setter TargetName="b" Property="BorderThickness" Value="0" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
