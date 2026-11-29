@@ -634,7 +634,16 @@ public sealed class TrayHostService : ITrayService
         if (Hwnd.IsNull || Volatile.Read(ref s_explorerFirstDepth) > 0)
             return;
 
-        lock (ZOrderGate)
+        // Kilit beklenmez: WithExplorerTrayFirst kilidi tutarken bu pencereye SetWindowPos gönderir ve yanıtı bu
+        // iş parçacığından bekler; burada kilitte beklemek iki iş parçacığını da sonsuza dek kilitler (görev çubuğu
+        // gizliyken arayüz donar). Kilit meşgulse sahibi bitince pencereyi zaten öne alır; konum kısa süre sonra eşitlenir.
+        if (!Monitor.TryEnter(ZOrderGate))
+        {
+            PInvoke.SetTimer(Hwnd, ResyncTimerId, 250, null);
+            return;
+        }
+
+        try
         {
             if (Hwnd.IsNull || Volatile.Read(ref s_explorerFirstDepth) > 0)
                 return;
@@ -650,6 +659,10 @@ public sealed class TrayHostService : ITrayService
                 new HWND(-1), // HWND_TOPMOST
                 bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top,
                 flags);
+        }
+        finally
+        {
+            Monitor.Exit(ZOrderGate);
         }
     }
 
