@@ -265,6 +265,7 @@ public sealed class AppearancePageTop : KoyGraphitePageTop
         [(CornerStyle.Sharp, "CornerSharp"), (CornerStyle.Standard, "CornerStandard"), (CornerStyle.Round, "CornerRound")];
 
     private readonly MiniDesktopPreview _preview = new();
+    private string? _hoveredAccent;
 
     public AppearancePageTop(KoyWindowViewModel vm)
         : base(vm, nameof(KoyWindowViewModel.Theme), nameof(KoyWindowViewModel.Material), nameof(KoyWindowViewModel.CornerRadius))
@@ -282,6 +283,11 @@ public sealed class AppearancePageTop : KoyGraphitePageTop
 
         Children.Add(Columns((theme, 1), (material, 1)));
         Children.Add(Columns((corner, 1)));
+        Children.Add(new KoyGraphiteAppearanceCard(vm, hex =>
+        {
+            _hoveredAccent = hex;
+            Refresh(animate: false);
+        }));
         Ready();
     }
 
@@ -297,6 +303,6 @@ public sealed class AppearancePageTop : KoyGraphitePageTop
             Strings.Get(Themes.First(t => t.Value == theme).Key),
             Strings.Get(Materials.First(m => m.Value == material).Key),
             Strings.Get(Corners.First(c => c.Value == corner).Key));
-        _preview.Update(look, note, hovered: Hover().Value is not null, animate);
+        _preview.Update(look, note, hovered: Hover().Value is not null || _hoveredAccent is not null, animate, _hoveredAccent);
     }
 }

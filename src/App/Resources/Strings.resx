@@ -1570,7 +1570,7 @@
     <value>Show advanced settings</value>
   </data>
   <data name="DeveloperModeDesc" xml:space="preserve">
-    <value>Adds the advanced configuration tab to the sidebar</value>
+    <value>Shows the advanced configuration list</value>
   </data>
   <data name="AdvancedFilterPlaceholder" xml:space="preserve">
     <value>Search setting or key...</value>
@@ -4154,6 +4154,15 @@
   </data>
   <data name="GraphiteTilesOff" xml:space="preserve">
     <value>Single island</value>
+  </data>
+  <data name="GraphiteMemorySummary" xml:space="preserve">
+    <value>Idle CPU 0% · software rendering active</value>
+  </data>
+  <data name="GraphiteAccentDesc" xml:space="preserve">
+    <value>Hover to preview · Windows accent option supported</value>
+  </data>
+  <data name="GraphiteMotionSpeedDesc" xml:space="preserve">
+    <value>Springs ≤600 ms · respects Windows "reduce animations"</value>
   </data>
 </root>
 

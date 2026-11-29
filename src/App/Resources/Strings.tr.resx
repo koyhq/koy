@@ -1570,7 +1570,7 @@
     <value>Gelişmiş ayarları göster</value>
   </data>
   <data name="DeveloperModeDesc" xml:space="preserve">
-    <value>Sol menüye gelişmiş yapılandırma sekmesini ekler</value>
+    <value>Gelişmiş yapılandırma listesini gösterir</value>
   </data>
   <data name="AdvancedFilterPlaceholder" xml:space="preserve">
     <value>Ayar adı veya anahtar ara...</value>
@@ -4154,6 +4154,15 @@
   </data>
   <data name="GraphiteTilesOff" xml:space="preserve">
     <value>Tek ada</value>
+  </data>
+  <data name="GraphiteMemorySummary" xml:space="preserve">
+    <value>Boşta işlemci %0 · yazılımla çizim etkin</value>
+  </data>
+  <data name="GraphiteAccentDesc" xml:space="preserve">
+    <value>Üzerine gelerek önizle · Windows vurgusu seçeneği desteklenir</value>
+  </data>
+  <data name="GraphiteMotionSpeedDesc" xml:space="preserve">
+    <value>Yaylar ≤600 ms · Windows "animasyonları azalt" ayarına uyulur</value>
   </data>
 </root>
 

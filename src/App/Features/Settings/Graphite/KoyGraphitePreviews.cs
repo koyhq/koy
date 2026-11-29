@@ -118,7 +118,15 @@ internal static class GraphiteThumbs
                 row.Children.Add(GraphiteShapes.Text("···", 10, GraphiteShapes.Dim));
                 break;
         }
-        return row;
+        return new Border
+        {
+            Padding = new Thickness(8, 3, 8, 3),
+            CornerRadius = new CornerRadius(9),
+            Background = GraphiteShapes.Island,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = row,
+        };
     }
 
     public static FrameworkElement DockStyle(bool fullWidth) =>
@@ -236,7 +244,8 @@ internal sealed class PreviewCaption : Grid
     {
         _left.Text = note;
         _right.Text = Strings.Get(hovered ? "GraphitePreviewHovered" : "GraphitePreviewSelected");
-        _right.SetResourceReference(TextBlock.ForegroundProperty, hovered ? "KoyAccentText" : "KoyTextSecondary");
+        // Rozet zemini her temada koyu duvar kağıdı üzerinde (#D9131214); açık temada koyu metinle kontrast düşmesin.
+        _right.Foreground = hovered ? KoyGraphiteResources.Solid("#60A5FA") : GraphiteShapes.Muted;
     }
 }
 
@@ -490,6 +499,7 @@ public sealed class MiniDesktopPreview : Border
     private readonly GraphiteSpring _opacity;
     private bool _flat;
     private MiniDesktopLook _look;
+    private string? _accentHex;
 
     public MiniDesktopPreview()
     {
@@ -545,9 +555,10 @@ public sealed class MiniDesktopPreview : Border
         }
     }
 
-    public void Update(MiniDesktopLook look, string note, bool hovered, bool animate)
+    public void Update(MiniDesktopLook look, string note, bool hovered, bool animate, string? accentHex = null)
     {
         _look = look;
+        _accentHex = accentHex;
         MiniNotchPreview.Move(_radius, look.WindowRadius, animate);
         // Saydamlık seviyesi pencere tonunun opaklığıdır; önizlemede duvar kağıdının ne kadar göründüğü (bulanıklık yok).
         MiniNotchPreview.Move(_opacity, (look.SurfaceOpacity - 0.72) / 0.28, animate);
@@ -580,7 +591,10 @@ public sealed class MiniDesktopPreview : Border
                 tile.BorderThickness = new Thickness(1);
             }
             var knob = new Border { Width = 18, Height = 10, CornerRadius = new CornerRadius(5), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-            knob.SetResourceReference(BackgroundProperty, "KoyAccent");
+            if (_accentHex is not null)
+                knob.Background = KoyGraphiteResources.Solid(_accentHex);
+            else
+                knob.SetResourceReference(BackgroundProperty, "KoyAccent");
             tile.Child = knob;
             _rows.Children.Add(tile);
         }

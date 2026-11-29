@@ -167,26 +167,66 @@ public sealed class GraphiteSpring
     }
 }
 
-/// <summary>Anahtar düğmesinin Grafit yayı (210 ms, geri sekmesiz); <see cref="Motion.KnobOn"/> Grafit penceresinde buraya gelir.</summary>
+/// <summary>Anahtar düğmesinin Grafit yayı (210 ms, geri sekmesiz + ScaleX sıkışma); <see cref="Motion.KnobOn"/> Grafit penceresinde buraya gelir.</summary>
 public static class KoyGraphiteKnob
 {
-    private static readonly DependencyProperty SpringProperty =
-        DependencyProperty.RegisterAttached("KnobSpring", typeof(GraphiteSpring), typeof(KoyGraphiteKnob));
+    private static readonly DependencyProperty StateProperty =
+        DependencyProperty.RegisterAttached("KnobState", typeof(KnobState), typeof(KoyGraphiteKnob));
 
-    public static void Animate(UIElement knob, TranslateTransform transform, double to, bool animate)
+    private sealed class KnobState
     {
-        // TranslateTransform.X üzerindeki eski (BackEase) animasyon bırakılır; değer yaydan yazılır.
-        transform.BeginAnimation(TranslateTransform.XProperty, null);
-        if (knob.GetValue(SpringProperty) is not GraphiteSpring spring)
+        public required ScaleTransform Scale { get; init; }
+        public required TranslateTransform Translate { get; init; }
+        public required GraphiteSpring Spring { get; init; }
+        public double Start { get; set; }
+    }
+
+    public static void Animate(UIElement knob, double to, bool animate)
+    {
+        var state = knob.GetValue(StateProperty) as KnobState;
+        if (state is null || knob.RenderTransform is not TransformGroup)
         {
-            spring = new GraphiteSpring(transform.X, KoyWindowGraphite.ToggleSeconds, v => transform.X = v,
-                restThreshold: 0.25, distance: KoyWindowGraphite.KnobTravel);
-            knob.SetValue(SpringProperty, spring);
+            var initialX = knob.RenderTransform is TranslateTransform existing && !existing.IsFrozen ? existing.X : 0.0;
+            if (existingIsAnimatable(knob.RenderTransform))
+                ((TranslateTransform)knob.RenderTransform).BeginAnimation(TranslateTransform.XProperty, null);
+
+            var scale = new ScaleTransform(1, 1);
+            var translate = new TranslateTransform(initialX, 0);
+            var group = new TransformGroup();
+            group.Children.Add(scale);
+            group.Children.Add(translate);
+            knob.RenderTransformOrigin = new Point(0.5, 0.5);
+            knob.RenderTransform = group;
+
+            KnobState? created = null;
+            var spring = new GraphiteSpring(
+                initialX,
+                KoyWindowGraphite.ToggleSeconds,
+                v =>
+                {
+                    translate.X = v;
+                    if (created is { } s)
+                    {
+                        var span = Math.Abs(s.Spring.Target - s.Start);
+                        var progress = span > 0.5 ? Math.Abs(v - s.Start) / span : 1.0;
+                        scale.ScaleX = s.Spring.IsMoving ? KoyWindowGraphite.KnobScaleX(progress) : 1.0;
+                    }
+                },
+                settled: () => scale.ScaleX = 1.0,
+                restThreshold: 0.25,
+                distance: KoyWindowGraphite.KnobTravel);
+
+            created = new KnobState { Scale = scale, Translate = translate, Spring = spring, Start = initialX };
+            knob.SetValue(StateProperty, created);
+            state = created;
         }
 
+        state.Start = state.Translate.X;
         if (animate)
-            spring.AnimateTo(to, KoyWindowGraphite.ToggleSeconds);
+            state.Spring.AnimateTo(to, KoyWindowGraphite.ToggleSeconds);
         else
-            spring.SnapTo(to);
+            state.Spring.SnapTo(to);
     }
+
+    private static bool existingIsAnimatable(Transform? t) => t is TranslateTransform tt && !tt.IsFrozen;
 }

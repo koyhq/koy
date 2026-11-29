@@ -136,6 +136,20 @@ public static class KoyWindowGraphite
     /// <summary>Anahtar düğmesinin yolu (DIP): bugünkü şablonla aynı (3 → 21).</summary>
     public const double KnobTravel = 18;
 
+    /// <summary>
+    /// Anahtar kayması sırasındaki yatay sıkışma/uzama oranı (progress 0..1): başta hafif uzar (1.12), hedefe varırken
+    /// sıkışır (0.96), durunca tam 1.0 olur (yalnız WPF ScaleTransform.ScaleX, shader yok).
+    /// </summary>
+    public static double KnobScaleX(double progress)
+    {
+        var p = Math.Clamp(progress, 0, 1);
+        if (p >= 1)
+            return 1.0;
+        return p < 0.65
+            ? 1.12 + (0.96 - 1.12) * (p / 0.65)
+            : 0.96 + (1.0 - 0.96) * ((p - 0.65) / 0.35);
+    }
+
     // ---- Hareket ----
 
     /// <summary>Gelişmiş bölümünün açılışı (sn); tasarımdaki 240 ms.</summary>
@@ -247,7 +261,7 @@ public static class KoyWindowGraphite
             EdgeShadow: depth ? "#24000000" : "#D6D3CF",
             Text: "#1C1B1E",
             TextSecondary: "#5E5A55",
-            TextMuted: "#77736D",
+            TextMuted: "#66625D",
             TextDisabled: "#A8A49F",
             ToggleOff: "#D9D6D2",
             Knob: "#FFFFFF",

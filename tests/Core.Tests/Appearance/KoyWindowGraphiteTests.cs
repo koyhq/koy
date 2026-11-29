@@ -309,6 +309,15 @@ public class KoyWindowGraphiteTests
         Assert.False(glass.Depth);
     }
 
+    [Fact]
+    public void Knob_scale_x_stretches_then_squashes_and_settles_at_one()
+    {
+        Assert.Equal(1.12, KoyWindowGraphite.KnobScaleX(0), 3);
+        Assert.Equal(0.96, KoyWindowGraphite.KnobScaleX(0.65), 3);
+        Assert.Equal(1.0, KoyWindowGraphite.KnobScaleX(1.0), 3);
+        Assert.Equal(1.0, KoyWindowGraphite.KnobScaleX(1.5), 3);
+    }
+
     private static double Luma(string hex)
     {
         var s = hex.TrimStart('#');

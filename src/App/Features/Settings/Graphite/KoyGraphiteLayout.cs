@@ -158,6 +158,8 @@ public sealed class KoyGraphiteLayout
             ApplyTitle(index, panel);
             if (KoyWindowGraphite.MovesSubTabsToAdvanced(index))
                 ApplyAdvanced(page, panel);
+            if (index == KoyWindowPageIndex.General)
+                ApplyGeneralCard(panel);
             if (index == KoyWindowGraphite.PrimaryIndex(KoyWindowGraphite.PageOf(index)) && KoyWindowGraphite.HasLivePreview(KoyWindowGraphite.PageOf(index)))
                 ApplyTop(index, panel);
         }
@@ -232,6 +234,17 @@ public sealed class KoyGraphiteLayout
                 panel.Children.Insert(at + i, moved[i]);
             expander.DetachBody();
         });
+    }
+
+    private void ApplyGeneralCard(Panel panel)
+    {
+        var card = new KoyGraphiteGeneralCard(_vm);
+        var subtitleStyle = Application.Current?.TryFindResource("PageSubtitleStyle") as Style;
+        var after = panel.Children.OfType<TextBlock>().LastOrDefault(t => t.Style == subtitleStyle && subtitleStyle is not null)
+                    ?? panel.Children.OfType<TextBlock>().FirstOrDefault();
+        var at = after is null ? 0 : panel.Children.IndexOf(after) + 1;
+        panel.Children.Insert(at, card);
+        _undo.Add(() => panel.Children.Remove(card));
     }
 
     private void ApplyTop(int index, Panel panel)
