@@ -142,13 +142,19 @@ public sealed partial class NotchViewModel : ObservableObject, IDisposable
 
     /// <summary>Pil tasarrufu: pille çalışırken çentik animasyonsuz (anında) geçer.</summary>
     /// <summary>Çentik biçimi yüzen ada mı. Ayar değişince çentik yeniden kurulduğundan ömür boyu sabittir.</summary>
-    public bool IsFloating => NotchStyle.IsFloating(Settings.Notch.Style);
+    public bool IsFloating => NotchStyle.IsFloating(EffectiveStyle);
+
+    /// <summary>0.3 Grafit Ada görünümü (önizleme bayrağı). Ayar değişince çentik yeniden kurulur; ömür boyu sabittir.</summary>
+    public bool IsGraphite => Settings.Notch.GraphiteDesign;
+
+    // Grafit açıkken biçim her zaman yüzen ada.
+    private NotchStyleMode EffectiveStyle => NotchGraphite.EffectiveStyle(Settings.Notch.Style, IsGraphite);
 
     /// <summary>Üst köşe kulağı: yapışıkta 12, yüzen adada 0 (kulaksız, bütün hâllerde).</summary>
-    public double EarRadius => NotchStyle.EarRadius(Settings.Notch.Style);
+    public double EarRadius => NotchStyle.EarRadius(EffectiveStyle);
 
-    /// <summary>Pencerenin ekran üstünden uzaklığı (DIP): yapışıkta 0, yüzen adada 9. Tuval boyutu değişmez (AGENTS #13).</summary>
-    public double TopOffsetDip => NotchStyle.TopOffsetDip(Settings.Notch.Style);
+    /// <summary>Pencerenin ekran üstünden uzaklığı (DIP): yapışıkta 0, yüzen adada 9, Grafit'te 10. Tuval boyutu değişmez (AGENTS #13).</summary>
+    public double TopOffsetDip => NotchGraphite.TopOffset(Settings.Notch.Style, IsGraphite);
 
     public bool ReduceMotion => Settings.Appearance.BatterySaverReduceMotion && _status.IsOnBattery;
 
@@ -576,6 +582,7 @@ public sealed partial class NotchViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(ShowIdleBattery));
             OnPropertyChanged(nameof(ShowIdleRing));
             OnPropertyChanged(nameof(ShowIdleRadio));
+            UpdateActivityBubble();
         }
         else if (e.PropertyName == nameof(FocusViewModel.RunningText))
         {
@@ -780,11 +787,27 @@ public sealed partial class NotchViewModel : ObservableObject, IDisposable
         var size = NotchSizePolicy.Resolve(State, Osd.IsActive, Osd.Type == OsdType.Card, IsMusicPlaying);
         TargetWidth = size.Width;
         TargetHeight = size.Height;
-        TargetCornerRadius = NotchSizePolicy.CornerRadius(Settings.Notch.Style, size);
+        TargetCornerRadius = IsGraphite ? NotchGraphite.CornerRadius(size) : NotchSizePolicy.CornerRadius(Settings.Notch.Style, size);
+        UpdateActivityBubble();
 
         UpdateSurface();
         TargetSizeChanged?.Invoke(TargetWidth, TargetHeight);
     }
+
+    // --- İKİNCİ ETKİNLİK KABARCIĞI (Grafit) ---
+    // Kapalı çentik müziği gösterirken zamanlayıcı da çalışıyorsa süre adanın sağında ayrık kabarcığa çıkar; hareketi
+    // NotchWindow sürer. Karar Core'da (NotchGraphite.ShowSecondActivity).
+
+    /// <summary>Grafit'te ikinci etkinlik kabarcığı görünsün mü.</summary>
+    [ObservableProperty]
+    private bool _showActivityBubble;
+
+    private void UpdateActivityBubble() =>
+        ShowActivityBubble = IsGraphite && NotchGraphite.ShowSecondActivity(State, Osd.IsActive, IsMusicPlaying, _focus.HasRunning);
+
+    /// <summary>Kabarcığa tıklayınca çentik Odak sayfasında açılır.</summary>
+    [RelayCommand]
+    private void OpenFocus() => _controller.Expand(NotchPanel.Focus);
 
     // --- MALZEME (Katı / Buzlu / Cam) ---
     // Kapalı çentik, Peek ve HUD fiziksel çentik yanılsaması için hep opak taban renk; açık çentik ve kart etkin malzemenin
@@ -804,8 +827,12 @@ public sealed partial class NotchViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private Brush _surfaceBrush = DefaultSurface;
 
-    private static Color ReadSurfaceColor() =>
-        System.Windows.Application.Current?.TryFindResource(SurfaceResourceKey) is SolidColorBrush b ? b.Color : DefaultSurfaceColor;
+    private static readonly Color GraphiteSurfaceColor = Color.FromRgb(0x13, 0x12, 0x14);
+
+    // Grafit'te ada rengi sabit #131214 (tasarım dili); malzeme opaklığı yine uygulanır.
+    private Color ReadSurfaceColor() =>
+        IsGraphite ? GraphiteSurfaceColor
+        : System.Windows.Application.Current?.TryFindResource(SurfaceResourceKey) is SolidColorBrush b ? b.Color : DefaultSurfaceColor;
 
     private static SolidColorBrush FrozenArgb(byte a, byte r, byte g, byte b)
     {

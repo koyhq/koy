@@ -16,15 +16,27 @@ namespace Koy.App.Features.Notch;
 
 public partial class NotchWindow : Window
 {
-    private readonly Spring _width = new(236);
-    private readonly Spring _height = new(34);
-    private readonly Spring _cornerRadius = new(18);
+    // Şekil yayları. Grafit'te (0.3) kritik sönümlü ve ayrı hız eşikli olarak yeniden kurulur (ConfigureGraphiteMotion).
+    private Spring _width = new(236);
+    private Spring _height = new(34);
+    private Spring _cornerRadius = new(18);
     private readonly Spring _translateY = new(0);
     private readonly Spring _panelTranslateX = new(0);
     private readonly Spring _panelOpacity = new(1);
     // Dosya bırakılınca verilen darbe; 0'da durur, değeri esneme miktarı (yaklaşık 0..1).
     private readonly Spring _gulp = new(0) { Stiffness = 260, Damping = 14 };
     private TimeSpan _lastFrame;
+
+    // --- 0.3 Grafit hareketi (bayrak kapalıyken hiçbiri çalışmaz) ---
+    private bool _graphite;
+    // İkinci etkinlik kabarcığı: tuval ortasına göre yatay merkez, ölçek ve saydamlık.
+    private Spring _bubbleX = new(0);
+    private Spring _bubbleScale = new(NotchGraphite.BubbleHiddenScale);
+    private Spring _bubbleOpacity = new(0);
+    // Açılışta kademeli içerik: üst satır ve sayfa. Başlangıç zamanı ilk karede alınır.
+    private const int EntranceParts = 2;
+    private bool _entranceRunning;
+    private TimeSpan _entranceStart;
 
     // Açılış hafif seker (Spring varsayılanı); kapanışta kritik sönüm, çentik hedefin içine çökmez.
     private const double OpenDamping = 26;
@@ -229,6 +241,8 @@ public partial class NotchWindow : Window
 
         if (e.NewValue is NotchViewModel newVm)
         {
+            if (newVm.IsGraphite && !_graphite)
+                ConfigureGraphite();
             newVm.PropertyChanging += OnViewModelPropertyChanging;
             newVm.PropertyChanged += OnViewModelPropertyChanged;
             newVm.TargetSizeChanged += AnimateTo;
@@ -267,7 +281,162 @@ public partial class NotchWindow : Window
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(NotchViewModel.State))
+        {
             _exitFade.OnStateChanged(ViewModel?.State == NotchState.Expanded);
+            if (_graphite)
+                OnGraphiteStateChanged(ViewModel?.State == NotchState.Expanded);
+        }
+        else if (e.PropertyName == nameof(NotchViewModel.ShowActivityBubble) && _graphite)
+        {
+            AnimateBubble();
+        }
+    }
+
+    // ---------------- 0.3 Grafit ----------------
+
+    private static Spring GraphiteSpring(double value)
+    {
+        var spring = new Spring(value)
+        {
+            Stiffness = NotchGraphite.SpringStiffness,
+            RestThreshold = NotchGraphite.RestThreshold,
+            VelocityThreshold = NotchGraphite.VelocityThreshold,
+        };
+        spring.Damping = spring.CriticalDamping;
+        return spring;
+    }
+
+    // Ölçek ve saydamlık birimsiz (0..1): eşikler o ölçüye göre.
+    private static Spring GraphiteUnitSpring(double value)
+    {
+        var spring = new Spring(value) { Stiffness = NotchGraphite.SpringStiffness, RestThreshold = 0.002, VelocityThreshold = 0.02 };
+        spring.Damping = spring.CriticalDamping;
+        return spring;
+    }
+
+    /// <summary>
+    /// Grafit görünümü: renk sözlüğü pencereye, kalıtılan görünüm işaretleri köke; şekil yayları kritik sönümlü (geri
+    /// sekmez), kabarcık yayları kurulur. Ayar değişince çentik yeniden kurulduğu için bir kez çalışır.
+    /// </summary>
+    private void ConfigureGraphite()
+    {
+        _graphite = true;
+        NotchGraphiteResources.Apply(this);
+        _width = GraphiteSpring(_width.Value);
+        _height = GraphiteSpring(_height.Value);
+        _cornerRadius = GraphiteSpring(_cornerRadius.Value);
+        _bubbleX = GraphiteSpring(0);
+        _bubbleScale = GraphiteUnitSpring(NotchGraphite.BubbleHiddenScale);
+        _bubbleOpacity = GraphiteUnitSpring(0);
+
+        // Açık içerik açık çentiğin boyutunda sabit; şekil büyürken yalnız kırpılır. Yoksa her karede genişlik değişir ve
+        // bütün sayfa (yazılar, kartlar) yeniden yerleşir: açılışın işlemcisinin çoğu buydu (ölçüm 2026-11-28).
+        foreach (var view in new FrameworkElement[] { ExpandedView, SearchView })
+        {
+            view.Width = NotchLayout.ExpandedWidth - view.Margin.Left - view.Margin.Right;
+            view.Height = NotchLayout.ExpandedHeight - view.Margin.Top - view.Margin.Bottom;
+            view.HorizontalAlignment = HorizontalAlignment.Center;
+            view.VerticalAlignment = VerticalAlignment.Top;
+        }
+    }
+
+    // Açılışta üst satır ve sayfa 35 ms arayla solup 8 DIP aşağıdan gelir (şekil büyürken); kapanışta anında sıfırlanır.
+    private void OnGraphiteStateChanged(bool expanded)
+    {
+        if (expanded && ViewModel?.ReduceMotion != true && Motion.EnabledFor(MotionPolicy.MotionKind.NotchOpenClose))
+        {
+            _entranceRunning = true;
+            _entranceStart = TimeSpan.Zero;
+            ApplyEntrance(0);
+            WakeAnimation();
+        }
+        else
+        {
+            _entranceRunning = false;
+            ApplyEntrance(NotchGraphite.EntranceTotalSeconds(EntranceParts));
+        }
+
+        AnimateBubble();
+    }
+
+    private void ApplyEntrance(double elapsed)
+    {
+        var header = NotchGraphite.EntranceProgress(0, elapsed);
+        var body = NotchGraphite.EntranceProgress(1, elapsed);
+        ExpandedHeader.Opacity = header;
+        HeaderRise.Y = NotchGraphite.EntranceRise * (1 - header);
+        _entranceBody = body;
+        PanelTranslate.Y = NotchGraphite.EntranceRise * (1 - body);
+        BodyHost.Opacity = _panelOpacity.Value * body;
+    }
+
+    // Sayfanın giriş saydamlığı; sekme geçişi saydamlığıyla çarpılır (BodyHost.Opacity ikisinden gelir).
+    private double _entranceBody = 1;
+
+    private void AnimateBubble()
+    {
+        if (ViewModel is not { } vm)
+            return;
+
+        var show = vm.ShowActivityBubble;
+        var width = vm.TargetWidth;
+        var x = show ? NotchGraphite.BubbleCenterX(width) : NotchGraphite.BubbleHiddenCenterX(width);
+        var scale = show ? 1 : NotchGraphite.BubbleHiddenScale;
+        var opacity = show ? 1 : 0;
+        if (show)
+            ActivityBubble.Visibility = Visibility.Visible;
+
+        // Gizli ve görünmezken kabarcık yalnız konum değiştirir: yay sürmez, kare döngüsü uyanmaz.
+        var idle = !show && _bubbleOpacity.Value <= 0.001 && _bubbleOpacity.Target <= 0.001;
+        if (idle || vm.ReduceMotion || !Motion.EnabledFor(MotionPolicy.MotionKind.NotchOpenClose))
+        {
+            _bubbleX.SnapTo(x);
+            _bubbleScale.SnapTo(scale);
+            _bubbleOpacity.SnapTo(opacity);
+        }
+        else
+        {
+            // Gizliyken ada boyut değiştirdiyse kabarcık yeni kenarın içinden doğsun.
+            if (show && _bubbleOpacity.Value <= 0.001)
+                _bubbleX.SnapTo(NotchGraphite.BubbleHiddenCenterX(width));
+            _bubbleX.Target = x;
+            _bubbleScale.Target = scale;
+            _bubbleOpacity.Target = opacity;
+        }
+
+        if (idle)
+        {
+            BubbleTranslate.X = x;
+            return;
+        }
+
+        WakeAnimation();
+    }
+
+    private bool StepGraphite(double dt, TimeSpan now)
+    {
+        var moving = _bubbleX.Step(dt) | _bubbleScale.Step(dt) | _bubbleOpacity.Step(dt);
+        BubbleTranslate.X = _bubbleX.Value;
+        BubbleTranslate.Y = _translateY.Value;
+        BubbleScale.ScaleX = BubbleScale.ScaleY = _bubbleScale.Value;
+        ActivityBubble.Opacity = _bubbleOpacity.Value;
+        ActivityBubble.IsHitTestVisible = _bubbleOpacity.Target > 0.5;
+        if (!moving && _bubbleOpacity.Value <= 0.001)
+            ActivityBubble.Visibility = Visibility.Collapsed;
+
+        if (_entranceRunning)
+        {
+            if (_entranceStart == TimeSpan.Zero)
+                _entranceStart = now;
+            var elapsed = (now - _entranceStart).TotalSeconds;
+            ApplyEntrance(elapsed);
+            if (elapsed >= NotchGraphite.EntranceTotalSeconds(EntranceParts))
+                _entranceRunning = false;
+            else
+                moving = true;
+        }
+
+        return moving;
     }
 
     // Çentik odak çalmaz (WS_EX_NOACTIVATE); bu yüzden yazı alanına tıklanınca pencere geçici olarak etkinleştirilir
@@ -506,9 +675,10 @@ public partial class NotchWindow : Window
     }
 
     // Küçülen eksen kritik sönümle, büyüyen eksen hafif sekmeyle hedefe gider.
-    private static void Retarget(Spring spring, double target)
+    private void Retarget(Spring spring, double target)
     {
-        spring.Damping = target < spring.Value ? spring.CriticalDamping : OpenDamping;
+        // Grafit: iki yönde de kritik sönüm (geri sekme yok); hız korunur, yarıda dönüş yumuşak.
+        spring.Damping = _graphite || target < spring.Value ? spring.CriticalDamping : OpenDamping;
         spring.Target = target;
     }
 
@@ -618,6 +788,8 @@ public partial class NotchWindow : Window
                 Retarget(_cornerRadius, ViewModel.TargetCornerRadius);
             }
         }
+        if (_graphite)
+            AnimateBubble();
 
         // Gizli çentik büyürse (tam ekranda ya da gizli modda bildirim kartı, ses göstergesi) gizleme payı yeni
         // yüksekliğe çekilir; yoksa büyüyen alt kısım ekranın tepesinden siyah bir şerit olarak sarkar.
@@ -634,7 +806,6 @@ public partial class NotchWindow : Window
                 _translateY.Target = Math.Min(_translateY.Target, hideOffset);
             }
         }
-
         WakeAnimation();
     }
 
@@ -653,9 +824,13 @@ public partial class NotchWindow : Window
     {
         var now = ((RenderingEventArgs)e).RenderingTime;
         var dt = _lastFrame == TimeSpan.Zero ? 1.0 / 60 : (now - _lastFrame).TotalSeconds;
-        _lastFrame = now;
         if (dt <= 0)
             return;
+        // Grafit: yazılımla çizimde maliyet kare sayısıyla orantılı; 144 Hz ekranda da en çok ~60 fps çizilir.
+        // Atlanan karede hiçbir özellik değişmez, WPF o kareyi çizmez.
+        if (_graphite && _lastFrame != TimeSpan.Zero && dt < NotchGraphite.MinFrameInterval)
+            return;
+        _lastFrame = now;
 
         var moving = _width.Step(dt) | _height.Step(dt) | _cornerRadius.Step(dt) | _translateY.Step(dt) | _panelTranslateX.Step(dt * _panelTimeScale) | _panelOpacity.Step(dt * _panelTimeScale) | _gulp.Step(dt);
         var gulp = _gulp.Value;
@@ -668,7 +843,9 @@ public partial class NotchWindow : Window
         Notch.CornerRadius = _cornerRadius.Value;
         NotchTranslate.Y = _translateY.Value;
         PanelTranslate.X = _panelTranslateX.Value;
-        BodyHost.Opacity = _panelOpacity.Value;
+        BodyHost.Opacity = _panelOpacity.Value * _entranceBody;
+        if (_graphite)
+            moving |= StepGraphite(dt, now);
 
         if (moving)
             return;
@@ -680,6 +857,26 @@ public partial class NotchWindow : Window
         {
             WindowStyles.SetClickThrough(_hwnd, true);
         }
+    }
+
+    /// <summary>Kare döngüsüne bağlı mı (yay ya da giriş sürüyor). Koy.UiSnapshots ölçümü animasyonun bitişini buradan okur.</summary>
+    public bool IsAnimating => _animating;
+
+    /// <summary>
+    /// Koy.UiSnapshots için: bütün yayları ve açılış girişini hedefe atlatıp görünümü uygular. Gösterilmeyen pencerede kare
+    /// döngüsü işlemediği için görüntü ara karede kalmasın diye. Uygulama akışı bunu çağırmaz.
+    /// </summary>
+    public void SettleForSnapshot()
+    {
+        foreach (var spring in new[] { _width, _height, _cornerRadius, _translateY, _panelTranslateX, _panelOpacity, _bubbleX, _bubbleScale, _bubbleOpacity })
+            spring.SnapTo(spring.Target);
+        _entranceRunning = false;
+        if (_graphite)
+            ApplyEntrance(NotchGraphite.EntranceTotalSeconds(EntranceParts));
+        PanelTranslate.X = _panelTranslateX.Value;
+        BodyHost.Opacity = _panelOpacity.Value * _entranceBody;
+        if (_graphite)
+            StepGraphite(0, TimeSpan.Zero);
     }
 
     private static T? FindParent<T>(DependencyObject child) where T : DependencyObject

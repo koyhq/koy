@@ -1,4 +1,4 @@
-<UserControl x:Class="Koy.App.Features.ControlCenter.ControlCenterPanel"
+<UserControl xmlns:notch="clr-namespace:Koy.App.Features.Notch" x:Class="Koy.App.Features.ControlCenter.ControlCenterPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -359,7 +359,7 @@
 
     <!-- Ses ve parlaklık (D tasarımı): pil göstergesi gibi dolan kalın çubuklar. Simgeye tıklamak sesi kapatır / açar.
          Parlaklık yolu yoksa çubuk soluk ve kapalı, altında nedeni yazılı. -->
-    <Border Grid.Row="1" Grid.Column="0" Margin="0,10,0,0" CornerRadius="18" Background="{DynamicResource KoyNotchControlCard}" Padding="14">
+    <notch:NotchTile Grid.Row="1" Grid.Column="0" Margin="0,10,0,0" CornerRadius="18" Background="{DynamicResource KoyNotchControlCard}" Padding="14">
       <StackPanel VerticalAlignment="Center">
         <local:ThickSlider x:Name="VolumeSlider" Height="54" Value="{Binding VolumePercent, Mode=OneWay}"
                            Label="{Binding [ControlVolume], Source={x:Static res:Loc.Instance}}"
@@ -408,10 +408,10 @@
           </TextBlock>
         </StackPanel>
       </StackPanel>
-    </Border>
+    </notch:NotchTile>
 
     <!-- Bağlı cihazlar (tasarımdaki sağ sütun): ad + pil. Yalnız Bluetooth radyosu varsa görünür. -->
-    <Border Grid.Row="1" Grid.Column="1" Width="144" Margin="8,10,0,0" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" Padding="12"
+    <notch:NotchTile Grid.Row="1" Grid.Column="1" Width="144" Margin="8,10,0,0" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" Padding="12"
             Visibility="{Binding ShowConnectedCard, Converter={StaticResource BoolToVis}}">
       <Grid>
         <Grid.RowDefinitions>
@@ -440,7 +440,7 @@
                    Text="{Binding ConnectedEmptyText}"
                    Visibility="{Binding ShowConnectedEmpty, Converter={StaticResource BoolToVis}}" />
       </Grid>
-    </Border>
+    </notch:NotchTile>
    </Grid>
 
    <!-- Liste sayfaları: sekme çubuğu kalır, bu alan değişir -->

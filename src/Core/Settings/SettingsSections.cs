@@ -405,6 +405,12 @@ public sealed record NotchSettings
     /// <summary>Okunabilirlik için koyu perdenin yüzdesi (30–90, bkz. <see cref="LiveBackgroundLimits.ClampScrimPercent"/>).</summary>
     public int LiveBackgroundScrimPercent { get; set; } = LiveBackgroundLimits.DefaultScrimPercent;
 
+    /// <summary>
+    /// 0.3 "Grafit Ada" görünümü (önizleme): yüzen ada, kabarık karolar, geri sekmesiz yay, ikinci etkinlik kabarcığı.
+    /// Varsayılan kapalı; kapalıyken eski çentik aynen çalışır. Kararlar <see cref="NotchGraphite"/>'te.
+    /// </summary>
+    public bool GraphiteDesign { get; set; }
+
     /// <summary>Kapalı çentiğin arka planı: Düz (#0A0A0B), Albüm rengi (çalarken kapaktan; varsayılan, çalmıyorken düz zemin), Ambiyans (seçili önayardan statik renk).</summary>
     public NotchCollapsedBackground CollapsedBackground { get; set; } = NotchCollapsedBackground.AlbumColor;
 }

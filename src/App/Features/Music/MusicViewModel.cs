@@ -242,9 +242,29 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
         return brush;
     }
 
+    /// <summary>
+    /// 0.3 Grafit: kapak renginin müzik karosuna durgun radyal sızıntısı (kapağın olduğu soldan). Kart stilinden
+    /// bağımsız; paletsiz kapakta null. Bir kez kurulur, dondurulur; animasyon ve zamanlayıcı yok.
+    /// </summary>
+    [ObservableProperty]
+    private Brush? _coverLeakBrush;
+
+    private static RadialGradientBrush LeakFill(CoverPalette palette)
+    {
+        var colors = CoverBlobs.ColorsFrom(palette);
+        var center = new Point(0.18, 0.5);
+        var brush = new RadialGradientBrush { Center = center, GradientOrigin = center, RadiusX = 0.6, RadiusY = 1.0 };
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x29, colors[0].R, colors[0].G, colors[0].B), 0));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x12, colors[2].R, colors[2].G, colors[2].B), 0.5));
+        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0x00, colors[2].R, colors[2].G, colors[2].B), 0.8));
+        brush.Freeze();
+        return brush;
+    }
+
     private void ApplyPalette(CoverPalette? palette, BitmapSource? small)
     {
         _palette = palette;
+        CoverLeakBrush = palette is null ? null : LeakFill(palette);
         if (palette is null)
         {
             CollapsedAlbumBrush = null;

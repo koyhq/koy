@@ -20,6 +20,12 @@ public sealed class Spring
     public double Mass { get; init; } = 1;
     public double RestThreshold { get; init; } = 0.01;
 
+    /// <summary>
+    /// Hız eşiği (birim/sn). Verilmezse <see cref="RestThreshold"/>; büyük mesafede (yüzlerce DIP) konum eşiğiyle aynı hız
+    /// eşiği, gözle görünmeyen kayma için onlarca kare daha çizdirir.
+    /// </summary>
+    public double? VelocityThreshold { get; init; }
+
     public double Value { get; private set; }
     public double Velocity { get; private set; }
     public double Target { get; set; }
@@ -28,7 +34,7 @@ public sealed class Spring
     public double CriticalDamping => 2 * Math.Sqrt(Stiffness * Mass);
 
     public bool IsAtRest =>
-        Math.Abs(Target - Value) < RestThreshold && Math.Abs(Velocity) < RestThreshold;
+        Math.Abs(Target - Value) < RestThreshold && Math.Abs(Velocity) < (VelocityThreshold ?? RestThreshold);
 
     /// <summary>Durumu <paramref name="dt"/> saniye ilerletir. Hareket sürüyorsa true döner.</summary>
     public bool Step(double dt)

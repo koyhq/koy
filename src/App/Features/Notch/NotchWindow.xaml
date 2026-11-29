@@ -61,9 +61,11 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Bg" CornerRadius="12" Background="Transparent">
+            <Grid>
+              <Border x:Name="Bg" CornerRadius="12" Background="Transparent" />
+              <Border x:Name="Light" CornerRadius="12" BorderThickness="0,1,0,0" BorderBrush="{x:Static local:NotchLook.RaisedLightBrush}" Visibility="Collapsed" />
               <ContentPresenter />
-            </Border>
+            </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Foreground" Value="{DynamicResource KoyNotchText}" />
@@ -72,6 +74,14 @@
                 <Setter TargetName="Bg" Property="Background" Value="{DynamicResource KoyNotchPressed}" />
                 <Setter Property="Foreground" Value="{DynamicResource KoyNotchText}" />
               </DataTrigger>
+              <!-- Grafit: seçili sekme oyuğun içinde kabarık (üstte 1 px ışık) -->
+              <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                  <Condition Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="True" />
+                  <Condition Binding="{Binding (local:NotchLook.Depth), RelativeSource={RelativeSource Self}}" Value="True" />
+                </MultiDataTrigger.Conditions>
+                <Setter TargetName="Light" Property="Visibility" Value="Visible" />
+              </MultiDataTrigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -80,6 +90,27 @@
   </Window.Resources>
 
   <Grid HorizontalAlignment="Center" VerticalAlignment="Top">
+    <!-- İkinci etkinlik kabarcığı (0.3 Grafit): müzik çalarken zamanlayıcı da çalışıyorsa süre halkası adanın sağında ayrık
+         kabarcıkta durur. Adanın arkasında (z-sırası) doğar ve yayla sağa ayrılır; konum, ölçek ve saydamlık NotchWindow'da.
+         RenderTransform yerleşimi etkilemez: kök Grid çentiğin boyunda kalır. Tıklayınca Odak açılır. Klasikte hiç görünmez. -->
+    <local:NotchTile x:Name="ActivityBubble" Width="34" Height="34" CornerRadius="17" HorizontalAlignment="Center" VerticalAlignment="Top"
+                     Background="{DynamicResource KoyNotchSurface}" Cursor="Hand" Visibility="Collapsed" Opacity="0"
+                     RenderTransformOrigin="0.5,0.5"
+                     ToolTip="{Binding IdleTimerText}" ToolTipService.InitialShowDelay="250"
+                     AutomationProperties.Name="{Binding IdleTimerText}">
+      <local:NotchTile.RenderTransform>
+        <TransformGroup>
+          <ScaleTransform x:Name="BubbleScale" ScaleX="0.6" ScaleY="0.6" />
+          <TranslateTransform x:Name="BubbleTranslate" />
+        </TransformGroup>
+      </local:NotchTile.RenderTransform>
+      <local:NotchTile.InputBindings>
+        <MouseBinding Gesture="LeftClick" Command="{Binding OpenFocusCommand}" />
+      </local:NotchTile.InputBindings>
+      <music:ProgressRing Width="20" Height="20" Thickness="2.2" Stroke="{DynamicResource KoyNotchAccentFocus}" Track="{DynamicResource KoyNotchTrack}"
+                          Progress="{Binding Focus.RunningProgress}" IsHitTestVisible="False" />
+    </local:NotchTile>
+
     <!-- Sabit tuval üzerinde yay animasyonlu özel çentik şekli -->
     <local:NotchShape x:Name="Notch"
                       Width="236" Height="34"
@@ -554,7 +585,10 @@
             <RowDefinition Height="*" />
           </Grid.RowDefinitions>
 
-          <Grid Grid.Row="0">
+          <Grid x:Name="ExpandedHeader" Grid.Row="0">
+            <Grid.RenderTransform>
+              <TranslateTransform x:Name="HeaderRise" Y="0" />
+            </Grid.RenderTransform>
             <!-- Sol: saat, gizlilik noktaları, hava (yer adı ipucunda), pil -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,0,0">
               <TextBlock Text="{Binding Status.CurrentTime}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource KoyNotchText}"
@@ -606,7 +640,21 @@
             </StackPanel>
 
             <!-- Orta: Müzik / Ana anahtarı, çentiğin tam ortasında. Parça varken notada yeşil nokta. -->
-            <Border HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="14" Padding="2" Background="{DynamicResource KoyNotchChip}">
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="14" Padding="2">
+              <Border.Style>
+                <Style TargetType="Border">
+                  <Setter Property="Background" Value="{DynamicResource KoyNotchChip}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding (local:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
+                      <Setter Property="Background" Value="{DynamicResource KoyNotchTabWell}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+              <Grid>
+              <!-- Grafit: oyuğun üst iç kenarı (kardeş katman, yerleşimi etkilemez) -->
+              <Border Margin="-2" CornerRadius="14" BorderThickness="0,1,0,0" BorderBrush="{x:Static local:NotchLook.WellEdgeBrush}" IsHitTestVisible="False"
+                      Visibility="{Binding (local:NotchLook.Depth), RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}" />
               <StackPanel Orientation="Horizontal">
                 <Button Style="{StaticResource NotchSwitchButtonStyle}" Tag="{Binding IsMusicPageSelected}"
                         Command="{Binding ShowHomePageCommand}" CommandParameter="{x:Static core:NotchHomePage.Music}"
@@ -629,12 +677,28 @@
                   </Grid>
                 </Button>
               </StackPanel>
+              </Grid>
             </Border>
 
             <!-- Sağ: öbür sekmeler (simge; adı ipucunda, seçiliyken kendi renginde), ince çizgi, bildirim ve açık tut -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-              <ItemsControl ItemsSource="{Binding SideTabs}" Focusable="False" VerticalAlignment="Center"
-                            Visibility="{Binding ShowTabBar, Converter={StaticResource BoolToVis}}">
+              <Border VerticalAlignment="Center" CornerRadius="16" Visibility="{Binding ShowTabBar, Converter={StaticResource BoolToVis}}">
+                <Border.Style>
+                  <Style TargetType="Border">
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="Padding" Value="0" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding (local:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource KoyNotchTabWell}" />
+                        <Setter Property="Padding" Value="2" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Border.Style>
+              <Grid>
+              <Border Margin="-2" CornerRadius="16" BorderThickness="0,1,0,0" BorderBrush="{x:Static local:NotchLook.WellEdgeBrush}" IsHitTestVisible="False"
+                      Visibility="{Binding (local:NotchLook.Depth), RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}" />
+              <ItemsControl ItemsSource="{Binding SideTabs}" Focusable="False" VerticalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                   <ItemsPanelTemplate>
                     <StackPanel Orientation="Horizontal" />
@@ -650,10 +714,12 @@
                             AutomationProperties.ItemStatus="{Binding SelectionStatus}">
                       <Button.Template>
                         <ControlTemplate TargetType="Button">
-                          <Border x:Name="Pill" CornerRadius="8" Background="Transparent">
+                          <Grid>
+                            <Border x:Name="Pill" CornerRadius="8" Background="Transparent" />
+                            <Border x:Name="Light" CornerRadius="13.5" BorderThickness="0,1,0,0" BorderBrush="{x:Static local:NotchLook.RaisedLightBrush}" Visibility="Collapsed" />
                             <res:KoyIcon x:Name="Glyph" Data="{Binding Icon}" Size="15" HorizontalAlignment="Center" VerticalAlignment="Center"
                                          Foreground="{DynamicResource KoyNotchDim}" />
-                          </Border>
+                          </Grid>
                           <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                               <Setter TargetName="Pill" Property="Background" Value="{DynamicResource KoyNotchHover}" />
@@ -663,6 +729,17 @@
                               <Setter TargetName="Pill" Property="Background" Value="{DynamicResource KoyNotchActive}" />
                               <Setter TargetName="Glyph" Property="Foreground" Value="{Binding Accent}" />
                             </DataTrigger>
+                            <!-- Grafit: hap biçimi; seçili sekme kabarık -->
+                            <DataTrigger Binding="{Binding (local:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
+                              <Setter TargetName="Pill" Property="CornerRadius" Value="13.5" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                              <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding IsSelected}" Value="True" />
+                                <Condition Binding="{Binding (local:NotchLook.Depth), RelativeSource={RelativeSource Self}}" Value="True" />
+                              </MultiDataTrigger.Conditions>
+                              <Setter TargetName="Light" Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
                           </ControlTemplate.Triggers>
                         </ControlTemplate>
                       </Button.Template>
@@ -670,6 +747,8 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
+              </Grid>
+              </Border>
 
               <Border Width="1" Height="16" Margin="6,0" Background="{DynamicResource KoyNotchDivider}" VerticalAlignment="Center" />
 
@@ -760,7 +839,7 @@
         </Grid>
 
         <!-- 4. Arama: açık çentiğin bütün gövdesini kullanır -->
-        <Grid Margin="24,10,24,12" Visibility="{Binding IsSearchOpen, Converter={StaticResource BoolToVis}}">
+        <Grid x:Name="SearchView" Margin="24,10,24,12" Visibility="{Binding IsSearchOpen, Converter={StaticResource BoolToVis}}">
           <search:SearchPanel x:Name="SearchHost" DataContext="{Binding Search}" />
         </Grid>
       </Grid>

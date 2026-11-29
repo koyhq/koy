@@ -108,6 +108,16 @@ Koy penceresi, sihirbaz ve sağ alt menü renk, ölçü ve hareketi koda gömmez
 - **Kısa bildirimler (Peek):** "Pomodoro bitti", "Şarj tamamlandı", "Kulaklık bağlandı" gibi.
   - **Windows bildirim kartı:** Windows bildirimleri çentikte kart olur (ayar: Bildirimleri çentikte göster). Bilinen kısıt: Windows 11 Rahatsız etmeyin düğmesi tek başına algılanmıyor (belgelenmiş API yok); kartlar Odaklanma oturumunda ve sunum modunda susar.
 
+### 0.3 Grafit Ada (önizleme, Koy › Çentik › Davranış › "0.3 görünümü", varsayılan kapalı)
+Kaynak: `docs/design/source-03/GrafitKaro.dc.html` (C2 · Grafit Ada, karolu; 0.3 tasarım kaynakları ayrı bir belge PR'ıyla gelir). Bayrak açıkken:
+- Ekrandan 10 DIP ayrık yüzen ada (biçim ayarı yok sayılır); kapalı, Peek, gösterge ve kart tam hap, açık çentik 40 DIP köşe. Tuval 640×364 aynı (AGENTS #13).
+- Ada #131214, içte 1 px üst ışık (beyaz %10). Sayfa kartları kabarık karo #1C1B1E: üstte 1 px ışık, altta 2 px düz gölge çizgisi (siyah %50). Karo üstündeki düğme ve çipler #2A2729.
+- Müzik karosu: kapak renginden durgun radyal sızıntı (kapağın olduğu soldan, %16 → %7 → 0); akan lekeler çizilmez.
+- Oynatıcı düğmeleri kabarık hap; Müzik / Ana anahtarı ve yan sekmeler içe gömük oyukta (#0E0D0F), seçili sekme kabarık.
+- İki etkinlik: müzik çalarken zamanlayıcı da çalışıyorsa süre halkası adanın sağında ayrık kabarcıkta (adanın içinden yayla ayrılır; tıklayınca Odak).
+- Hareket: tek şekil (genişlik, yükseklik, köşe aynı ω), kritik sönümlü yay (geri sekme yok, ~0,5 sn), yarıda yön değişince hız korunur, en çok 60 fps; içerik 35 ms arayla 220 ms solma + 8 DIP kayma.
+- Windows 10'da ışık, gölge çizgisi ve kapak sızıntısı yok (düz renk). DropShadowEffect / BlurEffect yok.
+
 ## Arama paneli
 - `Win+Shift+Q` ile açık çentiğin içinde açılır, tuval büyümez (AGENTS #13). Durum satırı, sayfa ve sekmeler o sırada gizlidir.
 - Üstte arama çubuğu (yardım, yazı alanı, son aramalar, ayarlar, açık tut), altında kategori başlıklı liste. Uygulamalar hep en üstte, dosyalar hep en altta, aradaki kategoriler önem sırasıyla dizilir. En çok 15 satır; sığmayanlara kaydırılır.
