@@ -14,7 +14,7 @@ namespace Koy.UiSnapshots;
 /// <summary>
 /// Koy'un pencerelerini ekrana çıkarmadan PNG'ye çevirir. Hiçbir Win32 kancası, AppBar ya da görev çubuğu
 /// servisi başlatılmaz; pencereler gösterilmez, yalnız ölçülüp çizilir.
-/// Kullanım: Koy.UiSnapshots --out &lt;klasör&gt; --prefix once|sonra [--theme dark|light|both] [--scene all|uninstall|centik|muzik-sarma|centik-erisim|geri-al|dock|dockbar|jumplist|startmenu|eklentiler|efektler]
+/// Kullanım: Koy.UiSnapshots --out &lt;klasör&gt; --prefix once|sonra [--theme dark|light|both] [--scene all|uninstall|centik|muzik-sarma|centik-erisim|geri-al|ekran-karti|dock|dockbar|jumplist|startmenu|eklentiler|efektler]
 /// <c>--scene jumplist</c>: dock sağ tık menüsünün bölümlü atlama listesi hâli (sentetik veri).
 /// <c>--scene startmenu</c>: Başlat düğmesinin sağ tık menüsü (Win+X karşılığı), alt menü açık hâliyle.
 /// <c>--scene eklentiler</c>: Eklentiler sayfası (depodaki store/ klasöründen sahte ağla; kurulum, uygulama ve hata durumları).
@@ -109,6 +109,8 @@ public static class Program
                 RenderCentik(outDir, prefix, theme);
             else if (scene == "muzik-sarma")
                 RenderScrubScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
+            else if (scene is "ekran-karti" or "screenshot-card")
+                RenderScreenshotCardScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
             else if (scene == "geri-al")
                 RenderUndoStripScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
             else if (scene == "centik-erisim")
@@ -740,6 +742,63 @@ public static class Program
             set.Vm.Music.CancelScrub();
         }
         set.Vm.Dispose();
+    }
+
+    /// <summary>
+    /// Ekran görüntüsü kartı (--scene ekran-karti): geçici bir PNG'den küçük resim, dosya adı ve üç eylem. Gerçek ekran
+    /// görüntüsü klasörüne ve izleyiciye dokunulmaz; kart doğrudan göstergeden açılır.
+    /// </summary>
+    private static void RenderScreenshotCardScenes(Func<string, string> name)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "koy-uisnap-shot-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var file = Path.Combine(dir, Sample.T("Ekran görüntüsü 2026-11-28 101530.png", "Screenshot 2026-11-28 101530.png"));
+            WriteSamplePng(file);
+
+            var set = MakeNotch(music: false);
+            var thumbnail = Koy.App.Features.Notch.OSD.ScreenshotThumbnail.Load(file);
+            var card = Koy.Core.Screenshots.ScreenshotCardModel.Build(file, new Koy.Core.Screenshots.ScreenshotCardLabels(
+                Koy.App.Resources.Strings.Get("ScreenshotCardAddToShelf"),
+                Koy.App.Resources.Strings.Get("ScreenshotCardOpen"),
+                Koy.App.Resources.Strings.Get("ScreenshotCardShowInFolder")));
+            set.Vm.Osd.ShowCard(card, TimeSpan.FromHours(1), thumbnail);
+
+            var shape = (Koy.App.Features.Notch.NotchShape)set.Window.FindName("Notch");
+            shape.Width = Koy.Core.Notch.NotchLayout.CardWidth;
+            shape.Height = Koy.Core.Notch.NotchLayout.CardHeight;
+            shape.CornerRadius = Koy.Core.Notch.NotchSizePolicy.CardPinnedRadius;
+            Settle();
+            RenderElement((FrameworkElement)set.Window.Content, Koy.Core.Notch.NotchLayout.CanvasWidth, Koy.Core.Notch.NotchLayout.CanvasHeight, name("ekran-karti"));
+            set.Vm.Dispose();
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    // Küçük resim için renkli, ayrıntılı bir 1920x1080 örnek (içeriği önemsiz; boyut gerçek bir ekran görüntüsünü taklit eder).
+    private static void WriteSamplePng(string path)
+    {
+        var visual = new System.Windows.Media.DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(new System.Windows.Media.LinearGradientBrush(
+                System.Windows.Media.Color.FromRgb(30, 60, 120), System.Windows.Media.Color.FromRgb(240, 140, 60), 35), null, new Rect(0, 0, 1920, 1080));
+            dc.DrawRoundedRectangle(System.Windows.Media.Brushes.White, null, new Rect(160, 120, 1100, 700), 24, 24);
+            dc.DrawRoundedRectangle(new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(70, 130, 220)), null, new Rect(200, 160, 420, 120), 16, 16);
+            for (var i = 0; i < 6; i++)
+                dc.DrawRoundedRectangle(System.Windows.Media.Brushes.LightGray, null, new Rect(200, 320 + i * 70, 900 - i * 80, 36), 8, 8);
+        }
+
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(1920, 1080, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
     }
 
     /// <summary>Çentik erişilebilirliği ve güvenli silme sahneleri (--scene centik-erisim): hızlı çalışır, tam centik sahnesini beklemeden.</summary>

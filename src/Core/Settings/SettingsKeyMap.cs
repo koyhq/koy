@@ -48,7 +48,7 @@ public static class SettingsKeyMap
         Add("Notch", "NotchEnabled=Enabled", "NotchVisibility=Visibility", "NotchStyle=Style", "NotchOpenBehavior=OpenBehavior",
             "IdleDisplayMode=IdleDisplay", "WheelAction", "NotchHideInFullscreen=HideInFullscreen", "NotchEdgeLine=EdgeLine", "NotchEdgeLineColor=EdgeLineColor", "NotchEdgeLineThickness=EdgeLineThickness",
             "NotchFollowsMaterial=FollowsMaterial", "ShowVolumeOsd", "ShowBrightnessOsd", "ShowPrivacyIndicator",
-            "NotchShowNotifications=ShowNotifications", "NotchNotificationsHideBody=NotificationsHideBody",
+            "NotchShowNotifications=ShowNotifications", "NotchNotificationsHideBody=NotificationsHideBody", "NotchShowScreenshotCard=ShowScreenshotCard",
             "NotchCollapsedBackground=CollapsedBackground",
             "EnabledPanels", "ControlCenterLayout");
         Add("Music", "MusicShowWaveform=ShowWaveform", "MusicCardStyle=CardStyle", "MusicLyricsEnabled=LyricsEnabled");

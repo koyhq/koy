@@ -360,6 +360,9 @@ public sealed record NotchSettings
     /// <summary>Bildirim kartında yalnız uygulama adı ve başlık görünsün, gövde gizlensin (gizlilik).</summary>
     public bool NotificationsHideBody { get; set; }
 
+    /// <summary>Yeni ekran görüntüsü kaydedilince çentikte küçük resimli kart çıksın. Kapalıyken klasör izleyicisi hiç kurulmaz.</summary>
+    public bool ShowScreenshotCard { get; set; } = true;
+
     public ValueList<string> EnabledPanels { get; set; } = ["home", "focus", "calendar", "shelf", "clipboard", "system", "controlcenter"];
     public ValueList<string> ControlCenterLayout { get; set; } = ["wifi", "bluetooth", "donotdisturb", "keepawake"];
 

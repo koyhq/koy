@@ -4,7 +4,8 @@ namespace Koy.Core.Notch;
 public enum NotchCardKind
 {
     Update,
-    Notification
+    Notification,
+    Screenshot
 }
 
 /// <summary>
@@ -14,6 +15,9 @@ public enum NotchCardKind
 /// <param name="PrimaryActionLabel">Birincil düğmenin yazısı; boşsa düğme gösterilmez.</param>
 /// <param name="AppName">Bildirimi gönderen uygulama; güncellemede boş.</param>
 /// <param name="Icon">Bildirim için uygulama simgesi (kodlanmış resim); güncellemede null.</param>
+/// <param name="SecondaryActionLabel">İkinci (yazı) eylemin yazısı; boşsa gösterilmez.</param>
+/// <param name="TertiaryActionLabel">Üçüncü (yazı) eylemin yazısı; boşsa gösterilmez.</param>
+/// <param name="ThumbnailPath">Ekran görüntüsü kartında küçük resmin dosya yolu; görünüm küçük çözer, tam resmi tutmaz.</param>
 /// <param name="Header">Başlığın üstündeki küçük satır (bildirimde "UYGULAMA · şimdi"); boşsa satır gösterilmez.</param>
 public sealed record NotchCard(
     NotchCardKind Kind,
@@ -24,9 +28,14 @@ public sealed record NotchCard(
     DateTimeOffset? Timestamp = null,
     byte[]? Icon = null,
     string Header = "",
-    byte[]? FallbackIcon = null)
+    byte[]? FallbackIcon = null,
+    string SecondaryActionLabel = "",
+    string TertiaryActionLabel = "",
+    string ThumbnailPath = "")
 {
     public bool HasPrimaryAction => !string.IsNullOrEmpty(PrimaryActionLabel);
+    public bool HasSecondaryActions => !string.IsNullOrEmpty(SecondaryActionLabel) || !string.IsNullOrEmpty(TertiaryActionLabel);
+    public bool HasThumbnail => !string.IsNullOrEmpty(ThumbnailPath);
     public bool HasHeader => !string.IsNullOrEmpty(Header);
     public bool HasSubtitle => !string.IsNullOrEmpty(Subtitle);
 }

@@ -83,6 +83,16 @@ Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`), bu yüzden elle açık "
 
 Unutma: Bildirim yoklaması AGENTS #5'in tek yoklama istisnasıdır (paketsiz süreçte olay yok); yalnız ayar açıkken ve çentik varken çalışır, `Stop`'ta sökülür. Core arayüzünde WinRT tipi yok: simge `byte[]?`, kimlik `uint`. Bildirim kartı yalnız birincil ekranın çentiğinde çıkar.
 
+## Ekran görüntüsü kartı
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/Screenshots/` | `ScreenshotFilter` (resim mi, geçici dosya mı), `ScreenshotEventGate` (olay yağmurunu tek işe indirir), `ScreenshotReadyPolicy` (yazım bitene kadar yeniden deneme), `ScreenshotFolderResolver`, `ScreenshotCardModel` (kart + süre) ve `IScreenshotWatcher` |
+| Platform | `src/Platform/Screenshots/ScreenshotWatcher.cs` | `SHGetKnownFolderPath(FOLDERID_Screenshots)` (yoksa Resimler\Screenshots) üzerinde olay tabanlı `FileSystemWatcher`; yoklama yok |
+| App | `src/App/Features/Notch/NotchFeature.cs` | İzleyiciyi yalnız `NotchShowScreenshotCard` açıkken kurar/söker; kartı `Osd.ShowCard` ile gösterir (çentik açıkken ya da başka gösterge sürerken bekler, 30 sn sonra düşer); Rafa ekle / Aç / Klasörde göster |
+| App | `src/App/Features/Notch/OSD/ScreenshotThumbnail.cs`, `NotchCardView.xaml` | Küçük resim (160 px, `OnLoad`, dondurulmuş) ve kartın yazı eylemleri |
+
+Görsel kanıt: `--scene ekran-karti`.
+
 ## Canlı arka plan (çentik ve müzik kartı)
 | Katman | Dosya | Ne yapılır |
 |---|---|---|

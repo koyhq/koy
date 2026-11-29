@@ -507,6 +507,10 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool _notchNotificationsHideBody;
 
+    /// <summary>Yeni ekran görüntüsü için çentikte kart (<c>NotchSettings.ShowScreenshotCard</c>).</summary>
+    [ObservableProperty]
+    private bool _notchShowScreenshotCard = true;
+
     /// <summary>Ayar açık ama Windows bildirim izni yok (reddedildi ya da okunamadı): sayfada açıklama satırı çıkar.</summary>
     [ObservableProperty]
     private bool _notificationsPermissionMissing;
@@ -1335,6 +1339,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             ShowPrivacyIndicator = s.Notch.ShowPrivacyIndicator;
             NotchShowNotifications = s.Notch.ShowNotifications;
             NotchNotificationsHideBody = s.Notch.NotificationsHideBody;
+            NotchShowScreenshotCard = s.Notch.ShowScreenshotCard;
             MusicShowWaveform = s.Music.ShowWaveform;
             MusicCardStyle = s.Music.CardStyle;
             MusicLyricsEnabled = s.Music.LyricsEnabled;
@@ -1786,6 +1791,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 ShowPrivacyIndicator = ShowPrivacyIndicator,
                 ShowNotifications = NotchShowNotifications,
                 NotificationsHideBody = NotchNotificationsHideBody,
+                ShowScreenshotCard = NotchShowScreenshotCard,
                 IdleDisplay = IdleDisplayMode,
                 Style = NotchStyle,
                 OpenBehavior = NotchOpenBehavior,

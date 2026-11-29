@@ -259,6 +259,8 @@ PROCESS_INFORMATION
 InitializeProcThreadAttributeList
 UpdateProcThreadAttribute
 DeleteProcThreadAttributeList
+SHGetKnownFolderPath
+FOLDERID_Screenshots
 GetDC
 ReleaseDC
 CreateDIBSection

@@ -2841,6 +2841,21 @@
   <data name="NotificationsHideBodyDesc" xml:space="preserve">
     <value>Kartta yalnız uygulama adı ve başlık görünür, mesaj metni görünmez.</value>
   </data>
+  <data name="ScreenshotCardTitle" xml:space="preserve">
+    <value>Ekran görüntüsü kartı</value>
+  </data>
+  <data name="ScreenshotCardDesc" xml:space="preserve">
+    <value>Ekran görüntüsü kaydedince (Win+PrtScn ya da Ekran Alıntısı Aracı) çentikte küçük resim ve Rafa ekle, Aç, Klasörde göster eylemleri çıkar.</value>
+  </data>
+  <data name="ScreenshotCardAddToShelf" xml:space="preserve">
+    <value>Rafa ekle</value>
+  </data>
+  <data name="ScreenshotCardOpen" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="ScreenshotCardShowInFolder" xml:space="preserve">
+    <value>Klasörde göster</value>
+  </data>
   <data name="NotificationTimeNow" xml:space="preserve">
     <value>şimdi</value>
   </data>

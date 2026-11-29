@@ -28,6 +28,7 @@ using Koy.Core.Search;
 using Koy.Core.Settings;
 using Koy.Core.Timers;
 using Koy.Core.Notifications;
+using Koy.Core.Screenshots;
 using Koy.Core.Updates;
 using Koy.Core.Shell;
 using Koy.Core.Visibility;
@@ -40,6 +41,7 @@ using Koy.Platform.Media;
 using Koy.Platform.Network;
 using Koy.Platform.Power;
 using Koy.Platform.Radio;
+using Koy.Platform.Screenshots;
 using Koy.Platform.Shelf;
 using Koy.Platform.Shell;
 using Koy.Platform.Voice;
@@ -184,6 +186,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         StartOsdServices();
         StartNotifications();
+        StartScreenshots();
 
         UpdateStatus.Changed += OnUpdateStatusChanged;
         // Özellik yeniden kurulduğunda (ayar değişimi) denetim sonucu zaten gelmiş olabilir.
@@ -1102,6 +1105,192 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             s_updateCardPolicy.Dismiss(_cardVersion);
     }
 
+    // ---- Ekran görüntüsü kartı ----
+    // Win+PrtScn ve Ekran Alıntısı Aracı'nın kaydettiği PNG için küçük resimli kart (Rafa ekle, Aç, Klasörde göster).
+    // İzleyici (olay tabanlı FileSystemWatcher) YALNIZ ayar açıkken ve en az bir çentik varken kurulur; Stop'ta sökülür (AGENTS #5).
+    // Kart yalnız birincil ekranın çentiğinde çıkar; çentik açıkken ya da başka bir gösterge sürerken bekler, bayatlarsa düşer.
+
+    private IScreenshotWatcher? _screenshotWatcher;
+    private OsdIndicatorViewModel? _screenshotOsd;
+    private NotchViewModel? _screenshotWaitViewModel;
+    private string? _pendingScreenshot;
+    private DateTimeOffset _pendingScreenshotAt;
+
+    private void StartScreenshots()
+    {
+        if (!settings.Notch.ShowScreenshotCard || _windowStates.Count == 0 || _screenshotWatcher is not null)
+            return;
+
+        var watcher = new ScreenshotWatcher();
+        watcher.ScreenshotSaved += OnScreenshotSaved;
+        _screenshotWatcher = watcher;
+    }
+
+    // Arka plan iş parçacığından gelir.
+    private void OnScreenshotSaved(string path) =>
+        Application.Current?.Dispatcher.InvokeAsync(() =>
+        {
+            if (_stopped)
+                return;
+
+            _pendingScreenshot = path;
+            _pendingScreenshotAt = DateTimeOffset.UtcNow;
+            _ = TryShowScreenshotCardAsync();
+        });
+
+    private async Task TryShowScreenshotCardAsync()
+    {
+        if (_stopped || _windowStates.Count == 0 || _pendingScreenshot is not { } path)
+            return;
+
+        if (!ScreenshotCardModel.IsFresh(_pendingScreenshotAt, DateTimeOffset.UtcNow))
+        {
+            _pendingScreenshot = null;
+            StopScreenshotWait();
+            return;
+        }
+
+        var target = _windowStates.Values.FirstOrDefault(s => s.Monitor.IsPrimary) ?? _windowStates.Values.First();
+        var viewModel = target.ViewModel;
+        if (viewModel.State == NotchState.Expanded || viewModel.Osd.IsActive)
+        {
+            WaitForScreenshotSlot(viewModel);
+            return;
+        }
+
+        StopScreenshotWait();
+        _pendingScreenshot = null;
+
+        // Küçük resim arka planda küçük boyutta çözülür; dosya silinmiş ya da bozuksa kart simgeyle yetinir.
+        var thumbnail = await Task.Run(() => ScreenshotThumbnail.Load(path));
+        if (_stopped || _windowStates.Count == 0)
+            return;
+
+        // Çözerken başka bir gösterge ya da çentik açılmış olabilir: yeniden sıraya girer.
+        if (viewModel.State == NotchState.Expanded || viewModel.Osd.IsActive)
+        {
+            _pendingScreenshot = path;
+            WaitForScreenshotSlot(viewModel);
+            return;
+        }
+
+        var card = ScreenshotCardModel.Build(path, new ScreenshotCardLabels(
+            Strings.Get("ScreenshotCardAddToShelf"),
+            Strings.Get("ScreenshotCardOpen"),
+            Strings.Get("ScreenshotCardShowInFolder")));
+
+        HookScreenshotOsd(viewModel.Osd);
+        if (!viewModel.Osd.ShowCard(card, ScreenshotCardModel.Lifetime, thumbnail))
+        {
+            _pendingScreenshot = path;
+            WaitForScreenshotSlot(viewModel);
+        }
+    }
+
+    private void WaitForScreenshotSlot(NotchViewModel viewModel)
+    {
+        if (ReferenceEquals(_screenshotWaitViewModel, viewModel))
+            return;
+
+        StopScreenshotWait();
+        _screenshotWaitViewModel = viewModel;
+        viewModel.PropertyChanged += OnScreenshotWaitViewModelChanged;
+        viewModel.Osd.Dismissed += OnScreenshotWaitOsdDismissed;
+    }
+
+    private void StopScreenshotWait()
+    {
+        if (_screenshotWaitViewModel is not { } viewModel)
+            return;
+
+        viewModel.PropertyChanged -= OnScreenshotWaitViewModelChanged;
+        viewModel.Osd.Dismissed -= OnScreenshotWaitOsdDismissed;
+        _screenshotWaitViewModel = null;
+    }
+
+    private void OnScreenshotWaitViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NotchViewModel.State) && sender is NotchViewModel { State: not NotchState.Expanded })
+            RetryScreenshotCard();
+    }
+
+    private void OnScreenshotWaitOsdDismissed(object? sender, EventArgs e) => RetryScreenshotCard();
+
+    // Kapanış animasyonu başlasın diye bir tur sonra denenir (bildirim kartı kalıbı).
+    private void RetryScreenshotCard()
+    {
+        StopScreenshotWait();
+        Application.Current?.Dispatcher.InvokeAsync(() => _ = TryShowScreenshotCardAsync(), DispatcherPriority.Background);
+    }
+
+    private void HookScreenshotOsd(OsdIndicatorViewModel osd)
+    {
+        if (ReferenceEquals(_screenshotOsd, osd))
+            return;
+
+        UnhookScreenshotOsd();
+        _screenshotOsd = osd;
+        osd.PrimaryActionRequested += OnScreenshotCardAddToShelf;
+        osd.SecondaryActionRequested += OnScreenshotCardOpen;
+        osd.TertiaryActionRequested += OnScreenshotCardShowInFolder;
+    }
+
+    private void UnhookScreenshotOsd()
+    {
+        if (_screenshotOsd is not { } osd)
+            return;
+
+        osd.PrimaryActionRequested -= OnScreenshotCardAddToShelf;
+        osd.SecondaryActionRequested -= OnScreenshotCardOpen;
+        osd.TertiaryActionRequested -= OnScreenshotCardShowInFolder;
+        _screenshotOsd = null;
+    }
+
+    // Aynı gösterge başka kartların da sahibi: yalnız ekran görüntüsü kartının eylemleri burada işlenir.
+    private void OnScreenshotCardAddToShelf(NotchCard card)
+    {
+        if (card.Kind == NotchCardKind.Screenshot && card.HasThumbnail && File.Exists(card.ThumbnailPath))
+            _shelfService?.AddFile(card.ThumbnailPath);
+    }
+
+    private void OnScreenshotCardOpen(NotchCard card)
+    {
+        if (card.Kind == NotchCardKind.Screenshot && card.HasThumbnail)
+            StartScreenshotProcess(new System.Diagnostics.ProcessStartInfo(card.ThumbnailPath) { UseShellExecute = true });
+    }
+
+    private void OnScreenshotCardShowInFolder(NotchCard card)
+    {
+        if (card.Kind == NotchCardKind.Screenshot && card.HasThumbnail)
+            StartScreenshotProcess(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{card.ThumbnailPath}\"") { UseShellExecute = true });
+    }
+
+    private static void StartScreenshotProcess(System.Diagnostics.ProcessStartInfo info)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(info)?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or FileNotFoundException)
+        {
+            // Dosya silinmiş ya da kullanıcı yetki istemini iptal etmiş.
+        }
+    }
+
+    private void StopScreenshots()
+    {
+        StopScreenshotWait();
+        UnhookScreenshotOsd();
+        _pendingScreenshot = null;
+
+        if (_screenshotWatcher is not { } watcher)
+            return;
+
+        watcher.ScreenshotSaved -= OnScreenshotSaved;
+        watcher.Dispose();
+        _screenshotWatcher = null;
+    }
+
     // ---- Windows bildirimleri çentikte (#64) ----
     // Paketsiz süreçte olay yok; dinleyici bildirim listesini yoklar. Yalnız ayar açıkken, en az bir çentik varken ve
     // izin Allowed iken kurulur; Stop'ta zamanlayıcı sökülür (AGENTS #5). Kart yalnız birincil ekranın çentiğinde çıkar.
@@ -1321,6 +1510,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         StopWaitingForCollapse();
         DetachCardOsd();
         StopNotifications();
+        StopScreenshots();
         VoiceReplyWindow.CloseCurrent();
         _edgePeekTimer?.Stop();
         _edgePeekTimer = null;

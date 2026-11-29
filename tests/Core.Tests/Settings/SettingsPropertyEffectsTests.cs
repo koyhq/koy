@@ -105,6 +105,6 @@ public class SettingsPropertyEffectsTests
         Assert.Equal(44, SettingsPropertyEffects.NotSaved.Count);
         Assert.Equal(21, SettingsPropertyEffects.AppliesTheme.Count);
         Assert.Equal(9, SettingsPropertyEffects.DockExtraNames.Count);
-        Assert.Equal(66, SettingsPropertyEffects.RebuildsNotch.Count);
+        Assert.Equal(67, SettingsPropertyEffects.RebuildsNotch.Count);
     }
 }
