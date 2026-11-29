@@ -20,7 +20,7 @@ Galerideki beş sayfa:
 1. Koy, Windows görev çubuğunun kopyası değildir. Saat, pil ve ağ çentikte durur, dock'ta değil.
 2. Dock hiçbir pencerenin içeriğini örtmez. Pencere yaklaşınca yer ayırır, aşağı yapışır ya da çekilir; istenirse hiçbir şey yapmadan havada yüzer (Hep havada).
 3. Boştayken işlemci kullanımı sıfırdır. Zamanlayıcılar ve animasyonlar yalnız görünen panelde çalışır.
-4. Göz yoran animasyon kullanılmaz. Yay animasyonları kısa ve sakindir.
+4. Her animasyon amaçlıdır ve bir durum değişikliğini anlatır; yaylar en çok 600 ms sürer. Kendi kendine oynayan süs animasyonu yoktur (müzik gibi canlı içerik istisnadır).
 5. Her davranış ayardan değiştirilebilir. Varsayılanlar akıllı seçilir.
 6. Her ekranın kendi çentiği ve dock'u vardır. Tam ekran yalnız kendi ekranındaki Koy'u gizler.
 
