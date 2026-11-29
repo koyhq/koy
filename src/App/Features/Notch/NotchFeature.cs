@@ -528,11 +528,17 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         if (_windowTracker.GetCursorPosition(out var x, out var y))
         {
+            var interval = EdgePollPolicy.Far;
             foreach (var (_, state) in _windowStates)
             {
                 var vc = state.VisibilityController;
                 if (vc.IsFullscreen)
                     continue;
+
+                var near = EdgePollPolicy.IntervalFor(
+                    EdgePollPolicy.DistanceToEdge(Koy.Core.Dock.DockEdge.Top, x, y, state.Monitor.Bounds), state.Monitor.DpiScaleY);
+                if (near < interval)
+                    interval = near;
 
                 var monitor = state.Monitor;
                 var top = monitor.Bounds.Top;
@@ -559,6 +565,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
                     }
                 }
             }
+
+            // İmleç kenardan uzaktayken seyrek yoklanır (EdgePollPolicy); Interval yalnız değişince yazılır (yeniden başlatır).
+            if (_edgePeekTimer is not null && _edgePeekTimer.Interval != interval)
+                _edgePeekTimer.Interval = interval;
         }
     }
 
