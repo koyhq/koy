@@ -104,6 +104,12 @@ public sealed record AppearanceSettings
     /// dosya olsa bile okunmaz.
     /// </summary>
     public bool UserStyleOverridesEnabled { get; set; }
+
+    /// <summary>
+    /// 0.3 "Grafit Ada" Koy penceresi (önizleme): 6 sayfa, kabarık karolar, canlı önizleme ve açılır Gelişmiş bölümleri.
+    /// Varsayılan kapalı; kapalıyken bugünkü pencere aynen çalışır. Kararlar <see cref="Koy.Core.Appearance.KoyWindowGraphite"/>'te.
+    /// </summary>
+    public bool GraphiteWindow { get; set; }
 }
 
 /// <summary>Animasyon başına açma/kapama (issue #79). Azaltılmış hareket ve pil tasarrufu hepsini ezer.</summary>

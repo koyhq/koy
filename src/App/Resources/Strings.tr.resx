@@ -4101,5 +4101,59 @@
   <data name="TaskReminderComplete" xml:space="preserve">
     <value>Tamamla</value>
   </data>
+  <data name="KoyGraphiteTitle" xml:space="preserve">
+    <value>0.3 görünümü (önizleme)</value>
+  </data>
+  <data name="KoyGraphiteDesc" xml:space="preserve">
+    <value>Koy penceresi altı sayfada: kabarık karolar, görsel ayarların üstünde canlı önizleme ve kalan bütün ayarlar açılır Gelişmiş bölümünde. Henüz bitmedi; kapatınca bugünkü pencere geri gelir.</value>
+  </data>
+  <data name="NavDisplaysShortcuts" xml:space="preserve">
+    <value>Ekranlar ve kısayollar</value>
+  </data>
+  <data name="GraphiteNavName" xml:space="preserve">
+    <value>Koy ayar sayfaları</value>
+  </data>
+  <data name="GraphiteSearchTitle" xml:space="preserve">
+    <value>Arama sonuçları: “{0}”</value>
+  </data>
+  <data name="GraphiteSearchCount" xml:space="preserve">
+    <value>{0} ayar bulundu · her sonucun yanında bulunduğu sayfa görünür</value>
+  </data>
+  <data name="GraphiteSearchBack" xml:space="preserve">
+    <value>Sayfaya dön</value>
+  </data>
+  <data name="GraphiteSearchClear" xml:space="preserve">
+    <value>Aramayı temizle</value>
+  </data>
+  <data name="GraphiteQuickTaskbar" xml:space="preserve">
+    <value>görev çubuğu</value>
+  </data>
+  <data name="GraphiteQuickAutoHide" xml:space="preserve">
+    <value>gizle</value>
+  </data>
+  <data name="GraphiteQuickWeather" xml:space="preserve">
+    <value>hava</value>
+  </data>
+  <data name="GraphitePreviewNote" xml:space="preserve">
+    <value>Önizleme · {0}</value>
+  </data>
+  <data name="GraphitePreviewHovered" xml:space="preserve">
+    <value>Üzerine geldin</value>
+  </data>
+  <data name="GraphitePreviewSelected" xml:space="preserve">
+    <value>Seçili</value>
+  </data>
+  <data name="GraphitePreviewWin10" xml:space="preserve">
+    <value>Windows 10 düz</value>
+  </data>
+  <data name="GraphitePreviewWin11" xml:space="preserve">
+    <value>Windows 11 derinlik</value>
+  </data>
+  <data name="GraphiteTilesOn" xml:space="preserve">
+    <value>Karolu</value>
+  </data>
+  <data name="GraphiteTilesOff" xml:space="preserve">
+    <value>Tek ada</value>
+  </data>
 </root>
 

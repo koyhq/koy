@@ -56,6 +56,8 @@ public partial class KoyWindow : Window, IDisposable
         ThemeManager.Applied += ApplyUiScale;
         ApplyUiScale();
         IsVisibleChanged += OnIsVisibleChanged;
+        _lastPageIndex = ViewModel.SelectedPageIndex;
+        SyncGraphite();
     }
 
     // --- Ayar araması ve "yalnız değişenler" (issue #69) ---
@@ -135,6 +137,7 @@ public partial class KoyWindow : Window, IDisposable
                 break;
             }
         }
+        _graphite?.Reveal(result.Row.Element);
         ContentScrollViewer?.ScrollToTop();
         // Sayfa görünür olup ölçüldükten sonra satıra kaydırılır ve ~1,5 sn vurgulanır.
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Highlight(result.Row.Element));
@@ -504,7 +507,8 @@ public partial class KoyWindow : Window, IDisposable
 
     // Eklentiler sayfası yalnız pencere görünür ve sayfa seçiliyken canlıdır (indeks ve görseller; AGENTS #5).
     private void SyncExtensionsActive() =>
-        ViewModel.Extensions.SetActive(IsVisible && ViewModel.SelectedPageIndex == KoyWindowViewModel.ExtensionsPageIndex);
+        ViewModel.Extensions.SetActive(IsVisible && (_graphite?.IsSectionShown(KoyWindowViewModel.ExtensionsPageIndex)
+                                                     ?? ViewModel.SelectedPageIndex == KoyWindowViewModel.ExtensionsPageIndex));
 
     private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
@@ -532,6 +536,9 @@ public partial class KoyWindow : Window, IDisposable
     /// <summary>Sayfa değişince yeni sayfa kısa bir solmayla girer; hareket kapalıysa anında geçer.</summary>
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (OnGraphitePropertyChanged(e))
+            return;
+
         if (e.PropertyName == nameof(KoyWindowViewModel.SettingsSearchQuery))
         {
             RunSearch();

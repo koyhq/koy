@@ -41,14 +41,14 @@
             </Grid.RowDefinitions>
 
             <!-- Başlık çubuğu -->
-            <Border Grid.Row="0"
+            <Border x:Name="TitleBar" Grid.Row="0"
                     Background="{DynamicResource KoyBgShell}"
                     BorderBrush="{DynamicResource KoyBorderShell}"
                     BorderThickness="0,0,0,1"
                     Padding="16,0,6,0"
                     MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
                 <Grid>
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel x:Name="TitleBrand" Orientation="Horizontal" VerticalAlignment="Center">
                         <Path Fill="{DynamicResource KoyAccent}" Data="{StaticResource KoyLogoGeometry}" Width="16" Height="16" Stretch="Uniform" />
                         <TextBlock Text="Koy" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource KoyTextPrimary}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     </StackPanel>
@@ -64,14 +64,14 @@
                 </Grid>
             </Border>
 
-            <Grid Grid.Row="1">
+            <Grid x:Name="BodyGrid" Grid.Row="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="208" />
+                    <ColumnDefinition x:Name="SidebarColumn" Width="208" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
                 <!-- Kenar çubuğu -->
-                <Border Grid.Column="0"
+                <Border x:Name="ClassicSidebar" Grid.Column="0"
                         Background="{DynamicResource KoyBgShell}"
                         Padding="10,12"
                         BorderBrush="{DynamicResource KoyBorderShell}"

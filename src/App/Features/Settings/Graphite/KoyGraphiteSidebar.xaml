@@ -1,0 +1,233 @@
+<UserControl x:Class="Koy.App.Features.Settings.Graphite.KoyGraphiteSidebar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Koy.App.Features.Settings"
+             xmlns:res="clr-namespace:Koy.App.Resources"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance local:KoyWindowViewModel}">
+
+    <!-- 0.3 Grafit kenar menüsü (KoyGenel.dc.html .side): yalnız bayrak açıkken koddan eklenir. -->
+    <UserControl.Resources>
+        <!-- Sayfa düğmesi: 36 px, seçili kabarık (#2A2729, üst ışık + alt gölge çizgisi), üzerine gelince karo tonu. -->
+        <Style x:Key="GraphiteNavStyle" TargetType="RadioButton">
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Margin" Value="0,0,0,4" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource KoyTextSecondary}" />
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource KoyFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bg" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="12" Padding="12,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <res:KoyIcon Data="{TemplateBinding Tag}" Size="15" StrokeWidth="2" />
+                                <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource KoyGraphiteTile}" />
+                                <Setter Property="Foreground" Value="{DynamicResource KoyTextPrimary}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource KoyGraphiteRaised}" />
+                                <Setter TargetName="bg" Property="BorderBrush" Value="{DynamicResource KoyBorderHairline}" />
+                                <Setter Property="Foreground" Value="{DynamicResource KoyTextPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Hızlı arama çipi -->
+        <Style x:Key="GraphiteChipStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Margin" Value="0,0,4,4" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource KoyTextSecondary}" />
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource KoyFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{DynamicResource KoyGraphiteTile}" BorderBrush="{DynamicResource KoyBorderHairline}"
+                                BorderThickness="1" CornerRadius="8" Padding="8,3">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource KoyGraphiteRaised}" />
+                                <Setter Property="Foreground" Value="{DynamicResource KoyTextPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Kabarık düğme (Koy'dan çık): #2A2729, üst ışık, alt gölge çizgisi; metin rengi Foreground'dan -->
+        <Style x:Key="GraphiteRaisedButtonStyle" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource KoyFocusVisual}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="{DynamicResource KoyGraphiteTile}" BorderBrush="{DynamicResource KoyBorderHairline}"
+                                BorderThickness="1" CornerRadius="11" Padding="12,0">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource KoyGraphiteRaised}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Oyuktaki yazı alanı: çerçevesiz, saydam -->
+        <Style x:Key="GraphiteSearchTextStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource KoyTextPrimary}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource KoyTextPrimary}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" Focusable="False"
+                                      HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" VerticalAlignment="Center" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource KoyBgShell}" BorderBrush="{DynamicResource KoyBorderShell}" BorderThickness="0,0,1,0" Padding="12,14,12,14">
+        <DockPanel>
+            <!-- Marka ve sürüm rozeti -->
+            <Grid DockPanel.Dock="Top" Margin="6,0,6,12">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Fill="{DynamicResource KoyAccent}" Data="{StaticResource KoyLogoGeometry}" Width="20" Height="20" Stretch="Uniform" />
+                    <TextBlock Text="Koy" FontSize="15" FontWeight="Bold" Margin="9,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource KoyTextPrimary}" />
+                </StackPanel>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource KoyGraphiteTile}" CornerRadius="8" Padding="7,2">
+                    <TextBlock Text="0.3" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource KoyTextSecondary}" />
+                </Border>
+            </Grid>
+
+            <!-- Arama: içe gömük oyuk -->
+            <Border DockPanel.Dock="Top" Height="34" CornerRadius="11" Background="{DynamicResource KoyGraphiteWell}" Padding="10,0,8,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <res:KoyIcon Data="{StaticResource IconSearch}" Size="14" StrokeWidth="2" Foreground="{DynamicResource KoyTextSecondary}" VerticalAlignment="Center" />
+                    <TextBox x:Name="SearchBox" Grid.Column="1" Margin="7,0,0,0" Style="{StaticResource GraphiteSearchTextStyle}"
+                             Text="{Binding SettingsSearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="{Binding [SettingsSearchPlaceholder], Source={x:Static res:Loc.Instance}}" />
+                    <TextBlock Grid.Column="1" Margin="9,0,0,0" IsHitTestVisible="False" VerticalAlignment="Center" FontSize="12"
+                               Text="{Binding [SettingsSearchPlaceholder], Source={x:Static res:Loc.Instance}}" Foreground="{DynamicResource KoyTextMuted}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SettingsSearchQuery}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button Grid.Column="2" Click="ClearSearch_Click" Cursor="Hand" Focusable="False"
+                            Visibility="{Binding IsSettingsSearching, Converter={x:Static local:ComparisonToVisibilityConverter.Instance}, ConverterParameter=True}"
+                            AutomationProperties.Name="{Binding [GraphiteSearchClear], Source={x:Static res:Loc.Instance}}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="Transparent" Padding="2">
+                                    <res:KoyIcon Data="{StaticResource IconX}" Size="13" StrokeWidth="2" Foreground="{DynamicResource KoyTextSecondary}" />
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Hızlı aramalar -->
+            <WrapPanel DockPanel.Dock="Top" Margin="0,6,0,0">
+                <Button Style="{StaticResource GraphiteChipStyle}" Tag="GraphiteQuickTaskbar" Click="Quick_Click"
+                        Content="{Binding [GraphiteQuickTaskbar], Source={x:Static res:Loc.Instance}}" />
+                <Button Style="{StaticResource GraphiteChipStyle}" Tag="GraphiteQuickAutoHide" Click="Quick_Click"
+                        Content="{Binding [GraphiteQuickAutoHide], Source={x:Static res:Loc.Instance}}" />
+                <Button Style="{StaticResource GraphiteChipStyle}" Tag="GraphiteQuickWeather" Click="Quick_Click"
+                        Content="{Binding [GraphiteQuickWeather], Source={x:Static res:Loc.Instance}}" />
+            </WrapPanel>
+
+            <!-- Yalnız değişenleri göster (bugünkü kenar menüdeki kutu) -->
+            <Grid DockPanel.Dock="Top" Margin="2,6,0,10" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="ChangedOnlyLabel_Click">
+                <CheckBox IsChecked="{Binding ShowChangedOnly, Mode=TwoWay}" Style="{StaticResource ModernCheckBoxStyle}"
+                          HorizontalAlignment="Left" VerticalAlignment="Center"
+                          AutomationProperties.Name="{Binding [SettingsShowChangedOnly], Source={x:Static res:Loc.Instance}}" />
+                <TextBlock Text="{Binding [SettingsShowChangedOnly], Source={x:Static res:Loc.Instance}}" Margin="28,0,0,0" VerticalAlignment="Center"
+                           FontSize="{DynamicResource KoyFontCaption}" Foreground="{DynamicResource KoyTextSecondary}" TextWrapping="Wrap" />
+            </Grid>
+
+            <!-- Alt: güncelleme ve Koy'dan çık -->
+            <StackPanel DockPanel.Dock="Bottom">
+                <Border BorderBrush="{DynamicResource KoyBorderShell}" BorderThickness="0,1,0,0" Margin="0,0,0,10" />
+                <Button Height="34" Margin="0,0,0,8" Command="{Binding OpenUpdateOverlayCommand}"
+                        AutomationProperties.Name="{Binding AvailableVersionText}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasAvailableUpdate}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <res:KoyIcon Data="{StaticResource IconDownload}" Size="16" StrokeWidth="2" Foreground="{DynamicResource KoyOnAccent}" />
+                        <TextBlock Text="{Binding AvailableVersionText}" Margin="10,0,0,0" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource KoyOnAccent}" TextTrimming="CharacterEllipsis" MaxWidth="130" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource GraphiteRaisedButtonStyle}" Foreground="{DynamicResource KoyDangerText}"
+                        Command="{Binding ExitAppCommand}"
+                        AutomationProperties.Name="{Binding [ExitKoy], Source={x:Static res:Loc.Instance}}">
+                    <StackPanel Orientation="Horizontal">
+                        <res:KoyIcon Data="{StaticResource IconPower}" Size="14" StrokeWidth="2" />
+                        <TextBlock Text="{Binding [ExitKoy], Source={x:Static res:Loc.Instance}}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <!-- Altı sayfa (Burhan, 2026-11-29) -->
+            <StackPanel x:Name="Nav" AutomationProperties.Name="{Binding [GraphiteNavName], Source={x:Static res:Loc.Instance}}">
+                <RadioButton x:Name="NavGeneral" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconSettings}" Click="Nav_Click"
+                             Content="{Binding [NavGeneral], Source={x:Static res:Loc.Instance}}" />
+                <RadioButton x:Name="NavNotch" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPanelTop}" Click="Nav_Click"
+                             Content="{Binding [NavNotch], Source={x:Static res:Loc.Instance}}" />
+                <RadioButton x:Name="NavDock" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPanelBottom}" Click="Nav_Click"
+                             Content="{Binding [NavDock], Source={x:Static res:Loc.Instance}}" />
+                <RadioButton x:Name="NavAppearance" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPalette}" Click="Nav_Click"
+                             Content="{Binding [NavAppearance], Source={x:Static res:Loc.Instance}}" />
+                <RadioButton x:Name="NavDisplays" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconMonitor}" Click="Nav_Click"
+                             Content="{Binding [NavDisplaysShortcuts], Source={x:Static res:Loc.Instance}}" />
+                <RadioButton x:Name="NavAbout" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconInfo}" Click="Nav_Click"
+                             Content="{Binding [NavAbout], Source={x:Static res:Loc.Instance}}" />
+            </StackPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

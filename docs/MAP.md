@@ -311,6 +311,22 @@ Unutma: bayrak kapalıyken eski çentik piksel piksel aynı kalmalı (`--scene c
 
 Unutma: bayrak kapalıyken eski dock piksel piksel aynı kalmalı (`--scene dockbar`, `dockmat`, `dock`, `dock-surukle`, `klasor-tam`, `dock-sistem`, `taskbar`, `pil`, `sitedock` öncesi / sonrası; saat içeren sahneler aynı dakikada çizilmeli).
 
+## 0.3 Grafit Ada Koy penceresi (önizleme bayrağı, varsayılan kapalı)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/Appearance/KoyWindowGraphite.cs` | Kararlar: 6 sayfa ↔ eski 11 sayfa (`Sections`, `PageOf`, `PrimaryIndex`, `IsSectionVisible`, `Badge`), alt sekmeleri Gelişmiş'e taşınan sayfalar, renkler (`Palette`, koyu tasarım değerleri, açık türetilmiş, Windows 10 düz), köşeler, `StiffnessFor` (kritik sönümlü yayın süresinden sertlik), 240 / 180 / 210 ms, 60 fps. `KoyWindowPageIndex` eski dizinlerin adları. Test: `tests/Core.Tests/Appearance/KoyWindowGraphiteTests.cs` |
+| Core | `src/Core/Appearance/KoyGraphitePreview.cs` | Canlı önizleme kararları: mini çentik şekli / içeriği / tonu, mini dock sahnesi (pencere yaklaşınca kipleri), mini masaüstü görünüşü |
+| Core | `src/Core/Settings/SettingsSections.cs` (`AppearanceSettings.GraphiteWindow`) | Bayrak |
+| App | `src/App/Features/Settings/KoyWindow.Graphite.cs` | Bağlantı noktaları: bayrak değişince kur / sök (`SyncGraphite`), sayfa, arama, "yalnız değişenler", geliştirici kipi olayları |
+| App | `src/App/Features/Settings/Graphite/KoyGraphiteLayout.cs` | Kurulum ve geri alma: kenar menüsü, sütun, sayfa gruplama (PagesHost satırları), bölüm başlıkları, alt sekmeleri Gelişmiş'e taşıma, sayfa üstleri, Hakkında › Gelişmiş listesi, arama görünümü. Her adım geri alma kaydı bırakır (bayrak kapanınca piksel piksel eski pencere) |
+| App | `Graphite/KoyGraphiteResources.cs` | Renkler pencerenin kendi kaynaklarına (`KoyBg*`, `KoyText*`, `KoyBorderHairline` = karo kenarı, `KoyGraphite*`); stiller aynı nesne kalır (arama dizini kimlikle tanır). `KoyGraphiteLook.IsGraphite` kalıtılır |
+| App | `Graphite/KoyGraphiteMotion.cs` | Tek kare döngüsü (`GraphiteSpring`), 60 fps sınırı; `KoyGraphiteKnob`: anahtar yayı (`Motion.KnobOn` Grafit'te buraya gelir) |
+| App | `Graphite/KoyGraphiteExpander.cs`, `KoyGraphiteSidebar.xaml(.cs)`, `KoyGraphiteSearchView.cs`, `KoyOptionCards.cs`, `KoyGraphitePreviews.cs`, `KoyGraphitePageTops.cs` | Açılır bölüm, kenar menü, rozetli arama, seçenek kartları, mini çentik / dock / masaüstü, Çentik / Dock / Görünüm üstleri. Yeni görsel ayar kartı `KoyGraphitePageTops`'a, kararı `KoyGraphitePreview`'a |
+| App | `Pages/GorunumPage.xaml` | "0.3 görünümü (önizleme)" satırı (alt sekmelerin dışında, bayrak açıkken de görünür) |
+| Araç | `tools/Koy.UiSnapshots/KoyGraphiteSnapshots.cs` `--scene koy-grafit` (6 sayfa, Gelişmiş açık, kart üzerine gelme, arama, Win10, Hakkında › Gelişmiş, bayrak kapatılınca `koy-geri-*`), `--scene koy-grafit-olcum` / `koy-klasik-olcum` (gerçek KoyWindow: Gelişmiş aç/kapa, önizleme yayları, anahtar; boşta işlemci ve bellek) | Görsel kanıt ve ölçüm |
+
+Unutma: bayrak kapalıyken eski pencere piksel piksel aynı kalmalı (`--scene all`, `ayar`, `uninstall`, `eklentiler` öncesi / sonrası; bilinen tek fark Görünüm'deki bayrak satırı). Eski sayfa dizinleri değişmez (arama, sıfırlama, alt sekme ve "yalnız değişenler" onlara bağlı). `KoyWindowViewModel` büyütülmez: yeni mantık `Graphite/` ve Core'a.
+
 ## Malzeme (Katı / Buzlu / Cam) ve okunabilirlik koruması
 | Katman | Dosya | Ne yapılır |
 |---|---|---|

@@ -102,6 +102,13 @@ public static class Motion
         }
 
         var to = (bool)e.NewValue ? 18.0 : 0.0;
+        // 0.3 Koy penceresi (önizleme bayrağı): geri sekmesiz kritik sönümlü yay, 210 ms. Bayrak kapalıyken bu dal hiç girilmez.
+        if (Koy.App.Features.Settings.Graphite.KoyGraphiteLook.GetIsGraphite(el))
+        {
+            Koy.App.Features.Settings.Graphite.KoyGraphiteKnob.Animate(el, tt, to, animate: Enabled && (el as FrameworkElement)?.IsLoaded == true);
+            return;
+        }
+
         // Yay hissi: hedefi biraz aşıp geri döner (BackEase). İlk yüklemede animasyonsuz yerleşir.
         AnimateTransform(tt, TranslateTransform.XProperty, to, 260, Spring, animate: (el as FrameworkElement)?.IsLoaded == true);
     }

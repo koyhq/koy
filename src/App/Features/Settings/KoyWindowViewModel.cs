@@ -934,6 +934,10 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private double _cornerRadius = 12.0;
 
+    /// <summary>0.3 Grafit Ada Koy penceresi (önizleme, varsayılan kapalı; KoyWindow.Graphite).</summary>
+    [ObservableProperty]
+    private bool _koyWindowGraphiteDesign;
+
     [ObservableProperty]
     private AnimationSpeed _animationSpeed = AnimationSpeed.Normal;
 
@@ -1081,11 +1085,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private double _memoryPct;
-
-    /// <summary>Boşta private bellek hedefi (MB). Çok ekran / açık panellerle <see cref="MemoryLimitMb"/>'a kadar kabul (AGENTS.md #1).</summary>
-    private const double MemoryTargetMb = 150.0;
-
-    private const double MemoryLimitMb = 200.0;
 
     /// <summary>0: hedef içinde, 1: hedef aşıldı ama kabul sınırı içinde, 2: 200 MB kabul sınırı aşıldı.</summary>
     [ObservableProperty]
@@ -1443,6 +1442,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             LoadSearchSources(s.Search.DisabledSources);
 
             UserStyleOverridesEnabled = s.Appearance.UserStyleOverridesEnabled;
+            KoyWindowGraphiteDesign = s.Appearance.GraphiteWindow;
             RefreshUserStyle();
 
             RefreshMemory();
@@ -1488,26 +1488,11 @@ public sealed partial class KoyWindowViewModel : ObservableObject
 
     public void RefreshMemory()
     {
-        try
-        {
-            // Görev Yöneticisi'yle aynı sayı (özel çalışma kümesi); okunamazsa ayrılmış özel bellek.
-            var bytes = Koy.Platform.Diagnostics.ProcessMemory.GetPrivateWorkingSetBytes();
-            if (bytes <= 0)
-                bytes = Process.GetCurrentProcess().PrivateMemorySize64;
-            var memMb = bytes / (1024.0 * 1024.0);
-            MemoryUsageMb = Math.Round(memMb, 1);
-            MemoryUsageText = $"{MemoryUsageMb:N1} MB / {MemoryTargetMb:N0} MB";
-            MemoryPct = Math.Clamp((MemoryUsageMb / MemoryTargetMb) * 100.0, 0, 100);
-            MemoryLevel = MemoryUsageMb > MemoryLimitMb ? 2 : MemoryUsageMb > MemoryTargetMb ? 1 : 0;
-        }
-        catch
-        {
-            // Ölçülemediyse uydurma değer gösterilmez.
-            MemoryUsageMb = 0;
-            MemoryUsageText = "–";
-            MemoryPct = 0;
-            MemoryLevel = 0;
-        }
+        // Görev Yöneticisi'yle aynı sayı (özel çalışma kümesi); okunamazsa ayrılmış özel bellek, o da yoksa "–".
+        long? bytes;
+        try { bytes = Koy.Platform.Diagnostics.ProcessMemory.GetPrivateWorkingSetBytes() is > 0 and var ws ? ws : Process.GetCurrentProcess().PrivateMemorySize64; }
+        catch { bytes = null; }
+        (MemoryUsageMb, MemoryUsageText, MemoryPct, MemoryLevel) = Koy.Core.Diagnostics.MemoryGauge.For(bytes);
     }
 
     // --- TEPSİ SİMGELERİ (issue #77) ---
@@ -1873,7 +1858,8 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 BaseFontSize = FontScalePolicy.ClampBaseFontSize(BaseFontSize),
                 FontWeight = FontScalePolicy.ClampFontWeight(UiFontWeight),
                 UiScalePercent = FontScalePolicy.ClampUiScale(UiScalePercent),
-                UserStyleOverridesEnabled = UserStyleOverridesEnabled
+                UserStyleOverridesEnabled = UserStyleOverridesEnabled,
+                GraphiteWindow = KoyWindowGraphiteDesign
             },
             Weather = current.Weather with
             {

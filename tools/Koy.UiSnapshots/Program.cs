@@ -18,6 +18,7 @@ namespace Koy.UiSnapshots;
 /// <c>--scene jumplist</c>: dock sağ tık menüsünün bölümlü atlama listesi hâli (sentetik veri).
 /// <c>--scene startmenu</c>: Başlat düğmesinin sağ tık menüsü (Win+X karşılığı), alt menü açık hâliyle.
 /// <c>--scene eklentiler</c>: Eklentiler sayfası (depodaki store/ klasöründen sahte ağla; kurulum, uygulama ve hata durumları).
+/// <c>--scene koy-grafit</c>: 0.3 Koy penceresi (bayrak açık) ve bayrak kapatılınca geri gelen bugünkü sayfalar; <c>koy-grafit-olcum</c> / <c>koy-klasik-olcum</c> hareket ve bellek ölçümü.
 /// <c>--scene uninstall</c>: yalnız Hakkında sayfası ve kaldırma onay görünümü (kaldırıcı hiçbir zaman çalıştırılmaz).
 /// <c>--scene efekt-video</c>: video arka planlı çentiğin 4 sn'lik döngüsü kare kare (&lt;out&gt;/&lt;önayar&gt;/f000.png). <c>--preset a,b</c> süzer, <c>--fps</c> (vars. 15).
 /// <c>--scene sitedock</c>: tanıtım sitesi için, görev çubuğuna sabitlenmiş gerçek uygulamalarla kapsül dock.
@@ -157,6 +158,10 @@ public static class Program
                 RenderHome(outDir, prefix, theme);
             else if (scene is "ayar" or "settings")
                 RenderSettingsPages(outDir, prefix, theme);
+            else if (scene is "koy-grafit" or "koygraphite")
+                KoyGraphiteSnapshots.Render(outDir, prefix, theme, Material, RenderElement);
+            else if (scene is "koy-grafit-olcum" or "koy-klasik-olcum")
+                KoyGraphiteSnapshots.Measure(outDir, graphite: scene == "koy-grafit-olcum");
             else if (scene is "klasor-tam" or "folder-fullwidth")
                 DockBarSnapshots.RenderFolderFullWidth(outDir, prefix, theme, RenderElement);
             else if (scene is "taskbar" or "gorevcubugu")
