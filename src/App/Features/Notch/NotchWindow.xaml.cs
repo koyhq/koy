@@ -576,7 +576,7 @@ public partial class NotchWindow : Window
         }
         else
         {
-            var hideOffset = Notch.ActualHeight > 0 ? -(Notch.ActualHeight + 20) : -150;
+            var hideOffset = NotchLayout.HiddenOffset(Math.Max(Notch.ActualHeight, _height.Target));
             if (ViewModel?.ReduceMotion == true)
                 _translateY.SnapTo(hideOffset);
             else
@@ -618,6 +618,23 @@ public partial class NotchWindow : Window
                 Retarget(_cornerRadius, ViewModel.TargetCornerRadius);
             }
         }
+
+        // Gizli çentik büyürse (tam ekranda ya da gizli modda bildirim kartı, ses göstergesi) gizleme payı yeni
+        // yüksekliğe çekilir; yoksa büyüyen alt kısım ekranın tepesinden siyah bir şerit olarak sarkar.
+        if (!_isNotchVisible)
+        {
+            var hideOffset = NotchLayout.HiddenOffset(Math.Max(height, Notch.ActualHeight));
+            if (_translateY.Value > hideOffset)
+            {
+                _translateY.SnapTo(hideOffset);
+                NotchTranslate.Y = hideOffset;
+            }
+            else
+            {
+                _translateY.Target = Math.Min(_translateY.Target, hideOffset);
+            }
+        }
+
         WakeAnimation();
     }
 

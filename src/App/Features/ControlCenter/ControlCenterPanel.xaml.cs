@@ -37,7 +37,7 @@ public partial class ControlCenterPanel : UserControl
     public ControlCenterPanel()
     {
         InitializeComponent();
-        foreach (var element in new FrameworkElement[] { TileWifi, TileBluetooth, TileDoNotDisturb })
+        foreach (var element in new FrameworkElement[] { TileWifi, TileBluetooth, TileDoNotDisturb, TileKeepAwake })
         {
             var tile = new Tile((string)element.Tag, element);
             element.RenderTransform = tile.Transform;

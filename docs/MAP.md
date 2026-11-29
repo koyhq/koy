@@ -59,6 +59,16 @@ Unutma:
 | Core | `src/Core/Shell/WindowHookPolicy.cs` | Pencere izleyicisinin WinEvent kancaları: hangi tüketici (çentik, dock, bağlam kuralları) hangi bilgiyi ister (`WindowHookNeeds`), buna yetecek en az kanca kümesi (`HooksFor`), olay sınıflandırma ve ucuz ön süzgeç |
 | Platform | `src/Platform/Shell/WindowTracker.cs` + `WindowHookLease.cs` | Kancalar tüketici kiralarının birleşimine göre kurulur/sökülür (`Start(WindowHookNeeds)` kira döner, bırakılınca kancalar çekilir); dock yokken pencere listesi ve başlık kancaları kurulmaz |
 
+## Uyanık tut (Kontrol döşemesi)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/Power/KeepAwakePolicy.cs`, `KeepAwakeController.cs`, `IExecutionStateSetter.cs` | Elle açma + Odak oturumu + `FocusSettings.KeepAwakeDuringFocus` birleşik kararı; yalnız değişince ayarlayıcıya iletir (testli: `tests/Core.Tests/Power/KeepAwakeTests.cs`) |
+| Platform | `src/Platform/Power/ExecutionStateService.cs` | `SetThreadExecutionState`: her etkinleştirme kendi iş parçacığında, bırakınca `ES_CONTINUOUS` ile temizlenip biter; etkin değilken iş parçacığı yok |
+| App | `src/App/Features/Notch/NotchFeature.cs` | Tek denetleyiciyi kurar (bütün monitörler paylaşır), `FocusTimers.Changed` ile besler, `Stop`'ta bırakır |
+| App | `src/App/Features/ControlCenter/` | `ControlCenterViewModel` (`ToggleKeepAwake`, `KeepAwakeStatus`), `ControlCenterPanel.xaml` (`TileKeepAwake`), simge `IconCoffee` |
+
+Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`), bu yüzden elle açık "Uyanık tut" yeniden kurulumda kapanır. Zamanlayıcı ya da yoklama yok.
+
 ## Çentik kartı ve Windows bildirimleri
 | Katman | Dosya | Ne yapılır |
 |---|---|---|
@@ -170,6 +180,7 @@ Unutma: Servis yalnız gerektiğinde çalışır, son bırakan zamanlayıcıyı 
 | Katman | Dosya | Ne yapılır |
 |---|---|---|
 | Core | `src/Core/Dock/` | Konum, yakınlık, kenar ve hiza kararları (`DockPositionResolver`, `DockLayoutMath`, `DockFitMath`) |
+| App | `src/App/Features/Dock/DockWindow.xaml.cs` (`SetViewModel`, `Reposition`) | Dock penceresinin yerleşimi ve çalışırken stil değişimi (ayar → `DockFeature.RebuildViewModel` → `SetViewModel`, pencere yeniden oluşturulmaz). Tam genişlikte `SizeToContent = Manual` + `SetWindowPos`, kapsülde `WidthAndHeight`. `DpiChanged` yalnız pencerenin kendi olayına bakar: `Image.DpiChanged` aynı olayı kabarcıkla taşır, düzen ortasında yerleşim WM_SIZE'ı kaybettirir. Kanıt `Koy.UiSnapshots --scene dock-kip-degisimi` (ekranda gerçek pencere; Win32 ↔ WPF düzeni, iki yön, üç yakınlık kipi, DPI) |
 | Core | `src/Core/Shell/TaskbarStatePolicy.cs`, `TaskbarBarSelector.cs`, `TaskbarRunOncePolicy.cs`, `TaskbarShutdownGuard.cs`, `WatchdogPolicy.cs` | Görev çubuğu durumu, hangi çubuk gizlenir, RunOnce yedeği, oturum kapanışı ve gözcü kararları; geri yüklemede AUTOHIDE doğrulaması (`IsAutoHideApplied`) ve Koy/gözcü arası kilit adı (`StateMutexName`) |
 | Core | `src/Core/Dock/WindowsTaskbarPolicy.cs` | Windows görev çubuğu gizlenir mi: "Windows görev çubuğunu gizle" ayarı ya da tam genişlik stili (tam genişlikte ayardan bağımsız hep gizli; ayar satırı orada kilitli). `DockFeature.HidesWindowsTaskbar` ve `DockSettingsDiff` bunu sorar |
 | Core, Platform, App | `src/Core/Dock/AppBarMath.cs` (`ReservedPixels`, `AutoHideBottomCompensationPx`, `FinalRect`), `src/Core/Dock/AppBarOwnership.cs` (`OwnsBottomEdgeAtStart`), `src/Platform/Shell/AppBarService.cs`, `src/Platform/Shell/TrayHostService.cs` (`WithExplorerTrayFirst`), `DockFeature.ApplyTaskbarPolicy` | "Yer ayır" payı: görev çubuğu gizlenecekse AppBar ilk kayıttan itibaren monitör kenarından hesaplanır (Gezgin'in çubuğunun üstüne yığılmaz), `SHAppBarMessage` çağrıları sırasında Koy'un `Shell_TrayWnd` penceresi geçici olarak Gezgin'in arkasına alınır; alt kenarda `ABS_AUTOHIDE` 2 px kesintisi düşülür. Uyuşmazlık tanısı `%LocalAppData%\Koy\crash.log` ("AppBar yeniden iddia") |
@@ -204,6 +215,13 @@ Görev çubuğu dosyalarını değiştirirken dikkat: gözcü `TaskbarService.cs
 | App | `src/App/Resources/Strings.resx`, `src/App/Resources/Strings.tr.resx` | `Shortcut<EylemAdı>` anahtarı |
 
 Kısayollar sayfasındaki satır `ShortcutBindings.All` listesinden kendiliğinden çıkar. Sistem kısayolları `src/Core/Shortcuts/ShortcutManager.cs` içindeki `ShortcutConflicts` ile elenir.
+
+## Ekrandan renk seçici (kısayol: Ctrl+Alt+C)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/ColorPicker/ColorPickerMath.cs` | Hex biçimi, 11×11 ızgara bölgesi, imleç → monitör ve DPI'lı yer paylaşım konumu (testli) |
+| Platform | `src/Platform/Shell/ScreenPixelReader.cs`, `ColorPickerHook.cs` | BitBlt ile yeniden kullanılan küçük DIB'e okuma; yalnız seçici açıkken WH_MOUSE_LL + WH_KEYBOARD_LL (sol/sağ tık ve Esc yutulur) |
+| App | `src/App/Features/ColorPicker/` | `ColorPickerController.Toggle` (başlat/söküm, yoklama yok), `ColorPickerOverlayWindow` (büyüteç + hex). Bitişte kanca, pencere ve zamanlayıcı kalmaz |
 
 ## Ekran köşesi eylemi eklemek
 | Katman | Dosya | Ne yapılır |

@@ -21,6 +21,7 @@ namespace Koy.UiSnapshots;
 /// <c>--scene uninstall</c>: yalnız Hakkında sayfası ve kaldırma onay görünümü (kaldırıcı hiçbir zaman çalıştırılmaz).
 /// <c>--scene efekt-video</c>: video arka planlı çentiğin 4 sn'lik döngüsü kare kare (&lt;out&gt;/&lt;önayar&gt;/f000.png). <c>--preset a,b</c> süzer, <c>--fps</c> (vars. 15).
 /// <c>--scene sitedock</c>: tanıtım sitesi için, görev çubuğuna sabitlenmiş gerçek uygulamalarla kapsül dock.
+/// <c>--scene dock-kip-degisimi</c>: ekranda gerçek DockWindow; kapsül ↔ tam genişlik geçişinde Win32 penceresi ile WPF düzenini karşılaştırır.
 /// <c>--user-theme &lt;yol&gt;</c>: o user-theme.json dosyasını (ör. store/ tema paketinin theme.json'ı) uygulayarak çizer; %AppData% dosyasına dokunulmaz.
 /// <c>--lang en|tr</c>: arayüz dili (çentik sahneleri; verilmezse makinenin dili). İngilizce README ve site görüntüleri için.
 /// <c>--transparent</c>: gri zemin çizilmez (siteye doğrudan konacak görüntüler). <c>--scale 2</c>: çözünürlük çarpanı (varsayılan 1,5).
@@ -129,6 +130,8 @@ public static class Program
             }
             else if (scene == "arama")
                 SearchSnapshots.Render(outDir, prefix, theme, RenderElement);
+            else if (scene == "dock-kip-degisimi")
+                DockSwitchMeasure.Run(outDir);
             else if (scene == "sitedock")
                 DockBarSnapshots.RenderSite(outDir, prefix, theme, RenderElement);
             else if (scene is "dockbar" or "dockbars")
@@ -170,7 +173,8 @@ public static class Program
         }
 
         Console.WriteLine($"Bitti: {outDir}");
-        return 0;
+        // Ölçüm sahneleri (dock-kip-degisimi) uyumsuzlukta Environment.ExitCode = 1 bırakır.
+        return Environment.ExitCode;
     }
 
     // Kayıt sahnesi için: örnek medya dışarıdan yönetilir (parça değişimi), konum gerçek zamanla ilerler.
@@ -390,7 +394,7 @@ public static class Program
         bool brightnessSupported = true, bool wideCover = false, Koy.Core.Notch.NotchStyleMode notchStyle = Koy.Core.Notch.NotchStyleMode.Pinned,
         Koy.Core.Notch.IdleDisplayMode idleMode = Koy.Core.Notch.IdleDisplayMode.ClockAndBattery, FakePower? power = null, string? language = null,
         bool clockShowDate = false, string? liveBackground = null, bool liveClock = false, FakeMedia? media = null,
-        Koy.Core.Notch.HomeCard[]? homeCards = null)
+        Koy.Core.Notch.HomeCard[]? homeCards = null, Koy.Core.Power.KeepAwakeController? keepAwake = null)
     {
         var settings = new AppSettings
         {
@@ -439,7 +443,8 @@ public static class Program
             new Koy.App.Features.ControlCenter.ControlCenterViewModel(
                 () => new FakeAudio(), () => new FakeRadio(), null, () => new FakeBrightness(brightnessSupported), new FakeFocusAssist(), settings,
                 wifiFactory: () => new FakeWifi(locationBlocked),
-                bluetoothDevices: new Koy.App.Features.ControlCenter.BluetoothDevicesViewModel(() => new FakeBluetooth(audioConnected, !bluetoothNoneConnected), null)),
+                bluetoothDevices: new Koy.App.Features.ControlCenter.BluetoothDevicesViewModel(() => new FakeBluetooth(audioConnected, !bluetoothNoneConnected), null),
+                keepAwake: keepAwake ?? new Koy.Core.Power.KeepAwakeController(new FakeExecutionState())),
             new Koy.App.Features.Status.StatusViewModel(power ?? new FakePower(), new FakeWeather(), settings),
             new Koy.App.Features.Focus.FocusViewModel(timers, settings, tasks: MakeTasks()),
             new Koy.App.Features.Shelf.ShelfViewModel(new FakeShelf(shelf ?? [])),
@@ -913,6 +918,26 @@ public static class Program
         Flush();
         ShotNotch(set, Name("kontrol"), expanded: true);
         set.Vm.Dispose();
+
+        // Uyanık tut açık (elle): döşeme mavi dolar, alt satır "Açık".
+        var keepAwake = new Koy.Core.Power.KeepAwakeController(new FakeExecutionState());
+        keepAwake.SetManual(true);
+        set = MakeNotch(music: false, keepAwake: keepAwake);
+        set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.ControlCenter);
+        Flush();
+        ShotNotch(set, Name("kontrol-uyanik-acik"), expanded: true);
+        set.Vm.Dispose();
+        keepAwake.Dispose();
+
+        // Odak oturumu sırasında kendiliğinden (ayar açık): alt satır "Odak sırasında".
+        var focusAwake = new Koy.Core.Power.KeepAwakeController(new FakeExecutionState(), autoDuringFocus: true);
+        focusAwake.SetFocusRunning(true);
+        set = MakeNotch(music: false, keepAwake: focusAwake);
+        set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.ControlCenter);
+        Flush();
+        ShotNotch(set, Name("kontrol-uyanik-odak"), expanded: true);
+        set.Vm.Dispose();
+        focusAwake.Dispose();
 
         // Bluetooth kapalı ama Windows eşleşmiş cihazı hâlâ "bağlı" bildiriyor (gerçek hata): kart boş olmalı.
         FakeRadio.BluetoothOff = true;

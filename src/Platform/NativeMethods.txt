@@ -261,3 +261,10 @@ UpdateProcThreadAttribute
 DeleteProcThreadAttributeList
 SHGetKnownFolderPath
 FOLDERID_Screenshots
+GetDC
+ReleaseDC
+CreateDIBSection
+SelectObject
+BitBlt
+SetThreadExecutionState
+EXECUTION_STATE

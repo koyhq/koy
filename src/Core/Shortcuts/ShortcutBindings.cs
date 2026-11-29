@@ -13,7 +13,8 @@ public enum ShortcutAction
     OpenSearch,
     OpenSearchClipboard,
     VoiceCommand,
-    OpenKoyWindow
+    OpenKoyWindow,
+    ColorPicker
 }
 
 /// <summary>Eylem ile ayar alanı ve varsayılan tuş eşlemesi.</summary>
@@ -37,6 +38,7 @@ public static class ShortcutBindings
         ShortcutAction.VoiceCommand => "Ctrl+Alt+V",
         // Atanmamış gelir: bugün bağlı olmayan bir kombinasyon yeni çakışma üretmesin.
         ShortcutAction.OpenKoyWindow => "",
+        ShortcutAction.ColorPicker => "Ctrl+Alt+C",
         _ => ""
     };
 
@@ -51,6 +53,7 @@ public static class ShortcutBindings
         ShortcutAction.OpenSearchClipboard => settings.Shortcuts.OpenSearchClipboard,
         ShortcutAction.VoiceCommand => settings.Shortcuts.VoiceCommand,
         ShortcutAction.OpenKoyWindow => settings.Shortcuts.OpenKoyWindow,
+        ShortcutAction.ColorPicker => settings.Shortcuts.ColorPicker,
         _ => ""
     };
 
@@ -65,6 +68,7 @@ public static class ShortcutBindings
         ShortcutAction.OpenSearchClipboard => settings with { Shortcuts = settings.Shortcuts with { OpenSearchClipboard = text } },
         ShortcutAction.VoiceCommand => settings with { Shortcuts = settings.Shortcuts with { VoiceCommand = text } },
         ShortcutAction.OpenKoyWindow => settings with { Shortcuts = settings.Shortcuts with { OpenKoyWindow = text } },
+        ShortcutAction.ColorPicker => settings with { Shortcuts = settings.Shortcuts with { ColorPicker = text } },
         _ => settings
     };
 

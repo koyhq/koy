@@ -54,7 +54,14 @@ public partial class DockWindow : Window
         InitializeComponent();
         Loaded += OnLoaded;
         SizeChanged += OnSizeChanged;
-        DpiChanged += (_, _) => Reposition(_targetMonitor);
+        // Image.DpiChanged aynı yönlendirilmiş olayı (Window.DpiChangedEvent) kabarcıkla buraya taşır: yeni şablondaki her
+        // resim ilk ölçümünde atar (1→1). Yalnız pencerenin kendi DPI değişimine yerleş; yoksa düzen geçişinin ortasında
+        // SetWindowPos çağrılır, WM_SIZE düzenin içinde kaybolur ve tam genişliğe geçen pencerenin düzeni kapsül boyunda kalır.
+        DpiChanged += (_, e) =>
+        {
+            if (ReferenceEquals(e.OriginalSource, this))
+                Reposition(_targetMonitor);
+        };
         PreviewMouseDown += (_, e) =>
         {
             if (e.ChangedButton != MouseButton.Right)

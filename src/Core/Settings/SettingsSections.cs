@@ -364,7 +364,7 @@ public sealed record NotchSettings
     public bool ShowScreenshotCard { get; set; } = true;
 
     public ValueList<string> EnabledPanels { get; set; } = ["home", "focus", "calendar", "shelf", "clipboard", "system", "controlcenter"];
-    public ValueList<string> ControlCenterLayout { get; set; } = ["wifi", "bluetooth", "donotdisturb"];
+    public ValueList<string> ControlCenterLayout { get; set; } = ["wifi", "bluetooth", "donotdisturb", "keepawake"];
 
     /// <summary>Boştayken çentikteki saat: biçim (12/24 saat, Auto kültürü izler). Kararlar <see cref="ClockFormatPolicy"/>'de.</summary>
     public ClockHourFormat ClockHourFormat { get; set; } = ClockHourFormat.Auto;
@@ -468,6 +468,7 @@ public sealed record ShortcutsSettings
     public string OpenSearchClipboard { get; set; } = "Alt+Shift+F2";
     public string VoiceCommand { get; set; } = "Ctrl+Alt+V";
     public string OpenKoyWindow { get; set; } = "";
+    public string ColorPicker { get; set; } = "Ctrl+Alt+C";
 }
 
 /// <summary>
@@ -532,6 +533,9 @@ public sealed record FocusSettings
 
     /// <summary>Pomodoro uzun mola süresi (dakika).</summary>
     public int PomodoroLongBreakMinutes { get; set; } = 15;
+
+    /// <summary>Odak (Pomodoro çalışma) oturumu sürerken sistem uyumasın, ekran kapanmasın. Varsayılan kapalı.</summary>
+    public bool KeepAwakeDuringFocus { get; set; }
 }
 
 /// <summary>Hava durumu.</summary>
