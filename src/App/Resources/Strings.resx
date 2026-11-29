@@ -1570,7 +1570,7 @@
     <value>Show advanced settings</value>
   </data>
   <data name="DeveloperModeDesc" xml:space="preserve">
-    <value>Adds the advanced configuration tab to the sidebar</value>
+    <value>Shows the advanced configuration list</value>
   </data>
   <data name="AdvancedFilterPlaceholder" xml:space="preserve">
     <value>Search setting or key...</value>
@@ -4100,6 +4100,69 @@
   </data>
   <data name="TaskReminderComplete" xml:space="preserve">
     <value>Complete</value>
+  </data>
+  <data name="KoyGraphiteTitle" xml:space="preserve">
+    <value>0.3 look (preview)</value>
+  </data>
+  <data name="KoyGraphiteDesc" xml:space="preserve">
+    <value>The Koy window in six pages: raised tiles, a live preview above visual settings and every other setting in an Advanced section. Still in progress; turn it off to get the current window back.</value>
+  </data>
+  <data name="NavDisplaysShortcuts" xml:space="preserve">
+    <value>Displays and shortcuts</value>
+  </data>
+  <data name="GraphiteNavName" xml:space="preserve">
+    <value>Koy settings pages</value>
+  </data>
+  <data name="GraphiteSearchTitle" xml:space="preserve">
+    <value>Search results: “{0}”</value>
+  </data>
+  <data name="GraphiteSearchCount" xml:space="preserve">
+    <value>{0} settings found · each result shows its page</value>
+  </data>
+  <data name="GraphiteSearchBack" xml:space="preserve">
+    <value>Back to page</value>
+  </data>
+  <data name="GraphiteSearchClear" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="GraphiteQuickTaskbar" xml:space="preserve">
+    <value>taskbar</value>
+  </data>
+  <data name="GraphiteQuickAutoHide" xml:space="preserve">
+    <value>hide</value>
+  </data>
+  <data name="GraphiteQuickWeather" xml:space="preserve">
+    <value>weather</value>
+  </data>
+  <data name="GraphitePreviewNote" xml:space="preserve">
+    <value>Preview · {0}</value>
+  </data>
+  <data name="GraphitePreviewHovered" xml:space="preserve">
+    <value>Hovering</value>
+  </data>
+  <data name="GraphitePreviewSelected" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="GraphitePreviewWin10" xml:space="preserve">
+    <value>Windows 10 flat</value>
+  </data>
+  <data name="GraphitePreviewWin11" xml:space="preserve">
+    <value>Windows 11 depth</value>
+  </data>
+  <data name="GraphiteTilesOn" xml:space="preserve">
+    <value>Tiled</value>
+  </data>
+  <data name="GraphiteTilesOff" xml:space="preserve">
+    <value>Single island</value>
+  </data>
+  <data name="GraphiteMemorySummary" xml:space="preserve">
+    <value>Idle CPU 0% · software rendering active</value>
+  </data>
+  <data name="GraphiteAccentDesc" xml:space="preserve">
+    <value>Hover to preview · Windows accent option supported</value>
+  </data>
+  <data name="GraphiteMotionSpeedDesc" xml:space="preserve">
+    <value>Springs ≤600 ms · respects Windows "reduce animations"</value>
   </data>
 </root>
 
