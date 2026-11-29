@@ -76,6 +76,25 @@ public sealed class SpectrumCaptureService : IDisposable
 
     private void CaptureLoop()
     {
+        // Yakalama sırasında hata (varsayılan çıkış aygıtı değişti, kulaklık bağlandı) olursa yeni aygıtla yeniden
+        // açılır; ses gelmeden art arda düşerse (desteklenmeyen biçim) birkaç denemeden sonra vazgeçilir.
+        var failures = 0;
+        while (!_stopRequested && !CaptureSession(ref failures) && ++failures <= MaxRestarts)
+            Thread.Sleep(RestartDelay);
+
+        lock (_gate)
+        {
+            if (_thread == Thread.CurrentThread)
+                _thread = null;
+        }
+    }
+
+    private const int MaxRestarts = 3;
+    private static readonly TimeSpan RestartDelay = TimeSpan.FromSeconds(1);
+
+    /// <summary>Bir yakalama oturumu. Durdurulduysa ya da aygıt açılamadıysa true (yeniden denenmez), oturum hatayla düştüyse false.</summary>
+    private bool CaptureSession(ref int failures)
+    {
         IMMDeviceEnumerator? enumerator = null;
         IMMDevice? device = null;
         IAudioClient? client = null;
@@ -84,7 +103,7 @@ public sealed class SpectrumCaptureService : IDisposable
         try
         {
             if (!TryOpen(out enumerator, out device, out client, out capture, out var format) || client is null || capture is null)
-                return;
+                return true;
 
             var analyzer = new SpectrumAnalyzer(BandCount);
             var mono = new float[4096];
@@ -96,6 +115,8 @@ public sealed class SpectrumCaptureService : IDisposable
             {
                 Thread.Sleep(FrameInterval);
                 var received = Drain(capture, format, analyzer, ref mono);
+                if (received > 0)
+                    failures = 0;
 
                 // Hiç ses çalınmıyorsa ses motoru loopback paketi göndermez: geçen süre kadar sessizlik eklenir.
                 var now = DateTime.UtcNow;
@@ -110,15 +131,25 @@ public sealed class SpectrumCaptureService : IDisposable
 
                 wasSilent = silent;
                 analyzer.Levels.CopyTo(levels);
-                LevelsUpdated?.Invoke(levels);
+                try
+                {
+                    LevelsUpdated?.Invoke(levels);
+                }
+                catch (Exception ex)
+                {
+                    // Abone hatası yakalamayı öldürmez.
+                    Koy.Core.Diagnostics.CrashLog.Write("Müzik çubukları: LevelsUpdated abonesi", ex);
+                }
             }
 
             client.Stop();
+            return true;
         }
         catch (Exception ex)
         {
             // Aygıt çıkarıldı, biçim desteklenmiyor, COM hatası: çubuklar durur, uygulama çalışmaya devam eder.
             Koy.Core.Diagnostics.CrashLog.Write("Müzik çubukları: ses yakalama", ex);
+            return false;
         }
         finally
         {
