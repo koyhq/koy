@@ -705,6 +705,15 @@
   <data name="ShortcutOpenKoyWindow" xml:space="preserve">
     <value>Koy penceresini aç</value>
   </data>
+  <data name="ShortcutColorPicker" xml:space="preserve">
+    <value>Ekrandan renk seç</value>
+  </data>
+  <data name="ColorPickerHint" xml:space="preserve">
+    <value>Tıkla kopyala · Esc iptal</value>
+  </data>
+  <data name="ColorPickerCopied" xml:space="preserve">
+    <value>Kopyalandı</value>
+  </data>
   <data name="CornersHeader" xml:space="preserve">
     <value>Ekran köşeleri</value>
   </data>

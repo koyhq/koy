@@ -465,6 +465,7 @@ public sealed record ShortcutsSettings
     public string OpenSearchClipboard { get; set; } = "Alt+Shift+F2";
     public string VoiceCommand { get; set; } = "Ctrl+Alt+V";
     public string OpenKoyWindow { get; set; } = "";
+    public string ColorPicker { get; set; } = "Ctrl+Alt+C";
 }
 
 /// <summary>
