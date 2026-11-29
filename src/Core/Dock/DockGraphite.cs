@@ -23,14 +23,12 @@ public static class DockGraphite
     public const double IslandShadowDip = 2;
 
     /// <summary>
-    /// "Yer ayır"da Grafit ada yüzer (bugünkü kapsül 46 DIP yapışır): çalışma alanından adanın üstüne kadar ayrılan şerit
-    /// (DIP, kenar uzaklığı hariç) = kenar boşluğu 10 + gölge payı 2 + ada 60.
+    /// Yapışık adanın kalınlığı (DIP): "Yer ayır"da ve "Aşağı yapış"ta pencere yaklaşınca Grafit ada küçülmeden (60) kenara
+    /// iner, kenar köşeleri düzleşir; büyütülmüş pencere tam adanın üstünde biter, arada boşluk kalmaz (Burhan, 2026-11-29).
+    /// Bugünkü kapsül 46'ya incelir. Karolar ve simgeler 60'a göre çizildi, yapışınca ölçü değişmez.
     /// </summary>
-    public const double IslandReserveDip = DockPositionResolver.FloatingBottomMarginDip + IslandShadowDip + DockPositionResolver.FloatingHeightDip;
-
-    /// <summary>Resolver'a verilecek yüzen ayırma payı: Grafit yüzen adada <see cref="IslandReserveDip"/>, aksi halde 0 (bugünkü yapışık kapsül).</summary>
-    public static double FloatingReserve(DockSettings dock) =>
-        Applies(dock) && dock.Style != DockStyleMode.FullWidth ? IslandReserveDip : 0;
+    public static double SnappedHeight(DockSettings dock) =>
+        Applies(dock) && dock.Style != DockStyleMode.FullWidth ? DockPositionResolver.FloatingHeightDip : DockPositionResolver.SnappedHeightDip;
 
     /// <summary>Hover'da simgenin ekran ortasına doğru yükselmesi (DIP).</summary>
     public const double HoverLiftDip = 5;

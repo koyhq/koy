@@ -29,6 +29,8 @@ internal static class DockGraphiteSnapshots
         foreach (var (tiles, d) in new[] { (true, "d2"), (false, "d1") })
         {
             Shoot(outDir, prefix, theme, $"dockgrafit-{d}-yuzen", renderElement, fullWidth: false, tiles);
+            Shoot(outDir, prefix, theme, $"dockgrafit-{d}-yer-ayir", renderElement, fullWidth: false, tiles, proximity: DockProximityMode.ReserveSpace);
+            Shoot(outDir, prefix, theme, $"dockgrafit-{d}-yer-ayir-hover", renderElement, fullWidth: false, tiles, hoverIndex: 0, proximity: DockProximityMode.ReserveSpace);
             Shoot(outDir, prefix, theme, $"dockgrafit-{d}-yuzen-hover", renderElement, fullWidth: false, tiles, hoverIndex: 0);
             Shoot(outDir, prefix, theme, $"dockgrafit-{d}-yuzen-zipla", renderElement, fullWidth: false, tiles, bounceIndex: 2);
             Shoot(outDir, prefix, theme, $"dockgrafit-{d}-yuzen-cizgi-uzuyor", renderElement, fullWidth: false, tiles, activateIndex: 0);
@@ -52,13 +54,16 @@ internal static class DockGraphiteSnapshots
         }
     }
 
-    internal static DockViewModel CreateViewModel(bool fullWidth, bool tiles, bool graphite, bool music, int appCount = 8)
+    internal static DockViewModel CreateViewModel(bool fullWidth, bool tiles, bool graphite, bool music, int appCount = 8,
+        DockProximityMode proximity = DockProximityMode.AlwaysFloating)
     {
         var settings = new AppSettings
         {
             Dock = new DockSettings
             {
                 Style = fullWidth ? DockStyleMode.FullWidth : DockStyleMode.FloatingCapsule,
+                // Yüzen ada "Hep havada"da; varsayılan "Yer ayır"da ada kenara yapışır (ayrı kare).
+                Proximity = proximity,
                 GraphiteDesign = graphite,
                 GraphiteTiles = tiles,
                 ShowFolders = true,
@@ -89,9 +94,10 @@ internal static class DockGraphiteSnapshots
 
     private static void Shoot(
         string outDir, string prefix, string theme, string name, Action<FrameworkElement, double, double, string> renderElement,
-        bool fullWidth, bool tiles, bool music = false, int hoverIndex = -1, int bounceIndex = -1, int activateIndex = -1)
+        bool fullWidth, bool tiles, bool music = false, int hoverIndex = -1, int bounceIndex = -1, int activateIndex = -1,
+        DockProximityMode proximity = DockProximityMode.AlwaysFloating)
     {
-        var vm = CreateViewModel(fullWidth, tiles, graphite: true, music);
+        var vm = CreateViewModel(fullWidth, tiles, graphite: true, music, proximity: proximity);
         FrameworkElement view = fullWidth ? new DockGraphiteBar() : new DockGraphiteIsland { HorizontalAlignment = HorizontalAlignment.Center };
         view.VerticalAlignment = VerticalAlignment.Bottom;
 

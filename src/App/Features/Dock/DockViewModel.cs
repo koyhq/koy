@@ -1318,7 +1318,7 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             _settings.Dock.EdgeOffsetDip,
             _settings.Dock.InnerPaddingDip,
             DockGraphite.FullWidthHeight(_settings.Dock),
-            DockGraphite.FloatingReserve(_settings.Dock));
+            DockGraphite.SnappedHeight(_settings.Dock));
 
         resolved = StabilizeSnap(resolved);
 
@@ -1327,7 +1327,8 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             resolved, Edge, EffectiveProximity,
             _settings.Dock.HideInFullscreen, _settings.Dock.HiddenEdgeLine, _settings.Dock.EdgeOffsetDip,
             _isForegroundWindowFullscreen, _isMouseAtBottomEdge,
-            _visibilityController?.IsVisible));
+            _visibilityController?.IsVisible,
+            Graphite.SnappedHeightDip));
 
         IsFullWidthMode = resolved.IsFullWidth;
         IsSnapped = resolved.IsSnapped;

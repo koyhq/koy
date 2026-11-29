@@ -29,6 +29,7 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
         UsesTiles = dock.GraphiteTiles;
         UsesDepth = IsEnabled && DockGraphite.UsesDepth(osBuild) && !SystemParameters.HighContrast;
         FullWidthHeightDip = DockGraphite.FullWidthHeight(dock);
+        SnappedHeightDip = DockGraphite.SnappedHeight(dock);
         if (!IsEnabled)
             return;
 
@@ -54,6 +55,9 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
 
     /// <summary>Tam genişlik şeridin kalınlığı (DIP): Grafit'te 44, bugün 48.</summary>
     public double FullWidthHeightDip { get; }
+
+    /// <summary>Yapışık ada kalınlığı (DIP): Grafit'te 60 (küçülmez), bugünkü kapsülde 46. AppBar payı bununla ayrılır.</summary>
+    public double SnappedHeightDip { get; }
 
     // ---- Hangi yüzey ----
 

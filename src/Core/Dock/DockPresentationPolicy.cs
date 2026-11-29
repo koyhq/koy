@@ -23,7 +23,9 @@ public readonly record struct DockPresentationInput(
     double EdgeOffsetDip,
     bool IsForegroundFullscreen,
     bool IsMouseAtEdge,
-    bool? ControllerVisible);
+    bool? ControllerVisible,
+    // Yapışık kalınlık: bugünkü kapsül 46, Grafit ada 60 (DockGraphite.SnappedHeight); gizlenince bu kadar kayar.
+    double SnappedHeightDip = DockPositionResolver.SnappedHeightDip);
 
 /// <summary>Dock'un o anki çizim kararı: kenar boşlukları, köşeler, görünürlük, kayma hedefi ve fare izleme ihtiyacı.</summary>
 public readonly record struct DockPresentation(
@@ -69,7 +71,7 @@ public static class DockPresentationPolicy
         // gerekir; tam ekranda kenardan açılma yok.
         var needsEdgeWatch = (!shouldShow || i.IsMouseAtEdge) && !isBlockedByFullscreen && !i.IsForegroundFullscreen;
 
-        var (targetX, targetY) = Target(resolved, i.Edge, i.EdgeOffsetDip, shouldShow);
+        var (targetX, targetY) = Target(resolved, i.Edge, i.EdgeOffsetDip, shouldShow, i.SnappedHeightDip);
 
         return new DockPresentation(margin, corners, shouldShow, isEdgeLineVisible, needsEdgeWatch,
             targetX, targetY, shouldShow ? resolved.Opacity : 0.0);
@@ -105,13 +107,14 @@ public static class DockPresentationPolicy
 
     // Görünürken ya da çözücü kendi gizleme kaymasını verdiğinde onu kullanır; aksi halde (denetleyici ya da tam ekran
     // gizledi) dock kendi kalınlığı + kenar uzaklığı kadar ekran kenarından dışarı kayar.
-    private static (double X, double Y) Target(DockResolvedState resolved, DockEdge edge, double edgeOffsetDip, bool shouldShow)
+    private static (double X, double Y) Target(DockResolvedState resolved, DockEdge edge, double edgeOffsetDip, bool shouldShow,
+        double snappedHeightDip)
     {
         if (shouldShow || resolved.IsHidden)
             return (resolved.TranslationX, resolved.TranslationY);
 
         var thickness = resolved.IsFullWidth ? DockPositionResolver.FullWidthHeightDip
-            : resolved.IsSnapped ? DockPositionResolver.SnappedHeightDip : DockPositionResolver.FloatingHeightDip;
+            : resolved.IsSnapped ? snappedHeightDip : DockPositionResolver.FloatingHeightDip;
         var offset = resolved.IsFullWidth || resolved.IsSnapped
             ? edgeOffsetDip
             : DockPositionResolver.FloatingBottomMarginDip + edgeOffsetDip;

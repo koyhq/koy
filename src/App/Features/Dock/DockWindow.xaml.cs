@@ -24,8 +24,8 @@ public partial class DockWindow : Window
     public double ActualThickness => IsVertical ? ActualWidth : ActualHeight;
 
     /// <summary>
-    /// Çalışma alanından ayrılacak kalınlık (kenar boşluğu hariç): Tam genişlik için FullWidthHeightDip (48), Yer ayır
-    /// kapsülü için SnappedHeightDip (46); diğer kiplerde pencerenin kendi ölçüsü.
+    /// Çalışma alanından ayrılacak kalınlık (kenar boşluğu hariç): Tam genişlik için FullWidthHeightDip (48; Grafit 44), Yer
+    /// ayır kapsülü için SnappedHeightDip (46; Grafit ada 60); diğer kiplerde pencerenin kendi ölçüsü.
     /// DIP olarak döner; kenar boşluğu (EdgeOffsetDip) ve piksele çevirme tek kuralla AppBarMath.ReservedPixels'te toplanır
     /// (pencere yerleşimiyle aynı yuvarlama).
     /// </summary>
@@ -36,7 +36,7 @@ public partial class DockWindow : Window
             if (ViewModel?.IsFullWidthMode == true)
                 return ViewModel.Graphite.FullWidthHeightDip;
             if (ViewModel?.EffectiveProximity == DockProximityMode.ReserveSpace)
-                return ViewModel.Graphite.IsEnabled ? DockGraphite.IslandReserveDip : DockPositionResolver.SnappedHeightDip;
+                return ViewModel.Graphite.SnappedHeightDip;
             if (IsVertical)
                 return ActualWidth > 0 ? ActualWidth : 70;
             return ActualHeight > 0 ? ActualHeight : 70;
