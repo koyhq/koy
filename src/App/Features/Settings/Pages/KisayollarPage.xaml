@@ -128,7 +128,7 @@
         </Border>
 
         <!-- FARE -->
-        <TextBlock Text="{Binding [MouseHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="MouseHeader" Text="{Binding [MouseHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
         <Border Style="{StaticResource SettingRowStyle}">
             <Grid>

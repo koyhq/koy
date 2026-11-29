@@ -75,9 +75,9 @@
         </Border>
 
         <!-- VERİ -->
-        <TextBlock Text="{Binding [DataHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="DataHeader" Text="{Binding [DataHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
-        <Border Style="{StaticResource SettingRowStyle}">
+        <Border x:Name="WeatherRefreshRow" Style="{StaticResource SettingRowStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -96,7 +96,7 @@
         </Border>
 
         <!-- Bilgi Kutusu -->
-        <Border Style="{StaticResource InfoNoticeStyle}">
+        <Border x:Name="IdleNotice" Style="{StaticResource InfoNoticeStyle}">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <res:KoyIcon Data="{StaticResource IconInfo}" Size="16" Foreground="{DynamicResource KoyFgInfo}" Margin="0,1,10,0" VerticalAlignment="Top" />

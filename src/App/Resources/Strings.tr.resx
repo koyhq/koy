@@ -4156,7 +4156,7 @@
     <value>Tek ada</value>
   </data>
   <data name="GraphiteMemorySummary" xml:space="preserve">
-    <value>Boşta işlemci %0 · yazılımla çizim etkin</value>
+    <value>Boşta işlemci %0</value>
   </data>
   <data name="GraphiteAccentDesc" xml:space="preserve">
     <value>Üzerine gelerek önizle · Windows vurgusu seçeneği desteklenir</value>

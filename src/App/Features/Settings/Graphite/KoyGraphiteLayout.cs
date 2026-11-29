@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
 using Koy.App.Resources;
 using Koy.Core.Appearance;
@@ -123,6 +124,14 @@ public sealed class KoyGraphiteLayout
             Restore(_host.TitleBrand, UIElement.VisibilityProperty, brand);
             _host.TitleBar.SetResourceReference(Border.BackgroundProperty, "KoyBgShell");
         });
+
+        // Yarı saydam KoyBgWindow çift boyanıp "Varsayılana döndür" butonunun köşelerinde dikdörtgen izi bırakmasın.
+        if (_host.Window.FindName("ResetPageHost") is Panel resetHost)
+        {
+            var resetBg = resetHost.ReadLocalValue(Panel.BackgroundProperty);
+            resetHost.Background = Brushes.Transparent;
+            _undo.Add(() => Restore(resetHost, Panel.BackgroundProperty, resetBg));
+        }
     }
 
     // ---- Sayfalar: gruplama, başlıklar, Gelişmiş bölümleri, önizlemeler ----
@@ -159,11 +168,16 @@ public sealed class KoyGraphiteLayout
             if (KoyWindowGraphite.MovesSubTabsToAdvanced(index))
                 ApplyAdvanced(page, panel);
             if (index == KoyWindowPageIndex.General)
+            {
                 ApplyGeneralCard(panel);
+                HideGeneralDuplicates(page);
+            }
             if (index == KoyWindowPageIndex.Performance)
-                HidePerformanceMemoryRow(panel);
+                ApplyPerformanceLayout(panel, page);
             if (index == KoyWindowPageIndex.Displays)
                 ApplyDisplaysWallpaper(page);
+            if (index == KoyWindowPageIndex.Shortcuts)
+                ApplyShortcutsAdvanced(page, panel);
             if (index == KoyWindowGraphite.PrimaryIndex(KoyWindowGraphite.PageOf(index)) && KoyWindowGraphite.HasLivePreview(KoyWindowGraphite.PageOf(index)))
                 ApplyTop(index, panel);
         }
@@ -257,14 +271,85 @@ public sealed class KoyGraphiteLayout
         });
     }
 
-    private void HidePerformanceMemoryRow(Panel panel)
+    private void HideGeneralDuplicates(FrameworkElement generalPage)
     {
-        if (panel.Children.OfType<Border>().FirstOrDefault() is not { } memoryRow)
+        if (generalPage.FindName("SubTab0") is not FrameworkElement sub0)
             return;
 
-        var local = memoryRow.ReadLocalValue(UIElement.VisibilityProperty);
-        memoryRow.Visibility = Visibility.Collapsed;
-        _undo.Add(() => Restore(memoryRow, UIElement.VisibilityProperty, local));
+        string[] names = ["StartupHeader", "RunAtStartupRow", "HideWindowsTaskbarRow", "LanguageHeader", "InterfaceLanguageRow", "AutoCheckUpdatesRow"];
+        foreach (var name in names)
+        {
+            if (sub0.FindName(name) is not FrameworkElement el)
+                continue;
+            var local = el.ReadLocalValue(UIElement.VisibilityProperty);
+            el.Visibility = Visibility.Collapsed;
+            _undo.Add(() => Restore(el, UIElement.VisibilityProperty, local));
+        }
+    }
+
+    // Performans bölümü Genel'in altında ikinci sayfa gibi durmaz: Pil tasarrufu hızlı kartta, Hava yenileme + bilgi kutusu Gelişmiş'te.
+    private void ApplyPerformanceLayout(Panel perfPanel, FrameworkElement perfPage)
+    {
+        if (_host.PagesHost.Children.Count > KoyWindowPageIndex.General
+            && _host.PagesHost.Children[KoyWindowPageIndex.General] is FrameworkElement generalPage
+            && generalPage.FindName("SubTab0") is FrameworkElement sub0
+            && RootPanel(sub0) is { } targetPanel)
+        {
+            string[] names = ["DataHeader", "WeatherRefreshRow", "IdleNotice"];
+            var moved = new List<(UIElement Element, int OriginalIndex)>();
+            foreach (var name in names)
+            {
+                if (perfPage.FindName(name) is UIElement el && perfPanel.Children.IndexOf(el) is var idx && idx >= 0)
+                    moved.Add((el, idx));
+            }
+
+            foreach (var (el, _) in moved)
+            {
+                perfPanel.Children.Remove(el);
+                targetPanel.Children.Add(el);
+            }
+
+            if (moved.Count > 0)
+            {
+                _undo.Add(() =>
+                {
+                    for (var i = moved.Count - 1; i >= 0; i--)
+                        targetPanel.Children.Remove(moved[i].Element);
+                    foreach (var (el, idx) in moved.OrderBy(m => m.OriginalIndex))
+                        perfPanel.Children.Insert(Math.Min(idx, perfPanel.Children.Count), el);
+                });
+            }
+        }
+
+        var local = perfPanel.ReadLocalValue(UIElement.VisibilityProperty);
+        perfPanel.Visibility = Visibility.Collapsed;
+        _undo.Add(() => Restore(perfPanel, UIElement.VisibilityProperty, local));
+    }
+
+    private void ApplyShortcutsAdvanced(FrameworkElement page, Panel panel)
+    {
+        if (page.FindName("MouseHeader") is not UIElement header || panel.Children.IndexOf(header) is var at && at < 0)
+            return;
+
+        var moved = panel.Children.Cast<UIElement>().Skip(at).ToList();
+        foreach (var element in moved)
+            panel.Children.Remove(element);
+
+        var expander = new KoyGraphiteExpander(() => $"{Strings.Get("MouseHeader")}, {Strings.Get("CornersHeader")}");
+        var body = expander.CreateInnerBody();
+        foreach (var element in moved)
+            body.Children.Add(element);
+        panel.Children.Insert(at, expander);
+        _expanders.Add(expander);
+
+        _undo.Add(() =>
+        {
+            body.Children.Clear();
+            panel.Children.Remove(expander);
+            for (var i = 0; i < moved.Count; i++)
+                panel.Children.Insert(at + i, moved[i]);
+            expander.DetachBody();
+        });
     }
 
     private void ApplyDisplaysWallpaper(FrameworkElement page)
