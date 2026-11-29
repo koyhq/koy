@@ -28,6 +28,7 @@ using Koy.Core.Search;
 using Koy.Core.Settings;
 using Koy.Core.Timers;
 using Koy.Core.Notifications;
+using Koy.Core.Screenshots;
 using Koy.Core.Updates;
 using Koy.Core.Shell;
 using Koy.Core.Visibility;
@@ -40,6 +41,7 @@ using Koy.Platform.Media;
 using Koy.Platform.Network;
 using Koy.Platform.Power;
 using Koy.Platform.Radio;
+using Koy.Platform.Screenshots;
 using Koy.Platform.Shelf;
 using Koy.Platform.Shell;
 using Koy.Platform.Voice;
@@ -81,6 +83,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
     // Pomodoro, sayaç ve kronometre tek örnekte yaşar: sekme değişse, pencere yeniden kurulsa ya da birden çok
     // monitör olsa da süre aynı yerden akar (görünüme bağlı değil).
     private FocusTimers? _focusTimers;
+    private KeepAwakeController? _keepAwake;
     private readonly ShellActionService _shellActions = new();
 
     // Pano geçmişi yalnız ayar açıkken alınır (dinleyici ancak o zaman kurulur); Stop'ta bırakılır. Etkinlik defteri
@@ -96,6 +99,9 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
     private readonly BatteryNotificationPolicy _batteryPolicy = new();
     private BluetoothService? _bluetoothService;
     private readonly BluetoothHudPolicy _bluetoothPolicy = new();
+
+    // Güç ve Bluetooth olayları WinRT/izleyici iş parçacıklarından eşzamanlı gelebilir; politikalar iş parçacığı güvenli değil.
+    private readonly Lock _policyGate = new();
     private NetworkService? _networkService;
     private WeatherService? _weatherService;
     // Cihaz konumunun yer adı: bütün ekranların çentikleri tek servisi paylaşır (koordinat başına tek istek).
@@ -132,11 +138,16 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         _focusTimers = new FocusTimers(PomodoroConfig.FromMinutes(
             settings.Focus.PomodoroWorkMinutes, settings.Focus.PomodoroShortBreakMinutes, settings.Focus.PomodoroLongBreakMinutes));
 
+        // Uyanık tut: tek örnek, bütün monitörlerin Kontrol sayfaları paylaşır. Odak çalışırken ayar açıksa kendiliğinden devreye girer.
+        _keepAwake = new KeepAwakeController(new ExecutionStateService(), settings.Focus.KeepAwakeDuringFocus);
+        _focusTimers.Changed += OnFocusTimersChangedForKeepAwake;
+
         _powerService = services.AcquirePowerService();
         _powerService.PowerChanged += OnPowerChanged;
         _bluetoothService = services.AcquireBluetoothService();
         _bluetoothService.DevicesChanged += OnBluetoothDevicesChanged;
-        _bluetoothPolicy.Update(_bluetoothService.Devices);
+        lock (_policyGate)
+            _bluetoothPolicy.Update(_bluetoothService.Devices);
         _networkService = services.AcquireNetworkService();
         if (settings.Clipboard.HistoryEnabled)
             _clipboardHistory = services.AcquireClipboardHistory();
@@ -175,6 +186,8 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         StartOsdServices();
         StartNotifications();
+        StartTaskReminders();
+        StartScreenshots();
 
         UpdateStatus.Changed += OnUpdateStatusChanged;
         // Özellik yeniden kurulduğunda (ayar değişimi) denetim sonucu zaten gelmiş olabilir.
@@ -270,7 +283,8 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             settings,
             wifiFactory: () => services.AcquireWifiService(),
             wifiRelease: services.ReleaseWifiService,
-            bluetoothDevices: new BluetoothDevicesViewModel(() => services.AcquireBluetoothService(), services.ReleaseBluetoothService));
+            bluetoothDevices: new BluetoothDevicesViewModel(() => services.AcquireBluetoothService(), services.ReleaseBluetoothService),
+            keepAwake: _keepAwake);
         var statusVm = new StatusViewModel(_powerService!, _weatherService!, settings, networkService: _networkService, placeNameService: _placeNameService);
         var tasksVm = new TasksViewModel(services.Tasks);
         var focusVm = new FocusViewModel(_focusTimers!, settings, tasks: tasksVm);
@@ -524,11 +538,17 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         if (_windowTracker.GetCursorPosition(out var x, out var y))
         {
+            var interval = EdgePollPolicy.Far;
             foreach (var (_, state) in _windowStates)
             {
                 var vc = state.VisibilityController;
                 if (vc.IsFullscreen)
                     continue;
+
+                var near = EdgePollPolicy.IntervalFor(
+                    EdgePollPolicy.DistanceToEdge(Koy.Core.Dock.DockEdge.Top, x, y, state.Monitor.Bounds), state.Monitor.DpiScaleY);
+                if (near < interval)
+                    interval = near;
 
                 var monitor = state.Monitor;
                 var top = monitor.Bounds.Top;
@@ -555,6 +575,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
                     }
                 }
             }
+
+            // İmleç kenardan uzaktayken seyrek yoklanır (EdgePollPolicy); Interval yalnız değişince yazılır (yeniden başlatır).
+            if (_edgePeekTimer is not null && _edgePeekTimer.Interval != interval)
+                _edgePeekTimer.Interval = interval;
         }
     }
 
@@ -937,7 +961,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
     private void OnPowerChanged(object? sender, PowerChangedEventArgs e)
     {
-        var alert = _batteryPolicy.Update(e);
+        BatteryAlertResult alert;
+        lock (_policyGate)
+            alert = _batteryPolicy.Update(e);
+
         if (alert.Kind == BatteryAlertKind.None)
             return;
 
@@ -955,7 +982,10 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         if (_bluetoothService is null)
             return;
 
-        var events = _bluetoothPolicy.Update(_bluetoothService.Devices);
+        IReadOnlyList<BluetoothHudEvent> events;
+        lock (_policyGate)
+            events = _bluetoothPolicy.Update(_bluetoothService.Devices);
+
         if (events.Count == 0)
             return;
 
@@ -1074,6 +1104,208 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
     {
         if (card.Kind == NotchCardKind.Update && _cardVersion is not null)
             s_updateCardPolicy.Dismiss(_cardVersion);
+    }
+
+    // Saatli görev hatırlatması: tek zamanlayıcı, sıradaki vakte kurulu; saatli görev yokken maliyeti sıfır (bkz. TaskReminderService).
+    private TaskReminderService? _taskReminders;
+
+    private void StartTaskReminders()
+    {
+        if (_windowStates.Count == 0 || _taskReminders is not null || Application.Current?.Dispatcher is not { } dispatcher)
+            return;
+
+        _taskReminders = new TaskReminderService(
+            services.Tasks,
+            () => (_windowStates.Values.FirstOrDefault(s => s.Monitor.IsPrimary) ?? _windowStates.Values.FirstOrDefault())?.ViewModel,
+            () => _focusAssistService?.IsDoNotDisturb ?? false,
+            dispatcher);
+        _taskReminders.Start();
+    }
+
+    // ---- Ekran görüntüsü kartı ----
+    // Win+PrtScn ve Ekran Alıntısı Aracı'nın kaydettiği PNG için küçük resimli kart (Rafa ekle, Aç, Klasörde göster).
+    // İzleyici (olay tabanlı FileSystemWatcher) YALNIZ ayar açıkken ve en az bir çentik varken kurulur; Stop'ta sökülür (AGENTS #5).
+    // Kart yalnız birincil ekranın çentiğinde çıkar; çentik açıkken ya da başka bir gösterge sürerken bekler, bayatlarsa düşer.
+
+    private IScreenshotWatcher? _screenshotWatcher;
+    private OsdIndicatorViewModel? _screenshotOsd;
+    private NotchViewModel? _screenshotWaitViewModel;
+    private string? _pendingScreenshot;
+    private DateTimeOffset _pendingScreenshotAt;
+
+    private void StartScreenshots()
+    {
+        if (!settings.Notch.ShowScreenshotCard || _windowStates.Count == 0 || _screenshotWatcher is not null)
+            return;
+
+        var watcher = new ScreenshotWatcher();
+        watcher.ScreenshotSaved += OnScreenshotSaved;
+        _screenshotWatcher = watcher;
+    }
+
+    // Arka plan iş parçacığından gelir.
+    private void OnScreenshotSaved(string path) =>
+        Application.Current?.Dispatcher.InvokeAsync(() =>
+        {
+            if (_stopped)
+                return;
+
+            _pendingScreenshot = path;
+            _pendingScreenshotAt = DateTimeOffset.UtcNow;
+            _ = TryShowScreenshotCardAsync();
+        });
+
+    private async Task TryShowScreenshotCardAsync()
+    {
+        if (_stopped || _windowStates.Count == 0 || _pendingScreenshot is not { } path)
+            return;
+
+        if (!ScreenshotCardModel.IsFresh(_pendingScreenshotAt, DateTimeOffset.UtcNow))
+        {
+            _pendingScreenshot = null;
+            StopScreenshotWait();
+            return;
+        }
+
+        var target = _windowStates.Values.FirstOrDefault(s => s.Monitor.IsPrimary) ?? _windowStates.Values.First();
+        var viewModel = target.ViewModel;
+        if (viewModel.State == NotchState.Expanded || viewModel.Osd.IsActive)
+        {
+            WaitForScreenshotSlot(viewModel);
+            return;
+        }
+
+        StopScreenshotWait();
+        _pendingScreenshot = null;
+
+        // Küçük resim arka planda küçük boyutta çözülür; dosya silinmiş ya da bozuksa kart simgeyle yetinir.
+        var thumbnail = await Task.Run(() => ScreenshotThumbnail.Load(path));
+        if (_stopped || _windowStates.Count == 0)
+            return;
+
+        // Çözerken başka bir gösterge ya da çentik açılmış olabilir: yeniden sıraya girer.
+        if (viewModel.State == NotchState.Expanded || viewModel.Osd.IsActive)
+        {
+            _pendingScreenshot = path;
+            WaitForScreenshotSlot(viewModel);
+            return;
+        }
+
+        var card = ScreenshotCardModel.Build(path, new ScreenshotCardLabels(
+            Strings.Get("ScreenshotCardAddToShelf"),
+            Strings.Get("ScreenshotCardOpen"),
+            Strings.Get("ScreenshotCardShowInFolder")));
+
+        HookScreenshotOsd(viewModel.Osd);
+        if (!viewModel.Osd.ShowCard(card, ScreenshotCardModel.Lifetime, thumbnail))
+        {
+            _pendingScreenshot = path;
+            WaitForScreenshotSlot(viewModel);
+        }
+    }
+
+    private void WaitForScreenshotSlot(NotchViewModel viewModel)
+    {
+        if (ReferenceEquals(_screenshotWaitViewModel, viewModel))
+            return;
+
+        StopScreenshotWait();
+        _screenshotWaitViewModel = viewModel;
+        viewModel.PropertyChanged += OnScreenshotWaitViewModelChanged;
+        viewModel.Osd.Dismissed += OnScreenshotWaitOsdDismissed;
+    }
+
+    private void StopScreenshotWait()
+    {
+        if (_screenshotWaitViewModel is not { } viewModel)
+            return;
+
+        viewModel.PropertyChanged -= OnScreenshotWaitViewModelChanged;
+        viewModel.Osd.Dismissed -= OnScreenshotWaitOsdDismissed;
+        _screenshotWaitViewModel = null;
+    }
+
+    private void OnScreenshotWaitViewModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(NotchViewModel.State) && sender is NotchViewModel { State: not NotchState.Expanded })
+            RetryScreenshotCard();
+    }
+
+    private void OnScreenshotWaitOsdDismissed(object? sender, EventArgs e) => RetryScreenshotCard();
+
+    // Kapanış animasyonu başlasın diye bir tur sonra denenir (bildirim kartı kalıbı).
+    private void RetryScreenshotCard()
+    {
+        StopScreenshotWait();
+        Application.Current?.Dispatcher.InvokeAsync(() => _ = TryShowScreenshotCardAsync(), DispatcherPriority.Background);
+    }
+
+    private void HookScreenshotOsd(OsdIndicatorViewModel osd)
+    {
+        if (ReferenceEquals(_screenshotOsd, osd))
+            return;
+
+        UnhookScreenshotOsd();
+        _screenshotOsd = osd;
+        osd.PrimaryActionRequested += OnScreenshotCardAddToShelf;
+        osd.SecondaryActionRequested += OnScreenshotCardOpen;
+        osd.TertiaryActionRequested += OnScreenshotCardShowInFolder;
+    }
+
+    private void UnhookScreenshotOsd()
+    {
+        if (_screenshotOsd is not { } osd)
+            return;
+
+        osd.PrimaryActionRequested -= OnScreenshotCardAddToShelf;
+        osd.SecondaryActionRequested -= OnScreenshotCardOpen;
+        osd.TertiaryActionRequested -= OnScreenshotCardShowInFolder;
+        _screenshotOsd = null;
+    }
+
+    // Aynı gösterge başka kartların da sahibi: yalnız ekran görüntüsü kartının eylemleri burada işlenir.
+    private void OnScreenshotCardAddToShelf(NotchCard card)
+    {
+        if (card.Kind == NotchCardKind.Screenshot && card.HasThumbnail && File.Exists(card.ThumbnailPath))
+            _shelfService?.AddFile(card.ThumbnailPath);
+    }
+
+    private void OnScreenshotCardOpen(NotchCard card)
+    {
+        if (card.Kind == NotchCardKind.Screenshot && card.HasThumbnail)
+            StartScreenshotProcess(new System.Diagnostics.ProcessStartInfo(card.ThumbnailPath) { UseShellExecute = true });
+    }
+
+    private void OnScreenshotCardShowInFolder(NotchCard card)
+    {
+        if (card.Kind == NotchCardKind.Screenshot && card.HasThumbnail)
+            StartScreenshotProcess(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{card.ThumbnailPath}\"") { UseShellExecute = true });
+    }
+
+    private static void StartScreenshotProcess(System.Diagnostics.ProcessStartInfo info)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(info)?.Dispose();
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException or FileNotFoundException)
+        {
+            // Dosya silinmiş ya da kullanıcı yetki istemini iptal etmiş.
+        }
+    }
+
+    private void StopScreenshots()
+    {
+        StopScreenshotWait();
+        UnhookScreenshotOsd();
+        _pendingScreenshot = null;
+
+        if (_screenshotWatcher is not { } watcher)
+            return;
+
+        watcher.ScreenshotSaved -= OnScreenshotSaved;
+        watcher.Dispose();
+        _screenshotWatcher = null;
     }
 
     // ---- Windows bildirimleri çentikte (#64) ----
@@ -1279,6 +1511,15 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         services.ReleaseNotificationListener();
     }
 
+    // Odak (Pomodoro çalışma) oturumu başladı ya da durdu; olay arka plan iş parçacığından gelebilir, denetleyici güvenlidir.
+    private void OnFocusTimersChangedForKeepAwake(object? sender, EventArgs e)
+    {
+        var keepAwake = _keepAwake;
+        var timers = _focusTimers;
+        if (keepAwake is not null && timers is not null)
+            keepAwake.SetFocusRunning(timers.IsRunning(FocusKind.Focus));
+    }
+
     public void Stop()
     {
         _stopped = true;
@@ -1286,6 +1527,9 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         StopWaitingForCollapse();
         DetachCardOsd();
         StopNotifications();
+        _taskReminders?.Dispose();
+        _taskReminders = null;
+        StopScreenshots();
         VoiceReplyWindow.CloseCurrent();
         _edgePeekTimer?.Stop();
         _edgePeekTimer = null;
@@ -1364,8 +1608,14 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         _shelfService?.Dispose();
         _shelfService = null;
 
+        if (_focusTimers is not null)
+            _focusTimers.Changed -= OnFocusTimersChangedForKeepAwake;
         _focusTimers?.Dispose();
         _focusTimers = null;
+
+        // Uyku engeli bırakılır (ES_CONTINUOUS); pencereler yukarıda söküldü, arayüz artık dinlemiyor.
+        _keepAwake?.Dispose();
+        _keepAwake = null;
 
         // Pencereler yukarıda Dispose edildi (olay abonelikleri kalktı); pano dinleyicisi şimdi bırakılır.
         if (_clipboardHistory is not null)

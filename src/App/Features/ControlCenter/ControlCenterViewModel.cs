@@ -7,6 +7,7 @@ using Koy.Core.Bluetooth;
 using Koy.Core.Diagnostics;
 using Koy.Core.Display;
 using Koy.Core.Notch;
+using Koy.Core.Power;
 using Koy.Core.Radio;
 using Koy.Core.Settings;
 using Koy.Core.Shell;
@@ -41,6 +42,40 @@ public sealed partial class ControlCenterViewModel : ObservableObject, IDisposab
     private readonly Dictionary<RadioKind, bool> _toggleFailed = new() { [RadioKind.WiFi] = false, [RadioKind.Bluetooth] = false };
 
     private readonly SettingsStore? _store;
+
+    private readonly KeepAwakeController? _keepAwake;
+
+    /// <summary>Uyanık tut döşemesi dolu mu (elle açık ya da Odak oturumu sürüyor).</summary>
+    [ObservableProperty]
+    private bool _isKeepAwakeActive;
+
+    /// <summary>Döşemenin alt satırı: Kapalı, Açık ya da Odak sırasında.</summary>
+    [ObservableProperty]
+    private string _keepAwakeStatus = Strings.Off;
+
+    private void RefreshKeepAwake()
+    {
+        var reason = _keepAwake?.Reason ?? KeepAwakeReason.None;
+        IsKeepAwakeActive = reason != KeepAwakeReason.None;
+        KeepAwakeStatus = reason switch
+        {
+            KeepAwakeReason.Manual => Strings.On,
+            KeepAwakeReason.Focus => Strings.KeepAwakeFocus,
+            _ => Strings.Off
+        };
+    }
+
+    // Olay herhangi bir iş parçacığından gelebilir (Odak zamanlayıcısı).
+    private void OnKeepAwakeChanged(object? sender, EventArgs e) =>
+        _dispatcher.BeginInvoke(() =>
+        {
+            if (!_disposed)
+                RefreshKeepAwake();
+        });
+
+    /// <summary>Uyanık tut: elle aç/kapat. Odak sırasında otomatik açıksa bu elle kararı ayrıca tutar (Odak bitince de sürer).</summary>
+    [RelayCommand]
+    private void ToggleKeepAwake() => _keepAwake?.ToggleManual();
 
     /// <summary>Döşeme sırası (ayardaki <c>ControlCenterLayout</c>; eksik ya da bozuksa varsayılana tamamlanır).</summary>
     public IReadOnlyList<string> TileOrder { get; private set; }
@@ -139,8 +174,10 @@ public sealed partial class ControlCenterViewModel : ObservableObject, IDisposab
         SettingsStore? store = null,
         Func<IWifiService>? wifiFactory = null,
         Action? wifiRelease = null,
-        BluetoothDevicesViewModel? bluetoothDevices = null)
+        BluetoothDevicesViewModel? bluetoothDevices = null,
+        KeepAwakeController? keepAwake = null)
     {
+        _keepAwake = keepAwake;
         _store = store;
         TileOrder = ControlCenterTiles.Resolve(settings.Notch.ControlCenterLayout);
         _audioFactory = audioFactory;
@@ -155,6 +192,11 @@ public sealed partial class ControlCenterViewModel : ObservableObject, IDisposab
         BluetoothDevices.PropertyChanged += OnBluetoothDevicesChanged;
         BluetoothDevices.Devices.CollectionChanged += (_, _) => UpdateBluetoothView();
         UpdateBluetoothView();
+        if (_keepAwake is not null)
+        {
+            RefreshKeepAwake();
+            _keepAwake.Changed += OnKeepAwakeChanged;
+        }
     }
 
     private void OnBluetoothDevicesChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -501,6 +543,8 @@ public sealed partial class ControlCenterViewModel : ObservableObject, IDisposab
 
         _disposed = true;
 
+        if (_keepAwake is not null)
+            _keepAwake.Changed -= OnKeepAwakeChanged;
         SetDoNotDisturbActive(false);
         Wifi.Dispose();
         BluetoothDevices.PropertyChanged -= OnBluetoothDevicesChanged;

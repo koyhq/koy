@@ -1152,6 +1152,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
         {
             var buttonDown = CursorHelper.IsAnyMouseButtonDown();
             var now = TimeSpan.FromMilliseconds(Environment.TickCount64);
+            var interval = EdgePollPolicy.Far;
 
             foreach (var (_, state) in _windowStates)
             {
@@ -1173,7 +1174,17 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
                     dpiScaleY: monitor.DpiScaleY);
 
                 state.ViewModel.SetMouseAtBottom(state.EdgeTracker.Update(inZone, buttonDown, now));
+
+                // Kenarda bekleme (EdgeTracker ~300 ms) sık yoklama ister; kenardan uzaktayken seyrek.
+                var near = inZone
+                    ? EdgePollPolicy.Near
+                    : EdgePollPolicy.IntervalFor(EdgePollPolicy.DistanceToEdge(settings.Dock.Edge, x, y, monitor.Bounds), Math.Max(monitor.DpiScaleX, monitor.DpiScaleY));
+                if (near < interval)
+                    interval = near;
             }
+
+            if (_edgePeekTimer is not null && _edgePeekTimer.Interval != interval)
+                _edgePeekTimer.Interval = interval;
         }
     }
 

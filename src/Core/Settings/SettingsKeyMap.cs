@@ -48,21 +48,21 @@ public static class SettingsKeyMap
         Add("Notch", "NotchEnabled=Enabled", "NotchVisibility=Visibility", "NotchStyle=Style", "NotchOpenBehavior=OpenBehavior",
             "IdleDisplayMode=IdleDisplay", "WheelAction", "NotchHideInFullscreen=HideInFullscreen", "NotchEdgeLine=EdgeLine", "NotchEdgeLineColor=EdgeLineColor", "NotchEdgeLineThickness=EdgeLineThickness",
             "NotchFollowsMaterial=FollowsMaterial", "ShowVolumeOsd", "ShowBrightnessOsd", "ShowPrivacyIndicator",
-            "NotchShowNotifications=ShowNotifications", "NotchNotificationsHideBody=NotificationsHideBody",
+            "NotchShowNotifications=ShowNotifications", "NotchNotificationsHideBody=NotificationsHideBody", "NotchShowScreenshotCard=ShowScreenshotCard",
             "NotchCollapsedBackground=CollapsedBackground",
             "EnabledPanels", "ControlCenterLayout");
         Add("Music", "MusicShowWaveform=ShowWaveform", "MusicCardStyle=CardStyle", "MusicLyricsEnabled=LyricsEnabled");
         Add("Displays", "Monitors", "NewScreenDefault");
         Add("Shortcuts", "ShortcutToggleNotch=ToggleNotch", "ShortcutOpenShelf=OpenShelf", "ShortcutToggleDock=ToggleDock",
             "ShortcutOpenMenu=OpenMenu", "ShortcutPlayPause=PlayPause", "ShortcutOpenSearch=OpenSearch",
-            "ShortcutOpenSearchClipboard=OpenSearchClipboard", "ShortcutVoiceCommand=VoiceCommand");
+            "ShortcutOpenSearchClipboard=OpenSearchClipboard", "ShortcutVoiceCommand=VoiceCommand", "ShortcutColorPicker=ColorPicker");
         Add("HotCorners", "HotCornerTopLeft=TopLeft", "HotCornerTopRight=TopRight", "HotCornerBottomLeft=BottomLeft",
             "HotCornerBottomRight=BottomRight", "HotCornerDwellMs=DwellMs", "HotCornerDisableInFullscreen=DisableInFullscreen");
         Add("Voice", "VoiceHarness=Harness", "VoiceClaudePermission=ClaudePermission", "VoiceModel=Model",
             "VoiceCustomCommand=CustomCommand", "VoiceWorkingDirectory=WorkingDirectory", "VoiceTimeoutSeconds=TimeoutSeconds");
         Add("Search", "SearchRetainPrior=RetainPrior", "SearchHistoryMode=HistoryMode", "SearchDisabledSources=DisabledSources",
             "SearchPinned=Pinned");
-        Add("Focus", "PomodoroWorkMinutes", "PomodoroShortBreakMinutes", "PomodoroLongBreakMinutes");
+        Add("Focus", "PomodoroWorkMinutes", "PomodoroShortBreakMinutes", "PomodoroLongBreakMinutes", "KeepAwakeDuringFocus");
         Add("Weather", "WeatherRefreshInterval=RefreshInterval", "WeatherLatitude=Latitude", "WeatherLongitude=Longitude",
             "WeatherCity=City", "WeatherLocationSource=LocationSource", "WeatherUseLocation=UseLocation",
             "WeatherLocationUpdatedUnix=LocationUpdatedUnix");

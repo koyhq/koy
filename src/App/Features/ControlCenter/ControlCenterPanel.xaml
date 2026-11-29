@@ -164,6 +164,40 @@
       </DataTemplate.Triggers>
     </DataTemplate>
 
+    <!-- Uyanık tut döşemesi açıkken mavi zeminde koyu yazı (Wi-Fi / Bluetooth ile aynı) -->
+    <Style x:Key="KeepAwakeTitleStyle" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource KoyNotchText}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsKeepAwakeActive}" Value="True">
+          <Setter Property="Foreground" Value="{DynamicResource KoyNotchSurface}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="KeepAwakeStatusStyle" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource KoyNotchMuted}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsKeepAwakeActive}" Value="True">
+          <Setter Property="Foreground" Value="{DynamicResource KoyNotchSurface}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="KeepAwakeIconBorderStyle" TargetType="Border">
+      <Setter Property="Background" Value="#20FFFFFF" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsKeepAwakeActive}" Value="True">
+          <Setter Property="Background" Value="#26000000" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="KeepAwakeIconStyle" TargetType="res:KoyIcon">
+      <Setter Property="Foreground" Value="{DynamicResource KoyNotchText}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding IsKeepAwakeActive}" Value="True">
+          <Setter Property="Foreground" Value="{DynamicResource KoyNotchSurface}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
     <!-- Kaydırıcı (Slider) Modern Minimal Stili -->
     <Style x:Key="ModernSliderStyle" TargetType="Slider">
       <Setter Property="FocusVisualStyle" Value="{DynamicResource NotchFocusVisual}" />
@@ -215,16 +249,14 @@
       <ColumnDefinition Width="*" />
       <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
-
-    <Grid Grid.Column="0">
     <Grid.RowDefinitions>
       <RowDefinition Height="62" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <!-- Üst satır: Wi-Fi, Bluetooth, Rahatsız Etme. Döşemeler sürüklenerek yeniden sıralanır (sıra ControlCenterLayout'a
+    <!-- Üst satır (iki sütunu da kaplar; dört döşemeye yetsin): Wi-Fi, Bluetooth, Rahatsız Etme, Uyanık tut. Döşemeler sürüklenerek yeniden sıralanır (sıra ControlCenterLayout'a
          yazılır); konumları kod arkasında yayla kayar. -->
-    <Grid Grid.Row="0" x:Name="TilesHost" Height="62" Background="Transparent"
+    <Grid Grid.Row="0" Grid.ColumnSpan="2" x:Name="TilesHost" Height="62" Background="Transparent"
           SizeChanged="TilesHost_SizeChanged"
           PreviewMouseLeftButtonDown="TilesHost_PreviewMouseLeftButtonDown"
           PreviewMouseMove="TilesHost_PreviewMouseMove"
@@ -291,11 +323,43 @@
           </StackPanel>
         </Grid>
       </Button>
+
+      <!-- Uyanık tut: basınca uyku ve ekran kapanması engellenir / bırakılır. Açıkken döşeme mavi dolar (Wi-Fi ile aynı dil).
+           Alt satır nedenini yazar: Açık (elle) ya da Odak sırasında (ayar). -->
+      <Button x:Name="TileKeepAwake" Tag="keepawake" HorizontalAlignment="Left" VerticalAlignment="Top"
+              Height="62" Command="{Binding ToggleKeepAwakeCommand}"
+              ToolTip="{x:Static res:Strings.KeepAwakeTooltip}"
+              AutomationProperties.Name="{x:Static res:Strings.KeepAwake}"
+              AutomationProperties.ItemStatus="{Binding KeepAwakeStatus}">
+        <Button.Style>
+          <Style TargetType="Button" BasedOn="{StaticResource TileButtonStyle}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding IsKeepAwakeActive}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource KoyNotchAccentControl}" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Button.Style>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Border Style="{StaticResource KeepAwakeIconBorderStyle}" Width="26" Height="26" CornerRadius="9" VerticalAlignment="Center">
+            <res:KoyIcon Style="{StaticResource KeepAwakeIconStyle}" Data="{DynamicResource IconCoffee}" Size="14" StrokeWidth="2"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="7,0,0,0">
+            <TextBlock Style="{StaticResource KeepAwakeTitleStyle}" Text="{x:Static res:Strings.KeepAwake}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Style="{StaticResource KeepAwakeStatusStyle}" Text="{Binding KeepAwakeStatus}" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </Grid>
+      </Button>
     </Grid>
 
     <!-- Ses ve parlaklık (D tasarımı): pil göstergesi gibi dolan kalın çubuklar. Simgeye tıklamak sesi kapatır / açar.
          Parlaklık yolu yoksa çubuk soluk ve kapalı, altında nedeni yazılı. -->
-    <notch:NotchTile Grid.Row="1" Margin="0,10,0,0" CornerRadius="18" Background="{DynamicResource KoyNotchControlCard}" Padding="14">
+    <notch:NotchTile Grid.Row="1" Grid.Column="0" Margin="0,10,0,0" CornerRadius="18" Background="{DynamicResource KoyNotchControlCard}" Padding="14">
       <StackPanel VerticalAlignment="Center">
         <local:ThickSlider x:Name="VolumeSlider" Height="54" Value="{Binding VolumePercent, Mode=OneWay}"
                            Label="{Binding [ControlVolume], Source={x:Static res:Loc.Instance}}"
@@ -345,10 +409,9 @@
         </StackPanel>
       </StackPanel>
     </notch:NotchTile>
-    </Grid>
 
     <!-- Bağlı cihazlar (tasarımdaki sağ sütun): ad + pil. Yalnız Bluetooth radyosu varsa görünür. -->
-    <notch:NotchTile Grid.Column="1" Width="144" Margin="8,0,0,0" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" Padding="12"
+    <notch:NotchTile Grid.Row="1" Grid.Column="1" Width="144" Margin="8,10,0,0" CornerRadius="18" Background="{DynamicResource KoyNotchCard}" Padding="12"
             Visibility="{Binding ShowConnectedCard, Converter={StaticResource BoolToVis}}">
       <Grid>
         <Grid.RowDefinitions>
