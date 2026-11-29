@@ -9,10 +9,10 @@ namespace Koy.Core.Tests.Appearance;
 public class KoyWindowGraphiteTests
 {
     [Fact]
-    public void Flag_is_off_by_default()
+    public void Flag_is_on_by_default()
     {
-        Assert.False(new AppearanceSettings().GraphiteWindow);
-        Assert.False(new AppSettings().Appearance.GraphiteWindow);
+        Assert.True(new AppearanceSettings().GraphiteWindow);
+        Assert.True(new AppSettings().Appearance.GraphiteWindow);
     }
 
     [Fact]

@@ -48,7 +48,7 @@ public class SettingsMigrationTests
     [Fact]
     public void Current_version_is_untouched()
     {
-        var root = JsonNode.Parse("""{ "Version": 5, "MonitorTarget": "Elle", "NewScreenDefault": "NotchOnly" }""")!.AsObject();
+        var root = JsonNode.Parse($$"""{ "Version": {{AppSettings.CurrentVersion}}, "MonitorTarget": "Elle", "NewScreenDefault": "NotchOnly" }""")!.AsObject();
 
         var original = SettingsMigration.Migrate(root);
 
@@ -197,6 +197,41 @@ public class SettingsMigrationTests
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public void V5_to_v6_enables_graphite_flags_once_and_v6_false_is_preserved()
+    {
+        var v5 = System.Text.Json.Nodes.JsonNode.Parse("""
+            {
+              "Version": 5,
+              "Appearance": { "GraphiteWindow": false },
+              "Dock": { "GraphiteDesign": false },
+              "Notch": { "GraphiteDesign": false }
+            }
+            """)!.AsObject();
+
+        var original = SettingsMigration.Migrate(v5);
+
+        Assert.Equal(5, original);
+        Assert.Equal(AppSettings.CurrentVersion, v5["Version"]!.GetValue<int>());
+        Assert.True(v5["Appearance"]!["GraphiteWindow"]!.GetValue<bool>());
+        Assert.True(v5["Dock"]!["GraphiteDesign"]!.GetValue<bool>());
+        Assert.True(v5["Notch"]!["GraphiteDesign"]!.GetValue<bool>());
+
+        var v6 = System.Text.Json.Nodes.JsonNode.Parse("""
+            {
+              "Version": 6,
+              "Appearance": { "GraphiteWindow": false },
+              "Dock": { "GraphiteDesign": false },
+              "Notch": { "GraphiteDesign": false }
+            }
+            """)!.AsObject();
+
+        Assert.Equal(6, SettingsMigration.Migrate(v6));
+        Assert.False(v6["Appearance"]!["GraphiteWindow"]!.GetValue<bool>());
+        Assert.False(v6["Dock"]!["GraphiteDesign"]!.GetValue<bool>());
+        Assert.False(v6["Notch"]!["GraphiteDesign"]!.GetValue<bool>());
     }
 
     private static bool SequenceEqual(object? a, object? b) =>
