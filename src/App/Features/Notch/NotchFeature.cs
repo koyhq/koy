@@ -186,6 +186,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         StartOsdServices();
         StartNotifications();
+        StartTaskReminders();
         StartScreenshots();
 
         UpdateStatus.Changed += OnUpdateStatusChanged;
@@ -1105,6 +1106,22 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             s_updateCardPolicy.Dismiss(_cardVersion);
     }
 
+    // Saatli görev hatırlatması: tek zamanlayıcı, sıradaki vakte kurulu; saatli görev yokken maliyeti sıfır (bkz. TaskReminderService).
+    private TaskReminderService? _taskReminders;
+
+    private void StartTaskReminders()
+    {
+        if (_windowStates.Count == 0 || _taskReminders is not null || Application.Current?.Dispatcher is not { } dispatcher)
+            return;
+
+        _taskReminders = new TaskReminderService(
+            services.Tasks,
+            () => (_windowStates.Values.FirstOrDefault(s => s.Monitor.IsPrimary) ?? _windowStates.Values.FirstOrDefault())?.ViewModel,
+            () => _focusAssistService?.IsDoNotDisturb ?? false,
+            dispatcher);
+        _taskReminders.Start();
+    }
+
     // ---- Ekran görüntüsü kartı ----
     // Win+PrtScn ve Ekran Alıntısı Aracı'nın kaydettiği PNG için küçük resimli kart (Rafa ekle, Aç, Klasörde göster).
     // İzleyici (olay tabanlı FileSystemWatcher) YALNIZ ayar açıkken ve en az bir çentik varken kurulur; Stop'ta sökülür (AGENTS #5).
@@ -1510,6 +1527,8 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         StopWaitingForCollapse();
         DetachCardOsd();
         StopNotifications();
+        _taskReminders?.Dispose();
+        _taskReminders = null;
         StopScreenshots();
         VoiceReplyWindow.CloseCurrent();
         _edgePeekTimer?.Stop();

@@ -78,6 +78,8 @@ Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`), bu yüzden elle açık "
 | Platform | `src/Platform/Shell/FocusAssistService.cs` | `IsDoNotDisturb` (Sessiz saatler, sunum modu) |
 | App | `src/App/Features/Notch/NotchFeature.cs` | Dinleyiciyi kurar/söker (ayar açık + çentik var + izin), kuyruk → `Osd.ShowCard` |
 | App | `src/App/Features/Notch/OSD/OsdIndicatorViewModel.cs`, `NotchCardView.xaml` | Kart gösterimi, simge çözme, başlık üstü satırı |
+| Core | `src/Core/Tasks/TaskReminders.cs` | Saatli görev hatırlatması kararları: `NextDue`, `DueNow`, `TaskReminderTracker` (bir kez hatırlat, açılışta geçmişleri sessizce say) |
+| App | `src/App/Features/Focus/TaskReminderService.cs` | Tek zamanlayıcı sıradaki vakte kurulur (görev değişimi, uyku dönüşü, saat değişimi yeniden kurar); kart `NotchCardKind.TaskReminder`, "Tamamla" düğmeli; Rahatsız Etme'de atlanır. NotchFeature kurar |
 | App | `src/App/SharedServices.cs` | `AcquireNotificationListener` / `ReleaseNotificationListener` (sayaçlı) |
 | App | `src/App/Features/Settings/Pages/CentikPage.xaml` | `NotchShowNotifications`, `NotchNotificationsHideBody` satırları |
 

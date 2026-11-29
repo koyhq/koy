@@ -5,6 +5,8 @@ public enum NotchCardKind
 {
     Update,
     Notification,
+    /// <summary>Saatli odak görevinin vakti geldi; birincil düğme "Tamamla".</summary>
+    TaskReminder,
     Screenshot
 }
 

@@ -4074,5 +4074,11 @@
   <data name="TabSelected" xml:space="preserve">
     <value>Seçili</value>
   </data>
+  <data name="TaskReminderHeader" xml:space="preserve">
+    <value>Hatırlatma · {0}</value>
+  </data>
+  <data name="TaskReminderComplete" xml:space="preserve">
+    <value>Tamamla</value>
+  </data>
 </root>
 
