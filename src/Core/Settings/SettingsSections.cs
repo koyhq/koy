@@ -151,6 +151,16 @@ public sealed record DockSettings
     /// <summary>Dock yerleşim stili: Yüzen kapsül (FloatingCapsule) veya Tam Genişlik (FullWidth).</summary>
     public DockStyleMode Style { get; set; } = DockStyleMode.FloatingCapsule;
 
+    /// <summary>
+    /// 0.3 "Grafit Ada" görünümü (önizleme): #131214 ada, kabarık karolar, hover'da yükselme + etiket, açılışta tek zıplama.
+    /// Varsayılan kapalı; kapalıyken bugünkü dock aynen çalışır. Açıkken tam genişlik 44 DIP'tir ve sağında yalnız tepsi oku +
+    /// Koy durur (saat, pil, ağ çentikte). Kararlar <see cref="Koy.Core.Dock.DockGraphite"/>'te.
+    /// </summary>
+    public bool GraphiteDesign { get; set; }
+
+    /// <summary>Grafit'te "Grup karoları": açık (varsayılan) her grup kabarık karoda (D2), kapalı tek ada (D1).</summary>
+    public bool GraphiteTiles { get; set; } = true;
+
     /// <summary>Tam genişlik dock'ta ikonların yeri: Left, Center (varsayılan), Right. Kapsülde etkisiz.</summary>
     public DockIconAlignment IconAlignment { get; set; } = DockIconAlignment.Center;
 

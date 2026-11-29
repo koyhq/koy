@@ -43,7 +43,8 @@
 
     <Grid>
         <!-- Dock Gövdesi (Animasyon ile aşağı kayar ve saydamlaşır) -->
-        <Grid RenderTransformOrigin="0.5, 1"
+        <Grid x:Name="DockBody"
+              RenderTransformOrigin="0.5, 1"
               IsHitTestVisible="{Binding IsVisible}">
             <Grid.RenderTransform>
                 <TransformGroup>
@@ -55,10 +56,12 @@
             </Grid.Opacity>
 
             <!-- 1. Yüzen Kapsül Modu (Varsayılan Seelen Modeli) -->
-            <local:DockCapsule Visibility="{Binding IsFullWidthMode, Converter={x:Static local:DockConverters.InverseBoolToVisibilityConverter}}"/>
+            <local:DockCapsule Visibility="{Binding Graphite.ShowClassicCapsule, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}"/>
 
             <!-- 2. Tam Genişlik Modu (48 px, Windows görev çubuğu tarzı: Başlat, uygulamalar, sağ bölüm) -->
-            <local:DockFullWidth Visibility="{Binding IsFullWidthMode, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}"/>
+            <local:DockFullWidth Visibility="{Binding Graphite.ShowClassicFullWidth, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}"/>
+
+            <!-- 3. 0.3 Grafit ada ve şerit (önizleme bayrağı): yalnız bayrak açıkken koddan eklenir (DockWindow.ApplyGraphite). -->
         </Grid>
 
         <!-- 3. Çekil (Dodge) Modu İnce Tutamak: kenara duyarlı 120×4 px / 4×120 px, 2 px yarıçap, rgba(24,24,27,0.35) -->

@@ -21,7 +21,7 @@ namespace Koy.UiSnapshots;
 /// </summary>
 internal static class DockBarSnapshots
 {
-    private sealed class FakeTray : ITrayService
+    internal sealed class FakeTray : ITrayService
     {
         public event EventHandler? IconsChanged { add { } remove { } }
         public event EventHandler<TrayBalloonNotification>? BalloonReceived { add { } remove { } }
@@ -553,7 +553,7 @@ internal static class DockBarSnapshots
         renderElement(host, width ?? Monitor.WidthDip, fullWidth ? DockPositionResolver.FullWidthHeightDip : hug ? 120 : 80, Path.Combine(outDir, $"{prefix}-{theme}-{name}.png"));
     }
 
-    private static List<DockEntryViewModel> BuildEntries(int count)
+    internal static List<DockEntryViewModel> BuildEntries(int count)
     {
         var palette = new (string Id, string Title, Color Color, string Letter)[]
         {
@@ -591,7 +591,7 @@ internal static class DockBarSnapshots
         return entries;
     }
 
-    private static void Pump()
+    internal static void Pump()
     {
         for (var i = 0; i < 3; i++)
         {

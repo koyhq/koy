@@ -2841,6 +2841,21 @@
   <data name="NotchStyleFloating" xml:space="preserve">
     <value>Yüzen</value>
   </data>
+  <data name="DockGraphiteTitle" xml:space="preserve">
+    <value>0.3 görünümü (önizleme)</value>
+  </data>
+  <data name="DockGraphiteDesc" xml:space="preserve">
+    <value>Grafit Ada: kabarık karolar, üstüne gelince yükselen simgeler ve uygulama açılırken tek zıplama. Tam genişlik 44 px şeride iner, sağında yalnız tepsi oku ve Koy kalır (saat, pil ve ağ çentikte). Henüz bitmedi; kapatınca bugünkü dock geri gelir.</value>
+  </data>
+  <data name="DockGraphiteTilesTitle" xml:space="preserve">
+    <value>Grup karoları</value>
+  </data>
+  <data name="DockGraphiteTilesDesc" xml:space="preserve">
+    <value>Her grup kendi kabarık karosunda durur. Kapatınca tek ada olur, gruplar oyuk çizgiyle ayrılır.</value>
+  </data>
+  <data name="DockGraphiteMusicLabel" xml:space="preserve">
+    <value>Müzik · Çentikte aç</value>
+  </data>
   <data name="NotchGraphiteTitle" xml:space="preserve">
     <value>0.3 görünümü (önizleme)</value>
   </data>

@@ -519,6 +519,183 @@
                     <folder:FolderPanel PlacementTarget="{Binding ElementName=FolderContainer}"/>
                 </Grid>
             </DataTemplate>
+
+            <!-- 0.3 Grafit uygulama şablonu: yalnız Grafit bayrağı açıkken seçilir (DockItemsStrip.GraphiteSelector); kapalıyken
+                 yukarıdaki şablon aynen çizilir. Simge hover'da 5 DIP yükselir, kapalı uygulama açılırken bir kez zıplar,
+                 gösterge nokta (5) → çizgi (16) uzar; tam genişlikte etkin uygulama adıyla kabarık hapta. İpucu yok: Grafit
+                 etiketi dock penceresinde (DockGraphiteViewModel.LabelText). Olaylar ve sağ tık menüsü klasik şablonla aynı. -->
+            <DataTemplate x:Key="GraphiteItemTemplate" DataType="{x:Type local:DockItemViewModel}">
+                <Grid x:Name="ItemContainer"
+                      MinWidth="{Binding DataContext.Graphite.SlotSize, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}"
+                      Height="{Binding DataContext.Graphite.SlotSize, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}"
+                      Margin="{Binding DataContext.Graphite.SlotMargin, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}"
+                      Background="Transparent"
+                      Cursor="Hand"
+                      AutomationProperties.Name="{Binding Title}"
+                      MouseLeftButtonDown="OnItemLeftDown"
+                      MouseMove="OnItemMouseMove"
+                      LostMouseCapture="OnItemLostCapture"
+                      MouseLeftButtonUp="OnItemLeftClick"
+                      MouseRightButtonUp="OnItemRightClick"
+                      MouseDown="OnItemMouseDown"
+                      MouseEnter="OnItemMouseEnter"
+                      MouseLeave="OnItemMouseLeave"
+                      ContextMenuOpening="OnItemContextMenuOpening">
+                    <Grid.RenderTransform>
+                        <TranslateTransform X="{Binding TranslateX}" Y="{Binding TranslateY}"/>
+                    </Grid.RenderTransform>
+
+                    <Grid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="{x:Static res:Strings.LaunchNewInstance}"
+                                      Command="{Binding MiddleClickCommand}"/>
+                            <Separator/>
+                            <MenuItem Header="{x:Static res:Strings.DockItemChangeIcon}"
+                                      Command="{Binding ChangeIconCommand}"/>
+                            <MenuItem Header="{x:Static res:Strings.DockItemResetIcon}"
+                                      Command="{Binding ResetIconCommand}"
+                                      IsEnabled="{Binding HasIconOverride}"/>
+                            <Separator/>
+                            <MenuItem Header="{x:Static res:Strings.Close}"
+                                      Command="{Binding CloseCommand}"/>
+                            <MenuItem Header="{x:Static res:Strings.EndTask}"
+                                      Command="{Binding TerminateCommand}"/>
+                        </ContextMenu>
+                    </Grid.ContextMenu>
+
+                    <!-- Yükselen kısım: hap, simge, ad ve rozet birlikte -->
+                    <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Grid.RenderTransform>
+                            <TranslateTransform X="{Binding GraphiteMotion.LiftX}" Y="{Binding GraphiteMotion.LiftY}"/>
+                        </Grid.RenderTransform>
+
+                        <!-- Etkin hap (yalnız tam genişlik): kabarık #2A2729, üstte 1 px ışık; ilerlemeyle belirir -->
+                        <Border CornerRadius="15"
+                                Background="{DynamicResource KoyDockGraphiteRaised}"
+                                BorderBrush="#1AFFFFFF"
+                                BorderThickness="0,1,0,0"
+                                Opacity="{Binding GraphiteMotion.ActiveProgress}"
+                                IsHitTestVisible="False"
+                                Visibility="{Binding DataContext.Graphite.ShowsActiveName, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}"/>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Margin" Value="0"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.Graphite.ShowsActiveName, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}" Value="True">
+                                            <Setter Property="Margin" Value="{Binding GraphiteMotion.PillPadding}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+
+                            <!-- Simge: hover büyütmesi (ayar açıksa) ve basma ayrı çarpan -->
+                            <Grid Width="{Binding DataContext.Graphite.IconPixels, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}"
+                                  Height="{Binding DataContext.Graphite.IconPixels, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}"
+                                  RenderTransformOrigin="0.5, 0.5">
+                                <Grid.RenderTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}"/>
+                                        <ScaleTransform ScaleX="{Binding PressScale}" ScaleY="{Binding PressScale}"/>
+                                    </TransformGroup>
+                                </Grid.RenderTransform>
+                                <Image Source="{Binding Icon}"
+                                       Opacity="{Binding PressOpacity}"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <Border Background="{DynamicResource KoyDockGraphiteRaised}"
+                                        CornerRadius="6"
+                                        Visibility="{Binding Icon, Converter={x:Static local:DockConverters.NullToVisibleConverter}}"/>
+                            </Grid>
+
+                            <!-- Etkin uygulamanın adı (tam genişlik): hapla birlikte açılır -->
+                            <TextBlock Text="{Binding Title}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource KoyDockGraphiteText}"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       MaxWidth="{Binding GraphiteMotion.NameMaxWidth}"
+                                       Margin="{Binding GraphiteMotion.NameMargin}"
+                                       Opacity="{Binding GraphiteMotion.ActiveProgress}"
+                                       IsHitTestVisible="False"
+                                       >
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <MultiDataTrigger>
+                                                <MultiDataTrigger.Conditions>
+                                                    <Condition Binding="{Binding DataContext.Graphite.ShowsActiveName, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}" Value="True"/>
+                                                    <Condition Binding="{Binding GraphiteMotion.HasName}" Value="True"/>
+                                                </MultiDataTrigger.Conditions>
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </MultiDataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Rozet: kırmızı, karonun renginde 2 DIP halka (yüzende sağ üst köşe, tam genişlikte simgenin sağ üstü) -->
+                    <Border Background="{DynamicResource KoyDockGraphiteBadge}"
+                            BorderBrush="{DynamicResource KoyDockGraphiteBadgeRing}"
+                            BorderThickness="2"
+                            Padding="3,0"
+                            IsHitTestVisible="False"
+                            Visibility="{Binding ShowBadge, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
+                        <Border.RenderTransform>
+                            <TranslateTransform X="{Binding GraphiteMotion.LiftX}" Y="{Binding GraphiteMotion.LiftY}"/>
+                        </Border.RenderTransform>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="MinWidth" Value="21"/>
+                                <Setter Property="Height" Value="21"/>
+                                <Setter Property="CornerRadius" Value="10.5"/>
+                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Setter Property="VerticalAlignment" Value="Top"/>
+                                <Setter Property="Margin" Value="0,-6,-7,0"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DataContext.Graphite.ShowsActiveName, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}" Value="True">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="Margin" Value="17,-5,0,0"/>
+                                        <Setter Property="Height" Value="19"/>
+                                        <Setter Property="MinWidth" Value="19"/>
+                                        <Setter Property="CornerRadius" Value="9.5"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding BadgeText}" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Gösterge: çalışan nokta (metin %55), etkin 16 DIP çizgi; dikkat bekleyen turuncu -->
+                    <Border HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            Height="3"
+                            CornerRadius="1.5"
+                            Width="{Binding GraphiteMotion.IndicatorWidth}"
+                            Opacity="{Binding GraphiteMotion.IndicatorOpacity}"
+                            Margin="{Binding DataContext.Graphite.IndicatorMargin, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}"
+                            IsHitTestVisible="False">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="{DynamicResource KoyDockGraphiteIdleDot}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource KoyDockGraphiteText}"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsAttention}" Value="True">
+                                        <Setter Property="Background" Value="#F97316"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+                </Grid>
+            </DataTemplate>
         </ItemsControl.Resources>
         <ItemsControl.ItemContainerStyle>
             <Style TargetType="ContentPresenter">

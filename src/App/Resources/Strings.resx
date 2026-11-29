@@ -2841,6 +2841,21 @@
   <data name="NotchStyleFloating" xml:space="preserve">
     <value>Floating</value>
   </data>
+  <data name="DockGraphiteTitle" xml:space="preserve">
+    <value>0.3 look (preview)</value>
+  </data>
+  <data name="DockGraphiteDesc" xml:space="preserve">
+    <value>Graphite Island: raised tiles, icons that lift on hover and a single bounce when an app opens. Full width becomes a 44 px strip with only the tray arrow and Koy on the right (clock, battery and network stay in the notch). Still in progress; turn it off to get the current dock back.</value>
+  </data>
+  <data name="DockGraphiteTilesTitle" xml:space="preserve">
+    <value>Group tiles</value>
+  </data>
+  <data name="DockGraphiteTilesDesc" xml:space="preserve">
+    <value>Each group sits on its own raised tile. Turn off for a single island with groups separated by inset lines.</value>
+  </data>
+  <data name="DockGraphiteMusicLabel" xml:space="preserve">
+    <value>Music · Open in the notch</value>
+  </data>
   <data name="NotchGraphiteTitle" xml:space="preserve">
     <value>0.3 look (preview)</value>
   </data>

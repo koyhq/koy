@@ -1,0 +1,155 @@
+<UserControl x:Class="Koy.App.Features.Dock.DockGraphiteBar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:res="clr-namespace:Koy.App.Resources"
+             xmlns:local="clr-namespace:Koy.App.Features.Dock"
+             xmlns:tray="clr-namespace:Koy.App.Features.Dock.Tray"
+             xmlns:notch="clr-namespace:Koy.App.Features.Notch">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="DockGraphiteStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <!-- 0.3 Grafit tam genişlik şerit (DockTamGenislik): 44 DIP, #131214, üstte 1 px ışık. Solda Başlat + müzik (kapak rengi
+         sızar), ortada uygulamalar (etkin uygulama adıyla kabarık hap), sağda yalnız tepsi oku + Koy (ilke 1).
+         Yalnız yatay kenarda çizilir (DockGraphite.Applies); dikey tam genişlik bugünkü çubukla kalır. -->
+    <notch:NotchTile Background="{DynamicResource KoyDockGraphiteIsland}"
+                     CornerRadius="0"
+                     Width="{Binding CapsuleWidth}"
+                     Height="{Binding CapsuleHeight}"
+                     notch:NotchLook.Depth="{Binding Graphite.UsesDepth}"
+                     SnapsToDevicePixels="True"
+                     UseLayoutRounding="True">
+        <Grid Margin="5,0" Grid.IsSharedSizeScope="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" Style="{StaticResource DockGraphiteSideColumnStyle}"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto" Style="{StaticResource DockGraphiteSideColumnStyle}"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- SOL: Başlat + müzik -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                <Button Tag="start"
+                        Style="{StaticResource DockGraphiteButtonStyle}"
+                        Command="{Binding StartMenuCommand}"
+                        AutomationProperties.Name="{x:Static res:Strings.StartMenu}"
+                        MouseRightButtonUp="OnStartRightClick"
+                        MouseEnter="OnHoverEnter"
+                        MouseLeave="OnHoverLeave"
+                        Visibility="{Binding ShowStartButton, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
+                    <notch:NotchTile Style="{StaticResource DockGraphiteKaroStyle}"
+                                     Width="{Binding Graphite.TileThickness}"
+                                     Height="{Binding Graphite.TileThickness}"
+                                     Margin="0,0,3,0"
+                                     Padding="0">
+                        <Image Source="{Binding StartIcon}"
+                               Width="{Binding Graphite.StartIconSize}"
+                               Height="{Binding Graphite.StartIconSize}"
+                               RenderOptions.BitmapScalingMode="HighQuality">
+                            <Image.RenderTransform>
+                                <TranslateTransform X="{Binding Graphite.StartMotion.LiftX}" Y="{Binding Graphite.StartMotion.LiftY}"/>
+                            </Image.RenderTransform>
+                        </Image>
+                    </notch:NotchTile>
+                </Button>
+
+                <!-- Çalan müzik: tıklayınca çentikte Müzik açılır. Kapak rengi karoya durgun radyal gradyanla sızar. -->
+                <StackPanel Orientation="Horizontal"
+                            Visibility="{Binding HasNowPlaying, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
+                    <Border Style="{StaticResource DockGraphiteWellStyle}" Height="22" Margin="3,0"/>
+                    <Button Tag="music"
+                            Style="{StaticResource DockGraphiteButtonStyle}"
+                            Command="{Binding OpenNotchMusicCommand}"
+                            AutomationProperties.Name="{Binding NowPlayingTitle}"
+                            MouseEnter="OnHoverEnter"
+                            MouseLeave="OnHoverLeave">
+                        <notch:NotchTile Style="{StaticResource DockGraphiteKaroStyle}" Padding="0" Margin="3,0,0,0">
+                            <Grid>
+                                <Border Background="{Binding Graphite.CoverLeak}" CornerRadius="{Binding Graphite.TileCorner}" IsHitTestVisible="False"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,11,0">
+                                    <StackPanel.RenderTransform>
+                                        <TranslateTransform X="{Binding Graphite.MusicMotion.LiftX}" Y="{Binding Graphite.MusicMotion.LiftY}"/>
+                                    </StackPanel.RenderTransform>
+                                    <Grid Width="26" Height="26">
+                                        <Ellipse Fill="{DynamicResource KoyDockGraphiteCover}"/>
+                                        <Ellipse>
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding NowPlayingCover}" Stretch="UniformToFill"/>
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                    </Grid>
+                                    <StackPanel Margin="8,0,0,0" VerticalAlignment="Center" MaxWidth="150">
+                                        <TextBlock Text="{Binding NowPlayingTitle}" FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource KoyDockGraphiteText}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding NowPlayingArtist}" FontSize="10" Margin="0,-1,0,0"
+                                                   Foreground="{DynamicResource KoyDockGraphiteMuted}" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <!-- Durgun ses çubukları (kendi kendine oynamaz; ilke #4) -->
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                        <StackPanel.Resources>
+                                            <Style TargetType="Rectangle">
+                                                <Setter Property="Width" Value="3"/>
+                                                <Setter Property="RadiusX" Value="1.5"/>
+                                                <Setter Property="RadiusY" Value="1.5"/>
+                                                <Setter Property="Margin" Value="1,0"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Fill" Value="{DynamicResource KoyDockGraphiteMuted}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Graphite.HasCoverAccent}" Value="True">
+                                                        <Setter Property="Fill" Value="{Binding Graphite.CoverAccent}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Resources>
+                                        <Rectangle Height="7"/>
+                                        <Rectangle Height="12"/>
+                                        <Rectangle Height="9"/>
+                                        <Rectangle Height="14"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Grid>
+                        </notch:NotchTile>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- ORTA: uygulamalar (hiza ayarına uyar) -->
+            <Grid Grid.Column="1" SizeChanged="OnCenterSizeChanged" Margin="6,0">
+                <notch:NotchTile Style="{StaticResource DockGraphiteKaroStyle}" HorizontalAlignment="{Binding StripAlignment}" Margin="0">
+                    <local:DockItemsStrip VerticalAlignment="Center"/>
+                </notch:NotchTile>
+            </Grid>
+
+            <!-- SAĞ: yalnız tepsi oku + Koy (ilke 1) -->
+            <notch:NotchTile Grid.Column="2" Style="{StaticResource DockGraphiteKaroStyle}" HorizontalAlignment="Right" Margin="0" Padding="4,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Grid Tag="tray" MouseEnter="OnHoverEnter" MouseLeave="OnHoverLeave" Margin="0,0,3,0"
+                          Visibility="{Binding Graphite.ShowTray, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
+                        <Grid.RenderTransform>
+                            <TranslateTransform X="{Binding Graphite.TrayMotion.LiftX}" Y="{Binding Graphite.TrayMotion.LiftY}"/>
+                        </Grid.RenderTransform>
+                        <tray:TrayButton IsGraphite="True"/>
+                    </Grid>
+                    <Button Tag="koy"
+                            Style="{StaticResource DockGraphiteButtonStyle}"
+                            Command="{Binding OpenKoyMenuCommand}"
+                            AutomationProperties.Name="{Binding [DockKoyMenu], Source={x:Static res:Loc.Instance}}"
+                            Width="28"
+                            Height="{Binding Graphite.TileThickness}"
+                            MouseEnter="OnHoverEnter"
+                            MouseLeave="OnHoverLeave">
+                        <Path Fill="{DynamicResource KoyAccent}" Data="{StaticResource KoyLogoGeometry}" Width="22" Height="22" Stretch="Uniform">
+                            <Path.RenderTransform>
+                                <TranslateTransform X="{Binding Graphite.KoyMotion.LiftX}" Y="{Binding Graphite.KoyMotion.LiftY}"/>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Button>
+                </StackPanel>
+            </notch:NotchTile>
+        </Grid>
+    </notch:NotchTile>
+</UserControl>

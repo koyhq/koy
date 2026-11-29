@@ -81,6 +81,36 @@ public partial class TrayButton : UserControl
         TrayToggle.Tag = "system";
     }
 
+    /// <summary>
+    /// 0.3 Grafit dock'un tepsi oku: yuvarlak kabarık düğme, ipucu yerine Grafit etiketi (dock gösterir). Görünürlüğü
+    /// <see cref="DockGraphiteViewModel.ShowTray"/>'den (tam boy ya da küçük tepsi açıksa tek düğme). Bayrak kapalıyken kullanılmaz.
+    /// </summary>
+    public static readonly DependencyProperty IsGraphiteProperty = DependencyProperty.Register(
+        nameof(IsGraphite), typeof(bool), typeof(TrayButton),
+        new PropertyMetadata(false, (d, e) => ((TrayButton)d).ApplyGraphite((bool)e.NewValue)));
+
+    public bool IsGraphite
+    {
+        get => (bool)GetValue(IsGraphiteProperty);
+        set => SetValue(IsGraphiteProperty, value);
+    }
+
+    private void ApplyGraphite(bool graphite)
+    {
+        if (!graphite)
+            return;
+
+        SetBinding(VisibilityProperty, new System.Windows.Data.Binding("Graphite.ShowTray")
+        {
+            Converter = DockConverters.BoolToVisibilityConverter
+        });
+        TrayToggle.SetBinding(WidthProperty, new System.Windows.Data.Binding("Graphite.TraySize"));
+        TrayToggle.SetBinding(HeightProperty, new System.Windows.Data.Binding("Graphite.TraySize"));
+        TrayToggle.Margin = new Thickness(0);
+        TrayToggle.ToolTip = null;
+        TrayToggle.Tag = "graphite";
+    }
+
     private void ApplyCompact(bool compact)
     {
         if (!compact)

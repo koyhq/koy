@@ -122,6 +122,10 @@ public static class Program
                 MeasureEffects();
             else if (scene is "grafit-olcum" or "klasik-olcum")
                 MeasureNotchMotion(outDir, graphite: scene == "grafit-olcum");
+            else if (scene is "dock-grafit" or "dockgraphite")
+                DockGraphiteSnapshots.Render(outDir, prefix, theme, RenderElement);
+            else if (scene is "dock-grafit-olcum" or "dock-klasik-olcum")
+                DockMotionMeasure.Run(outDir, graphite: scene == "dock-grafit-olcum");
             else if (scene == "muzik-kayit")
                 MusicPromoRecorder.Record(outDir, prefix + "-" + theme, MakeMusicNotchForRecording);
             else if (scene == "sozler-canli")
