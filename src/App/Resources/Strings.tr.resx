@@ -1329,6 +1329,21 @@
   <data name="PomodoroLongBreakTitle" xml:space="preserve">
     <value>Uzun mola (dk)</value>
   </data>
+  <data name="KeepAwake" xml:space="preserve">
+    <value>Uyanık tut</value>
+  </data>
+  <data name="KeepAwakeFocus" xml:space="preserve">
+    <value>Odak sırasında</value>
+  </data>
+  <data name="KeepAwakeTooltip" xml:space="preserve">
+    <value>Uykuyu ve ekranın kapanmasını engelle</value>
+  </data>
+  <data name="KeepAwakeDuringFocusTitle" xml:space="preserve">
+    <value>Odak sırasında uyanık tut</value>
+  </data>
+  <data name="KeepAwakeDuringFocusDesc" xml:space="preserve">
+    <value>Pomodoro odak oturumu sürerken bilgisayar uyumaz, ekran kapanmaz.</value>
+  </data>
   <data name="WindowMinimize" xml:space="preserve">
     <value>Küçült</value>
   </data>

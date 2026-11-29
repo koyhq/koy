@@ -1090,6 +1090,9 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private int _pomodoroLongBreakMinutes = 15;
 
+    [ObservableProperty]
+    private bool _keepAwakeDuringFocus;
+
     /// <summary>Pomodoro süre seçenekleri (dakika). Ayar dosyasına elle yazılan başka değerler de çalışır.</summary>
     public int[] PomodoroWorkOptions { get; } = [15, 20, 25, 30, 45, 50, 60];
     public int[] PomodoroShortBreakOptions { get; } = [3, 5, 10, 15];
@@ -1391,6 +1394,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             PomodoroWorkMinutes = s.Focus.PomodoroWorkMinutes;
             PomodoroShortBreakMinutes = s.Focus.PomodoroShortBreakMinutes;
             PomodoroLongBreakMinutes = s.Focus.PomodoroLongBreakMinutes;
+            KeepAwakeDuringFocus = s.Focus.KeepAwakeDuringFocus;
 
             VoiceHarness = s.Voice.Harness.ToString();
             VoiceClaudePermission = s.Voice.ClaudePermission.ToString();
@@ -1855,7 +1859,8 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             {
                 PomodoroWorkMinutes = PomodoroWorkMinutes,
                 PomodoroShortBreakMinutes = PomodoroShortBreakMinutes,
-                PomodoroLongBreakMinutes = PomodoroLongBreakMinutes
+                PomodoroLongBreakMinutes = PomodoroLongBreakMinutes,
+                KeepAwakeDuringFocus = KeepAwakeDuringFocus
             },
             Voice = current.Voice with
             {

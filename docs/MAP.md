@@ -59,6 +59,16 @@ Unutma:
 | Core | `src/Core/Shell/WindowHookPolicy.cs` | Pencere izleyicisinin WinEvent kancaları: hangi tüketici (çentik, dock, bağlam kuralları) hangi bilgiyi ister (`WindowHookNeeds`), buna yetecek en az kanca kümesi (`HooksFor`), olay sınıflandırma ve ucuz ön süzgeç |
 | Platform | `src/Platform/Shell/WindowTracker.cs` + `WindowHookLease.cs` | Kancalar tüketici kiralarının birleşimine göre kurulur/sökülür (`Start(WindowHookNeeds)` kira döner, bırakılınca kancalar çekilir); dock yokken pencere listesi ve başlık kancaları kurulmaz |
 
+## Uyanık tut (Kontrol döşemesi)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/Power/KeepAwakePolicy.cs`, `KeepAwakeController.cs`, `IExecutionStateSetter.cs` | Elle açma + Odak oturumu + `FocusSettings.KeepAwakeDuringFocus` birleşik kararı; yalnız değişince ayarlayıcıya iletir (testli: `tests/Core.Tests/Power/KeepAwakeTests.cs`) |
+| Platform | `src/Platform/Power/ExecutionStateService.cs` | `SetThreadExecutionState`: her etkinleştirme kendi iş parçacığında, bırakınca `ES_CONTINUOUS` ile temizlenip biter; etkin değilken iş parçacığı yok |
+| App | `src/App/Features/Notch/NotchFeature.cs` | Tek denetleyiciyi kurar (bütün monitörler paylaşır), `FocusTimers.Changed` ile besler, `Stop`'ta bırakır |
+| App | `src/App/Features/ControlCenter/` | `ControlCenterViewModel` (`ToggleKeepAwake`, `KeepAwakeStatus`), `ControlCenterPanel.xaml` (`TileKeepAwake`), simge `IconCoffee` |
+
+Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`), bu yüzden elle açık "Uyanık tut" yeniden kurulumda kapanır. Zamanlayıcı ya da yoklama yok.
+
 ## Çentik kartı ve Windows bildirimleri
 | Katman | Dosya | Ne yapılır |
 |---|---|---|

@@ -2,15 +2,16 @@ namespace Koy.Core.Notch;
 
 /// <summary>
 /// Kontrol Merkezi döşemelerinin sırası (<c>AppSettings.ControlCenterLayout</c>). Kayıtlı liste eski, eksik ya da
-/// bozuk olabilir; <see cref="Resolve"/> her zaman bilinen üç döşemeyi tam olarak bir kez içeren bir sıra üretir.
+/// bozuk olabilir; <see cref="Resolve"/> her zaman bilinen döşemeleri tam olarak bir kez içeren bir sıra üretir.
 /// </summary>
 public static class ControlCenterTiles
 {
     public const string WiFi = "wifi";
     public const string Bluetooth = "bluetooth";
     public const string DoNotDisturb = "donotdisturb";
+    public const string KeepAwake = "keepawake";
 
-    public static readonly IReadOnlyList<string> DefaultOrder = [WiFi, Bluetooth, DoNotDisturb];
+    public static readonly IReadOnlyList<string> DefaultOrder = [WiFi, Bluetooth, DoNotDisturb, KeepAwake];
 
     /// <summary>
     /// Kayıtlı sırayı geçerli sıraya çevirir: büyük/küçük harf yok sayılır, bilinmeyenler ve tekrarlar atılır,
