@@ -50,6 +50,8 @@ public static class Program
 
     /// <summary>--lang ile verilen arayüz dili ("en" / "tr"); null ise ayarın varsayılanı.</summary>
     private static string? Language;
+    // --sample-threads: hareket ölçümünde sıcak iş parçacıklarının yığınlarını da örnekle (teşhis).
+    private static bool SampleThreads;
 
     [STAThread]
     public static int Main(string[] args)
@@ -59,6 +61,7 @@ public static class Program
         var themeArg = (Arg(args, "--theme") ?? "dark").ToLowerInvariant();
         var scene = (Arg(args, "--scene") ?? "all").ToLowerInvariant();
         Transparent = args.Contains("--transparent");
+        SampleThreads = args.Contains("--sample-threads");
         if (Arg(args, "--lang") is "en" or "tr")
         {
             Language = Arg(args, "--lang");
@@ -728,6 +731,59 @@ public static class Program
     [System.Runtime.InteropServices.DllImport("kernel32.dll")]
     private static extern nint GetCurrentThread();
 
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern nint OpenThread(uint access, bool inherit, uint threadId);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern bool CloseHandle(nint handle);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern uint GetCurrentThreadId();
+
+    [System.Runtime.InteropServices.DllImport("ntdll.dll")]
+    private static extern int NtQueryInformationThread(nint thread, int infoClass, out nint info, int length, nint returnLength);
+
+    // İş parçacığının başlangıç adresinin modülü (+ofset): hangi DLL'in iş parçacığı olduğunu gösterir.
+    private static string ThreadModule(int id)
+    {
+        var h = OpenThread(0x0040, false, (uint)id);
+        // Açılamıyorsa ölçüm bitmeden kapanmış: çoğunlukla boşta kalınca çıkan JIT arka plan derleyicisi.
+        if (h == 0)
+            return "kapandı";
+        try
+        {
+            if (NtQueryInformationThread(h, 9, out var start, nint.Size, 0) != 0)
+                return "?";
+            foreach (System.Diagnostics.ProcessModule m in System.Diagnostics.Process.GetCurrentProcess().Modules)
+            {
+                var b = m.BaseAddress;
+                if (start >= b && start < b + m.ModuleMemorySize)
+                    return $"{m.ModuleName}+0x{(long)(start - b):X}";
+            }
+            return $"0x{(long)start:X}";
+        }
+        finally
+        {
+            CloseHandle(h);
+        }
+    }
+
+    // İş parçacığı başına döngü sayacı (kimlik → döngü). Ek yükün UI'da mı çizim iş parçacığında mı olduğunu ayırır.
+    private static Dictionary<int, ulong> ThreadCycles()
+    {
+        var map = new Dictionary<int, ulong>();
+        foreach (System.Diagnostics.ProcessThread t in System.Diagnostics.Process.GetCurrentProcess().Threads)
+        {
+            var h = OpenThread(0x0800, false, (uint)t.Id);
+            if (h == 0)
+                continue;
+            if (QueryThreadCycleTime(h, out var c))
+                map[t.Id] = c;
+            CloseHandle(h);
+        }
+        return map;
+    }
+
     /// <summary>
     /// Çentik açılış/kapanış hareketinin işlemci ve bellek ölçümü (<c>--scene grafit-olcum</c> / <c>klasik-olcum</c>): gerçek
     /// NotchWindow ekranın üstünde gösterilir (yazılımla çizim, katmanlı pencere), sahte servislerle Ana sayfaya 12 kez açılıp
@@ -781,11 +837,14 @@ public static class Program
             return Math.Round((CpuMs() - c0) / sw.Elapsed.TotalMilliseconds * 100, 2);
         }
 
+        // İş parçacığı başına döngü (ms): ek yükün UI'da mı, WPF çizim iş parçacığında mı, JIT'te mi olduğunu ayırır.
+        Dictionary<int, double>? threadMs = null;
         (double Ms, double Pct, int Frames) Animate(Action start, NotchSet set, int minMs = 0)
         {
             var frames = 0;
             void Count(object? s, EventArgs e) => frames++;
             System.Windows.Media.CompositionTarget.Rendering += Count;
+            var t0 = threadMs is null ? null : ThreadCycles();
             var c0 = CpuMs();
             var sw = System.Diagnostics.Stopwatch.StartNew();
             start();
@@ -795,6 +854,9 @@ public static class Program
                 Pump(TimeSpan.FromMilliseconds(5));
             var ms = sw.Elapsed.TotalMilliseconds;
             var cpu = CpuMs() - c0;
+            if (t0 is not null && threadMs is not null)
+                foreach (var (id, c) in ThreadCycles())
+                    threadMs[id] = threadMs.GetValueOrDefault(id) + (c - t0.GetValueOrDefault(id)) / cyclesPerMs;
             System.Windows.Media.CompositionTarget.Rendering -= Count;
             return (Math.Round(ms), Math.Round(cpu / ms * 100, 1), frames);
         }
@@ -806,19 +868,28 @@ public static class Program
         var results = new Dictionary<string, object>
         {
             ["look"] = graphite ? "grafit" : "klasik",
+            ["tieredPgo"] = Environment.GetEnvironmentVariable("DOTNET_TieredPGO") is { } pgoEnv ? pgoEnv != "0"
+                : !AppContext.TryGetSwitch("System.Runtime.TieredPGO", out var pgo) || pgo,
             ["cyclesPerMs"] = Math.Round(cyclesPerMs),
             ["refreshHz"] = Math.Round(1000.0 / Math.Max(1, MeasureFrameMs())),
             ["idleCollapsedCpuPct"] = IdlePct(TimeSpan.FromSeconds(5)),
             ["idleCollapsedPrivateMb"] = PrivateMb(),
         };
 
+        // Tur 0 ilk yerleşim. 1–12 "soğuk": sürecin ilk açılışları; katmanlı JIT arka planda WPF ve Koy yöntemlerini yeniden
+        // derliyor (ölçüm 2026-11-29: ilk turlarda tek başına çekirdeğin %20–60'ı). 13–24 "ılık": JIT durulmuş, kalıcı maliyet.
+        const int ColdRounds = 13, WarmRounds = 12;
         var opens = new List<(double Ms, double Pct, int Frames)>();
         var closes = new List<(double Ms, double Pct, int Frames)>();
         var openIdle = new List<double>();
+        var coldThreads = new Dictionary<int, double>();
+        var warmThreads = new Dictionary<int, double>();
         double openMb = 0;
-        for (var i = 0; i < 13; i++)
+        for (var i = 0; i < ColdRounds + WarmRounds; i++)
         {
+            threadMs = i == 0 ? null : i < ColdRounds ? coldThreads : warmThreads;
             opens.Add(Animate(() => set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.Home), set));
+            threadMs = null;
             Pump(TimeSpan.FromMilliseconds(400));
             openIdle.Add(IdlePct(TimeSpan.FromSeconds(2)));
             openMb = Math.Max(openMb, PrivateMb());
@@ -826,28 +897,57 @@ public static class Program
             Pump(TimeSpan.FromMilliseconds(600));
         }
 
-        // İlk tur ısınma (JIT, ilk yerleşim): ortalamaya katılmaz.
-        static object Summary(List<(double Ms, double Pct, int Frames)> list)
+        static Dictionary<string, object> Summary(IEnumerable<(double Ms, double Pct, int Frames)> rounds)
         {
-            var warm = list.Skip(1).ToList();
-            var sorted = warm.Select(x => x.Pct).OrderBy(x => x).ToList();
+            var list = rounds.ToList();
+            var sorted = list.Select(x => x.Pct).OrderBy(x => x).ToList();
             return new Dictionary<string, object>
             {
-                ["meanPct"] = Math.Round(warm.Sum(x => x.Pct * x.Ms) / warm.Sum(x => x.Ms), 1),
+                ["meanPct"] = Math.Round(list.Sum(x => x.Pct * x.Ms) / list.Sum(x => x.Ms), 1),
                 ["medianPct"] = sorted[sorted.Count / 2],
                 ["p90Pct"] = sorted[(int)(sorted.Count * 0.9)],
-                ["medianMs"] = warm.Select(x => x.Ms).OrderBy(x => x).ElementAt(warm.Count / 2),
-                ["meanFps"] = Math.Round(warm.Average(x => x.Frames / (x.Ms / 1000)), 1),
-                ["first"] = new[] { list[0].Ms, list[0].Pct },
+                ["medianMs"] = list.Select(x => x.Ms).OrderBy(x => x).ElementAt(list.Count / 2),
+                ["meanFps"] = Math.Round(list.Average(x => x.Frames / (x.Ms / 1000)), 1),
             };
         }
 
-        results["open"] = Summary(opens);
-        results["close"] = Summary(closes);
+        // Tek çekirdeğin yüzdesi. UI iş parçacığı "ui"; diğerleri başlangıç modülüyle (wpfgfx = WPF çizim, coreclr = JIT ya da GC).
+        var uiId = (int)GetCurrentThreadId();
+        Dictionary<string, object> Threads(Dictionary<int, double> map, List<(double Ms, double Pct, int Frames)> rounds)
+        {
+            var wall = rounds.Sum(x => x.Ms);
+            return map.Where(x => x.Value / wall >= 0.005).OrderByDescending(x => x.Value).Take(5)
+                .ToDictionary(x => x.Key == uiId ? "ui" : ThreadModule(x.Key) + "#" + x.Key, x => (object)Math.Round(x.Value / wall * 100, 1));
+        }
+
+        var cold = opens.Skip(1).Take(ColdRounds - 1).ToList();
+        var warm = opens.Skip(ColdRounds).ToList();
+        results["open"] = Summary(cold);
+        results["close"] = Summary(closes.Skip(1).Take(ColdRounds - 1));
+        results["openWarm"] = Summary(warm);
+        results["closeWarm"] = Summary(closes.Skip(ColdRounds));
+        results["firstOpen"] = new[] { opens[0].Ms, opens[0].Pct };
+        results["openThreadsPct"] = Threads(coldThreads, cold);
+        results["openWarmThreadsPct"] = Threads(warmThreads, warm);
+
+        // Teşhis (--sample-threads): soğuk turlarda en çok harcayan iki UI dışı iş parçacığının yığınları, hareket sürerken 10'ar sn.
+        if (SampleThreads)
+        {
+            var hot = coldThreads.Where(x => x.Key != uiId).OrderByDescending(x => x.Value).Take(2).Select(x => x.Key).ToArray();
+            var win = set.Window;
+            var path = Path.Combine(outDir, (graphite ? "grafit" : "klasik") + "-yigin.txt");
+            var sampler = new Thread(() => File.WriteAllText(path, ThreadSampler.Report(hot, ThreadModule, () => win.IsAnimating))) { IsBackground = true };
+            sampler.Start();
+            while (sampler.IsAlive)
+            {
+                Animate(() => set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.Home), set);
+                Animate(() => set.Vm.Controller.OnClick(), set);
+            }
+        }
 
         // Temel çizgi: açılış/kapanış animasyonu kapalı (anında), aynı süre penceresinde. Açılışın kendi işi (sayfa
-        // servisleri, ilk yerleşim, simgeler) iki görünümde ortaktır; animasyonun payı = ölçülen − temel.
-        var window = (int)opens.Skip(1).Select(x => x.Ms).OrderBy(x => x).ElementAt(opens.Count / 2);
+        // servisleri, ilk yerleşim, simgeler) iki görünümde ortaktır; animasyonun payı = ölçülen − temel. JIT burada ılık.
+        var window = (int)cold.Select(x => x.Ms).OrderBy(x => x).ElementAt(cold.Count / 2);
         Koy.App.Resources.Motion.Refresh(new AppSettings { Appearance = new AppearanceSettings { Motion = new Koy.Core.Settings.MotionSettings { NotchOpenClose = false, TabTransitions = false } } });
         var baseOpens = new List<(double Ms, double Pct, int Frames)>();
         var baseCloses = new List<(double Ms, double Pct, int Frames)>();
@@ -860,11 +960,15 @@ public static class Program
         }
 
         Koy.App.Resources.Motion.Refresh(new AppSettings());
-        results["baselineOpen"] = Summary(baseOpens);
-        results["baselineClose"] = Summary(baseCloses);
-        static double Mean(object summary) => (double)((Dictionary<string, object>)summary)["meanPct"];
-        results["animationOnlyOpenPct"] = Math.Round(Mean(results["open"]) - Mean(results["baselineOpen"]), 1);
-        results["animationOnlyClosePct"] = Math.Round(Mean(results["close"]) - Mean(results["baselineClose"]), 1);
+        var baseOpen = Summary(baseOpens.Skip(1));
+        var baseClose = Summary(baseCloses.Skip(1));
+        results["baselineOpen"] = baseOpen;
+        results["baselineClose"] = baseClose;
+        static double Mean(Dictionary<string, object> summary) => (double)summary["meanPct"];
+        results["animationOnlyOpenPct"] = Math.Round(Mean(Summary(cold)) - Mean(baseOpen), 1);
+        results["animationOnlyClosePct"] = Math.Round(Mean(Summary(closes.Skip(1).Take(ColdRounds - 1))) - Mean(baseClose), 1);
+        results["animationOnlyOpenWarmPct"] = Math.Round(Mean(Summary(warm)) - Mean(baseOpen), 1);
+        results["animationOnlyCloseWarmPct"] = Math.Round(Mean(Summary(closes.Skip(ColdRounds))) - Mean(baseClose), 1);
         results["openIdleCpuPct"] = Math.Round(openIdle.Skip(1).Average(), 2);
         results["openPrivateMbMax"] = openMb;
         Pump(TimeSpan.FromSeconds(3));

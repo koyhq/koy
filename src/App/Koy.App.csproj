@@ -13,7 +13,10 @@
     <!-- Bellek: masaüstü uygulaması için en hafif GC ayarları. Değiştirmeden önce ölç (AGENTS.md). -->
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
-    <TieredPGO>true</TieredPGO>
+    <!-- Profil güdümlü katmanlı JIT kapalı. Açıkken her sıcak yöntem fazladan bir "ölçümlü" katmandan geçer: sürecin ilk
+         ~15 çentik açılışında arka plan JIT iş parçacığı tek başına çekirdeğin %20–60'ını yedi ve açılış hareketi bütçeyi
+         aştı; kapalıyken ılık açılış maliyeti değişmedi, bellek ~4 MB düştü (ölçüm 2026-11-29, docs/MEMORY.md). -->
+    <TieredPGO>false</TieredPGO>
 
     <!-- Paket boyutu: self-contained yayında WPF ve paketlerin 12 ek dil klasörü (~7,5 MB, ~144 dosya) taşınmasın.
          Koy'un arayüzü yalnız İngilizce ve Türkçe; başka dil eklenirse buraya da eklenir. -->

@@ -292,7 +292,7 @@ Sürümler release-please ile otomatiktir, elle etiket atılmaz. Ayrıntı: `CON
 | App | `src/App/Features/Notch/NotchLook.cs` | Kalıtılan `NotchLook.IsGraphite` / `NotchLook.Depth` (Windows 11'de ışık + gölge çizgisi); `NotchTile`: sayfa kartı (klasikte düz Border, Grafit'te kabarık karo). Yeni çentik kartı `notch:NotchTile` ile yazılır |
 | App | `NotchWindow.xaml(.cs)` | Grafit hareketi (`ConfigureGraphite`, `OnGraphiteStateChanged`, `AnimateBubble`), kabarcık (`ActivityBubble`), içe gömük sekme oyukları; `NotchShape` kenar ışığı |
 | App | `Home/HomePanel.xaml`, `Music/MusicViewModel.cs` (`CoverLeakBrush`) | Müzik karosu: kapak renginden durgun radyal sızıntı (akan lekeler Grafit'te çizilmez) |
-| Araç | `tools/Koy.UiSnapshots` `--scene grafit` (klasik / grafit / win10 karşılaştırma), `--scene grafit-olcum` / `klasik-olcum` (aç/kapa CPU ve bellek, temel çizgiyle) | Görsel kanıt ve ölçüm |
+| Araç | `tools/Koy.UiSnapshots` `--scene grafit` (klasik / grafit / win10 karşılaştırma), `--scene grafit-olcum` / `klasik-olcum` (aç/kapa CPU ve bellek, temel çizgiyle; soğuk = ilk 12 açılış, ılık = JIT sonrası 12; iş parçacığı payı; `--sample-threads` sıcak iş parçacıklarının yığını, `ThreadSampler.cs`) | Görsel kanıt ve ölçüm. Araç uygulamanın TieredPGO/GC ayarlarını taşır: `Koy.App.csproj` değişirse araçta da değiştir |
 
 Unutma: bayrak kapalıyken eski çentik piksel piksel aynı kalmalı (`--scene centik` öncesi/sonrası karşılaştırması). DropShadowEffect / BlurEffect yok.
 

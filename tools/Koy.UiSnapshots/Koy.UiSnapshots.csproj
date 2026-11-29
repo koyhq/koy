@@ -7,6 +7,11 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>Koy.UiSnapshots</RootNamespace>
     <AssemblyName>Koy.UiSnapshots</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Hareket ölçümü (grafit-olcum / klasik-olcum) uygulamanın çalışma zamanı ayarlarıyla yapılsın: src/App/Koy.App.csproj ile aynı. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\App\Koy.App.csproj" />
