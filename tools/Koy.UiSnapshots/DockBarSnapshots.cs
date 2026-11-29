@@ -591,7 +591,7 @@ internal static class DockBarSnapshots
         return entries;
     }
 
-    private static void Pump()
+    internal static void Pump()
     {
         for (var i = 0; i < 3; i++)
         {

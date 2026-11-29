@@ -1,0 +1,89 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:notch="clr-namespace:Koy.App.Features.Notch">
+
+    <!-- 0.3 Grafit Ada dock parçaları (yüzen ada ve tam genişlik şerit ortak). Renkler DockGraphiteResources'tan
+         (KoyDockGraphite*); derinlik (1 px ışık, 2 px düz gölge çizgisi) NotchTile ile, efekt ve bulanıklık yok. -->
+
+    <!-- Çerçevesiz düğme: yalnız içerik. Basılı hâl ve yükselme içerikteki dönüşümden gelir. -->
+    <Style x:Key="DockGraphiteButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Focusable" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent">
+                        <ContentPresenter x:Name="content" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="content" Property="Opacity" Value="0.8"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Grup karosu: D2'de kabarık #1C1B1E, D1'de görünmez (simgeler doğrudan adada). Kalınlık ve köşe Graphite'tan. -->
+    <Style x:Key="DockGraphiteKaroStyle" TargetType="notch:NotchTile">
+        <Setter Property="Background" Value="{DynamicResource KoyDockGraphiteTile}"/>
+        <Setter Property="CornerRadius" Value="{Binding Graphite.TileCorner}"/>
+        <Setter Property="Padding" Value="{Binding Graphite.TilePadding}"/>
+        <Setter Property="Height" Value="{Binding Graphite.TileThickness}"/>
+        <Setter Property="Margin" Value="{Binding Graphite.GroupMargin}"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                <Setter Property="Height" Value="Auto"/>
+                <Setter Property="Width" Value="{Binding Graphite.TileThickness}"/>
+                <Setter Property="VerticalAlignment" Value="Stretch"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Graphite.UsesTiles}" Value="False">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="notch:NotchLook.Depth" Value="False"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- D1 grup ayırıcısı: içe gömük oyuk (koyu çizgi + sağında 1 px ışık). D2'de yok. -->
+    <Style x:Key="DockGraphiteWellStyle" TargetType="Border">
+        <Setter Property="Width" Value="2"/>
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Background" Value="{DynamicResource KoyDockGraphiteWell}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KoyDockGraphiteWellLight}"/>
+        <Setter Property="BorderThickness" Value="0,0,1,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="Visibility" Value="Collapsed"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Graphite.UsesTiles}" Value="False">
+                <Setter Property="Visibility" Value="Visible"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                <Setter Property="Width" Value="28"/>
+                <Setter Property="Height" Value="2"/>
+                <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- Tam genişlikte yan sütunlar eşit (uygulamalar ekranın tam ortasında); sola/sağa hizada serbest. -->
+    <Style x:Key="DockGraphiteSideColumnStyle" TargetType="ColumnDefinition">
+        <Setter Property="SharedSizeGroup" Value="DockGraphiteSide"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding StripAlignment}" Value="Left">
+                <Setter Property="SharedSizeGroup" Value="{x:Null}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding StripAlignment}" Value="Right">
+                <Setter Property="SharedSizeGroup" Value="{x:Null}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

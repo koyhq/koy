@@ -19,6 +19,26 @@ public partial class DockItemsStrip : UserControl
     {
         _reorder = new DockReorderHelper(() => ViewModel);
         InitializeComponent();
+        DataContextChanged += (_, _) => SelectTemplates();
+    }
+
+    // Grafit açıkken uygulama simgeleri Grafit şablonuyla çizilir; klasör ve ek öğeler (null dönünce) türlerine göre
+    // bugünkü şablonlarla kalır. Bayrak kapalıyken seçici hiç takılmaz: şerit bugünkü gibi çizilir.
+    private void SelectTemplates()
+    {
+        var graphite = ViewModel?.Graphite.IsEnabled == true;
+        if (graphite == (DockItemsList.ItemTemplateSelector is GraphiteSelector))
+            return;
+
+        DockItemsList.ItemTemplateSelector = graphite
+            ? new GraphiteSelector((DataTemplate)DockItemsList.Resources["GraphiteItemTemplate"])
+            : null;
+    }
+
+    private sealed class GraphiteSelector(DataTemplate item) : DataTemplateSelector
+    {
+        public override DataTemplate? SelectTemplate(object item1, DependencyObject container) =>
+            item1 is DockItemViewModel ? item : null;
     }
 
     private void OnItemLeftDown(object sender, MouseButtonEventArgs e) => _reorder.OnMouseDown(sender, e);
@@ -48,6 +68,8 @@ public partial class DockItemsStrip : UserControl
             }
 
             ViewModel?.ClosePreviewNow();
+            // Grafit: kapalı uygulama açılırken simge bir kez zıplar.
+            ViewModel?.Graphite.OnLaunch(item.GraphiteMotion, item.Model.IsRunning);
             item.ClickCommand.Execute(null);
         }
     }
@@ -159,11 +181,15 @@ public partial class DockItemsStrip : UserControl
             {
                 ViewModel.OnItemMouseEnter(item, element);
             }
+
+            ViewModel.Graphite.OnHover(entry.GraphiteMotion, entry.Title, element);
         }
     }
 
     private void OnItemMouseLeave(object sender, MouseEventArgs e)
     {
+        if (sender is FrameworkElement { DataContext: DockEntryViewModel entry })
+            ViewModel?.Graphite.OnHoverEnd(entry.GraphiteMotion);
         _reorder.OnMouseLeave();
         ViewModel?.OnItemMouseLeave();
         ViewModel?.OnHoverEnded();

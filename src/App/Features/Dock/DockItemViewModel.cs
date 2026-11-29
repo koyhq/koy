@@ -35,6 +35,9 @@ public abstract partial class DockEntryViewModel : ObservableObject
     [ObservableProperty]
     private int _dragZ;
 
+    /// <summary>Grafit görünümünde yükselme, zıplama, gösterge ve etkin hap hareketi (bayrak kapalıyken hiç adım atılmaz).</summary>
+    public DockGraphiteMotion GraphiteMotion { get; } = new();
+
     protected Spring ScaleSpring { get; } = new(1.0) { Stiffness = 320, Damping = 26 };
 
     // Basma ilerlemesi (0 bırakılmış, 1 basılı): hover ölçeğinden ayrı yay. Hafif sönümlü: bırakınca küçük bir geri sıçrama.

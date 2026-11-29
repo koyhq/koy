@@ -180,6 +180,19 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
     };
     public Thickness FullWidthPadding => IsVertical ? new Thickness(0, 12, 0, 12) : new Thickness(12, 0, 12, 0);
 
+    /// <summary>0.3 Grafit Ada görünümü (önizleme bayrağı); kapalıyken bugünkü kapsül ve çubuk çizilir. Mantık alt modelde.</summary>
+    public DockGraphiteViewModel Graphite { get; }
+
+    /// <summary>Yay hareketi sürüyor (kare döngüsü bağlı). UiSnapshots ölçüm sahnesi bekler.</summary>
+    public bool IsAnimating => _isAnimating;
+
+    /// <summary>Alt modellerin (Grafit hareketi) kare döngüsünü başlatması.</summary>
+    internal void RequestAnimation()
+    {
+        _isAnimating = true;
+        AnimationNeeded?.Invoke(this, EventArgs.Empty);
+    }
+
     [ObservableProperty]
     private double _opacity = 1.0;
 
@@ -757,6 +770,7 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             _trayService.IconsChanged += OnTrayIconsChanged;
         }
 
+        Graphite = new DockGraphiteViewModel(this, settings.Dock, DockGraphiteResources.OsBuild);
         SyncVisibleTrayIcons();
         UpdateItems();
     }
@@ -1302,7 +1316,9 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             _settings.Dock.Edge,
             _settings.Dock.LengthPercent,
             _settings.Dock.EdgeOffsetDip,
-            _settings.Dock.InnerPaddingDip);
+            _settings.Dock.InnerPaddingDip,
+            DockGraphite.FullWidthHeight(_settings.Dock),
+            DockGraphite.SnappedHeight(_settings.Dock));
 
         resolved = StabilizeSnap(resolved);
 
@@ -1311,7 +1327,8 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             resolved, Edge, EffectiveProximity,
             _settings.Dock.HideInFullscreen, _settings.Dock.HiddenEdgeLine, _settings.Dock.EdgeOffsetDip,
             _isForegroundWindowFullscreen, _isMouseAtBottomEdge,
-            _visibilityController?.IsVisible));
+            _visibilityController?.IsVisible,
+            Graphite.SnappedHeightDip));
 
         IsFullWidthMode = resolved.IsFullWidth;
         IsSnapped = resolved.IsSnapped;
@@ -1765,6 +1782,9 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             if (item.StepPress(deltaSeconds))
                 scaleMoving = true;
         }
+
+        if (Graphite.Step(deltaSeconds))
+            scaleMoving = true;
 
         if (!txMoving && !tyMoving && !oMoving && !scaleMoving)
         {
@@ -2332,5 +2352,6 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
 
         _trayCloseTimer?.Stop();
         _trayClearTimer?.Stop();
+        Graphite.Dispose();
     }
 }

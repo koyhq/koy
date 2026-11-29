@@ -296,6 +296,21 @@ Sürümler release-please ile otomatiktir, elle etiket atılmaz. Ayrıntı: `CON
 
 Unutma: bayrak kapalıyken eski çentik piksel piksel aynı kalmalı (`--scene centik` öncesi/sonrası karşılaştırması). DropShadowEffect / BlurEffect yok.
 
+## 0.3 Grafit Ada dock (önizleme bayrağı, varsayılan kapalı)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/Dock/DockGraphite.cs` | Kararlar: tam genişlik 44 DIP, yapışık ada 60 DIP (`SnappedHeight`; "Yer ayır" payı), hover 5 DIP, tek zıplama (540 ms, `CubicBezier`), nokta 5 → çizgi 16, etiket zamanlaması, yay sertlikleri, 60 fps sınırı, `Applies` (dikey tam genişlik Grafit değil), Windows 10'da düz renk. Test: `tests/Core.Tests/Dock/DockGraphiteTests.cs` |
+| Core | `src/Core/Settings/SettingsSections.cs` (`DockSettings.GraphiteDesign`, `GraphiteTiles`), `DockSettingsMatrix.cs`, `DockSettingsDiff.cs` | Bayrak ve "Grup karoları"; bayrak değişince AppBar da uzlaştırılır (tam genişlik kalınlığı ve ayrılan şerit değişir) |
+| Core | `src/Core/Dock/DockPositionResolver.cs` (`fullWidthHeightDip`, `snappedHeightDip`), `DockPresentationPolicy.cs` (`DockPresentationInput.SnappedHeightDip`) | Grafit'te tam genişlik ve yapışık ada kalınlığı, gizlenince kayma mesafesi; parametreler verilmezse bugünkü davranış |
+| App | `src/App/Features/Dock/DockGraphiteViewModel.cs` | `DockViewModel`'in alt modeli (`DockViewModel.Graphite`): görünürlük (`ShowIsland` / `ShowBar` / `ShowClassic*`), hover, açılış, etiket, kare adımı. Yeni Grafit mantığı buraya, `DockViewModel` büyütülmez |
+| App | `src/App/Features/Dock/DockGraphiteMotion.cs` | Her simgenin yükselme, zıplama, gösterge ve etkin hap yayları (`DockItemViewModel.GraphiteMotion`) |
+| App | `DockGraphiteIsland.xaml`, `DockGraphiteBar.xaml`, `DockGraphiteLabel.cs`, `DockGraphiteStyles.xaml`, `DockGraphiteResources.cs` | Yüzen ada, tam genişlik şerit, etiket Popup'ı, şablonlar, renkler (pencere kaynaklarına). Hepsi yalnız bayrak açıkken `DockWindow.ApplyGraphite` ile eklenir |
+| App | `DockItemsStrip.xaml(.cs)`, `Tray/TrayButton`, `Recents/RecentsButton` | Anahtarlı Grafit öğe şablonu (seçici yalnız bayrakla takılır), düğmelerde `IsGraphite` |
+| App | `Settings/Pages/SubPages/DockAppearanceSubPage.xaml`, `KoyWindowViewModel.cs` | Koy › Dock › Görünüm'de "0.3 görünümü (önizleme)" ve "Grup karoları" |
+| Araç | `tools/Koy.UiSnapshots` `--scene dock-grafit` (D2 / D1 × yüzen / yer ayır / tam, hover, zıplama, çizgi, hap, müziksiz, Win10), `--scene dock-grafit-olcum` / `dock-klasik-olcum` (`DockMotionMeasure.cs`: gerçek DockWindow, hover ve zıplama CPU'su, bellek) | Görsel kanıt ve ölçüm |
+
+Unutma: bayrak kapalıyken eski dock piksel piksel aynı kalmalı (`--scene dockbar`, `dockmat`, `dock`, `dock-surukle`, `klasor-tam`, `dock-sistem`, `taskbar`, `pil`, `sitedock` öncesi / sonrası; saat içeren sahneler aynı dakikada çizilmeli).
+
 ## Malzeme (Katı / Buzlu / Cam) ve okunabilirlik koruması
 | Katman | Dosya | Ne yapılır |
 |---|---|---|

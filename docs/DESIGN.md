@@ -79,6 +79,18 @@ Koy penceresi, sihirbaz ve sağ alt menü renk, ölçü ve hareketi koda gömmez
   - Sürükleme: sürüklenen simge için yer açılır. Bir dosya uygulamanın üstüne bırakılınca o uygulamayla açılır.
   - Büyütme efekti isteğe bağlıdır, varsayılan olarak kapalıdır.
 
+### 0.3 Grafit Ada (önizleme, Koy › Dock › Görünüm › "0.3 görünümü", varsayılan kapalı)
+Kaynak: `docs/design/source-03/DockKarolu.dc.html` (D2), `DockTekAda.dc.html` (D1), `DockTamGenislik.dc.html` (tam genişlik). Bayrak kapalıyken yukarıdaki dock ve tam genişlikteki Windows görev çubuğu düzeni aynen kalır; Grafit görünümleri pencerede hiç oluşturulmaz. Bayrak açıkken:
+- **Ada:** #131214, yüzen 60 DIP, kenardan 10 DIP; altında 2 DIP düz gölge çizgisi (pencerenin içinde kalır). Yüzen ada dört kenarda Grafit'tir.
+- **Yapışık ada ("Yer ayır" varsayılanı ve "Aşağı yapış"ta pencere yaklaşınca):** ada küçülmeden (60 DIP) kenara iner, kenar köşeleri düzleşir; "Yer ayır" çalışma alanından 60 DIP ayırır, büyütülmüş pencere tam adanın üstünde biter, arada boşluk kalmaz (bugünkü kapsül 46 DIP'e incelir). Karolar ve simgeler yapışınca ölçü değiştirmez.
+- **Grup karoları (Koy › Dock › Görünüm, varsayılan açık = D2):** her grup (Başlat, uygulamalar, klasörler, sağ bölüm) kabarık #1C1B1E karoda: üstte 1 px ışık, altta 2 px gölge çizgisi; karo üstündeki düğmeler #2A2729. Kapalıyken (D1) simgeler doğrudan adada, gruplar oyuk çizgiyle ayrılır.
+- **Hover:** simge ekranın ortasına doğru 5 DIP yükselir (kritik sönümlü yay, ~260 ms, geri sekme yok) ve üstünde kabarık etiket çıkar (60 ms gecikme, 120 ms solma, 4 DIP aşağıdan kayma; ayrı Popup). Hover büyütmesi ayarı açıksa büyütme de yükselmeyle birlikte çalışır.
+- **Açılış:** kapalı uygulamaya tıklanınca tek zıplama (540 ms, tepe 14 DIP sürenin %42'sinde; tasarımın cubic-bezier anahtar kareleri). Çalışan uygulamanın 5 DIP noktası etkin olunca 16 DIP çizgiye uzar (~380 ms). Hareket azaltmada zıplama yok, geçişler anında.
+- **Tam genişlik (yatay kenar):** 44 DIP şerit (bugünkü 48). Solda Başlat ve müzik (kapak rengi sızar; tıklayınca çentikte açılır), ortada uygulamalar (hiza ayarı geçerli; etkin uygulama adıyla kabarık hap, ad en çok 110 DIP), sağda yalnız tepsi oku ve Koy. Saat, pil, ağ, hava ve bildirim çentiktedir: Windows görev çubuğu düzenindeki sistem alanı Grafit'te kurulmaz. Dikey kenarda tam genişlik Grafit'e geçmez (tasarımı yok), bugünkü çubuk kalır.
+- **Hareket:** bütün yaylar kritik sönümlü, animasyonda en çok 60 kare/sn (yazılımla çizimde maliyet kare sayısıyla orantılı), hareket bitince kare döngüsü çözülür (AGENTS #6).
+- Windows 10'da ışık, gölge çizgisi ve kapak sızıntısı yok (düz renk). DropShadowEffect / BlurEffect yok.
+- **Henüz yok:** tam genişlikte taşma için `+N` açılır kutusu (şerit bugünkü küçülme / kırpmayla sığar); dikey adada gösterge yine altta; etiketin konumu 125 / 150 % ölçekte denenmedi.
+
 ## Çentik
 - **Boşta:** 236×34 px. Solda saat, sağda pil görünür. Bir zamanlayıcı (Pomodoro, sayaç, kronometre) çalışırken pil ve Wi-Fi / Bluetooth simgelerinin yerine kalan süre ("18:24", Odak rengiyle) yazılır; saniyede bir güncellenir, animasyonu yoktur.
 - **Boşta, halka modu (Ayarlar › Çentik › Boştayken › Halka ve gün; onaylı kaynak: `CamDurumlar.dc.html`):** solda 18 px pil halkası (kalınlık 2,5, iz beyaz %28, dolu kısım `#4ADE80`, ≤%20 ve şarjda değilken `#FB7185`) ve yanında yüzde, şarjda küçük şimşek; sağda kısa gün ve saat ("Sal 19:21"). Peek'te (300×38) saatin yanına soluk "· 17 Kas" ve Wi-Fi / Bluetooth simgeleri gelir; kapalıyken simge yoktur. Pilsiz kasada yalnız gün ve saat ortada; zamanlayıcı çalışırken süre halkanın yerine yazılır.

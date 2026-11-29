@@ -41,6 +41,8 @@ public static class DockSettingsMatrix
         [nameof(DockSettings.WindowMonitorScope)] = DockSettingScope.Both,
         [nameof(DockSettings.NewTrayIconVisibility)] = DockSettingScope.Both,
         [nameof(DockSettings.TrayAppVisibility)] = DockSettingScope.Both,
+        [nameof(DockSettings.GraphiteDesign)] = DockSettingScope.Both,
+        [nameof(DockSettings.GraphiteTiles)] = DockSettingScope.Both,
 
         // Yalnız tam genişlik: Windows 11 görev çubuğu ayarları
         [nameof(DockSettings.IconAlignment)] = DockSettingScope.FullWidthOnly,

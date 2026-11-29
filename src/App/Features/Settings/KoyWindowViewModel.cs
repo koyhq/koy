@@ -735,6 +735,14 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool _dockHoverMagnify = true;
 
+    /// <summary>0.3 Grafit Ada dock görünümü (önizleme, varsayılan kapalı).</summary>
+    [ObservableProperty]
+    private bool _dockGraphiteDesign;
+
+    /// <summary>Grafit'te "Grup karoları" (açık D2, kapalı D1 tek ada).</summary>
+    [ObservableProperty]
+    private bool _dockGraphiteTiles = true;
+
     [ObservableProperty]
     private DockIndicatorStyle _dockIndicatorStyle;
 
@@ -1300,6 +1308,8 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             DockHideInFullscreen = s.Dock.HideInFullscreen;
             DockEdgeReveal = s.Dock.EdgeReveal;
             DockHoverMagnify = s.Dock.HoverMagnify;
+            DockGraphiteDesign = s.Dock.GraphiteDesign;
+            DockGraphiteTiles = s.Dock.GraphiteTiles;
             DockShowStartButton = s.Dock.ShowStartButton;
             DockStartIcon = s.Dock.StartIcon;
             DockStartIconPath = s.Dock.StartIconPath ?? "";
@@ -1752,6 +1762,8 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 HideInFullscreen = DockHideInFullscreen,
                 EdgeReveal = DockEdgeReveal,
                 HoverMagnify = DockHoverMagnify,
+                GraphiteDesign = DockGraphiteDesign,
+                GraphiteTiles = DockGraphiteTiles,
                 ShowStartButton = DockShowStartButton,
                 StartIcon = DockStartIcon,
                 StartIconPath = DockStartIconPath,

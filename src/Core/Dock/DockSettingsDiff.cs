@@ -28,7 +28,9 @@ public readonly record struct DockSettingsDiff(
                      || WindowsTaskbarPolicy.ShouldHide(before.Dock) != WindowsTaskbarPolicy.ShouldHide(after.Dock)
                      || before.Dock.Edge != after.Dock.Edge
                      || before.Dock.LengthPercent != after.Dock.LengthPercent
-                     || before.Dock.EdgeOffsetDip != after.Dock.EdgeOffsetDip;
+                     || before.Dock.EdgeOffsetDip != after.Dock.EdgeOffsetDip
+                     // Grafit tam genişlik 44 DIP (bugünkü 48): ayrılan şerit yeniden hesaplanır.
+                     || before.Dock.GraphiteDesign != after.Dock.GraphiteDesign;
 
         // Tam genişlik stili görev çubuğunu ayardan bağımsız gizler: stil değişimi de görev çubuğunu uzlaştırır.
         var taskbar = WindowsTaskbarPolicy.ShouldHide(before.Dock) != WindowsTaskbarPolicy.ShouldHide(after.Dock);

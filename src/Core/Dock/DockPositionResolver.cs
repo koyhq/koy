@@ -74,8 +74,12 @@ public static class DockPositionResolver
         DockEdge edge = DockEdge.Bottom,
         int lengthPercent = DockLayoutLimits.DefaultLengthPercent,
         double edgeOffsetDip = DockLayoutLimits.DefaultEdgeOffsetDip,
-        double innerPaddingDip = DockLayoutLimits.DefaultInnerPaddingDip)
+        double innerPaddingDip = DockLayoutLimits.DefaultInnerPaddingDip,
+        double fullWidthHeightDip = FullWidthHeightDip,
+        double snappedHeightDip = SnappedHeightDip)
     {
+        // Yapışık kalınlık: bugünkü kapsül 46 DIP, Grafit ada 60 (DockGraphite.SnappedHeight; ada küçülmez, yalnız kenara iner).
+        var snapHeight = snappedHeightDip > 0 ? snappedHeightDip : SnappedHeightDip;
         if (!Enum.IsDefined(edge)) edge = DockEdge.Bottom;
         lengthPercent = DockLayoutLimits.ClampLengthPercent(lengthPercent);
         edgeOffsetDip = DockLayoutLimits.ClampEdgeOffsetDip(edgeOffsetDip);
@@ -139,14 +143,16 @@ public static class DockPositionResolver
         // Tam Genişlik Modu (M6.3 / DESIGN.md)
         if (dockStyle == DockStyleMode.FullWidth)
         {
+            // Kalınlık: bugünkü 48 DIP, Grafit önizlemesinde 44 (DockGraphite.FullWidthHeight).
+            var barHeight = fullWidthHeightDip > 0 ? fullWidthHeightDip : FullWidthHeightDip;
             var monitorWorkArea = new DockRectDip(monitorLeft, monitorTop, monitorWidth, monitorHeight);
-            var layout = DockLayoutMath.Compute(edge, lengthPercent, edgeOffsetDip, innerPaddingDip, FullWidthHeightDip, monitorWorkArea);
+            var layout = DockLayoutMath.Compute(edge, lengthPercent, edgeOffsetDip, innerPaddingDip, barHeight, monitorWorkArea);
             var outer = layout.Outer;
-            var reservedHeight = proximityMode == DockProximityMode.ReserveSpace ? (int)FullWidthHeightDip : 0;
+            var reservedHeight = proximityMode == DockProximityMode.ReserveSpace ? (int)barHeight : 0;
 
             if (isWindowFullscreen && hideInFullscreen)
             {
-                var (tx, ty) = Translation(true, FullWidthHeightDip, edgeOffsetDip);
+                var (tx, ty) = Translation(true, barHeight, edgeOffsetDip);
                 return new DockResolvedState(
                     LeftDip: outer.Left,
                     TopDip: outer.Top,
@@ -169,7 +175,7 @@ public static class DockPositionResolver
             if (isWindowMaximized && hideInFullscreen && proximityMode != DockProximityMode.ReserveSpace)
             {
                 var isHovered = (edgeRevealEnabled && isMouseAtBottomEdge) || isMouseOverDock;
-                var (tx, ty) = Translation(!isHovered, FullWidthHeightDip, edgeOffsetDip);
+                var (tx, ty) = Translation(!isHovered, barHeight, edgeOffsetDip);
                 return new DockResolvedState(
                     LeftDip: outer.Left,
                     TopDip: outer.Top,
@@ -196,7 +202,7 @@ public static class DockPositionResolver
                     if (windowIntersects)
                     {
                         var isHovered = isMouseAtBottomEdge || isMouseOverDock;
-                        var (tx, ty) = Translation(!isHovered, FullWidthHeightDip, edgeOffsetDip);
+                        var (tx, ty) = Translation(!isHovered, barHeight, edgeOffsetDip);
                         return new DockResolvedState(
                             LeftDip: outer.Left,
                             TopDip: outer.Top,
@@ -240,7 +246,7 @@ public static class DockPositionResolver
                 case DockProximityMode.AlwaysHidden:
                 {
                     var isHovered = isMouseAtBottomEdge || isMouseOverDock;
-                    var (tx, ty) = Translation(!isHovered, FullWidthHeightDip, edgeOffsetDip);
+                    var (tx, ty) = Translation(!isHovered, barHeight, edgeOffsetDip);
                     return new DockResolvedState(
                         LeftDip: outer.Left,
                         TopDip: outer.Top,
@@ -284,7 +290,7 @@ public static class DockPositionResolver
         // Yüzen Kapsül Modu (FloatingCapsule)
         DockRectDip ComputeCapsuleRect(bool isSnapped)
         {
-            var thickness = isSnapped ? SnappedHeightDip : FloatingHeightDip;
+            var thickness = isSnapped ? snapHeight : FloatingHeightDip;
             var offset = isSnapped ? edgeOffsetDip : (FloatingBottomMarginDip + edgeOffsetDip);
             var capsuleLength = Math.Max(contentWidthDip > 0 ? contentWidthDip : 520.0, 160.0);
 
@@ -430,7 +436,7 @@ public static class DockPositionResolver
                     IsHandleVisible: false,
                     IsHidden: false,
                     IsFullWidth: false,
-                    AppBarReservedHeightDip: (int)SnappedHeightDip,
+                    AppBarReservedHeightDip: (int)snapHeight,
                     TranslationX: 0);
             }
 

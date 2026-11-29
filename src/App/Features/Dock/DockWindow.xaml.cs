@@ -15,6 +15,7 @@ public partial class DockWindow : Window
     public DockViewModel? ViewModel => DataContext as DockViewModel;
     private bool _isRenderingHooked;
     private TimeSpan _lastRenderTime;
+    private double _pendingDt;
     private DisplayMonitor? _targetMonitor;
 
     public DisplayMonitor? TargetMonitor => _targetMonitor;
@@ -23,8 +24,8 @@ public partial class DockWindow : Window
     public double ActualThickness => IsVertical ? ActualWidth : ActualHeight;
 
     /// <summary>
-    /// Çalışma alanından ayrılacak kalınlık (kenar boşluğu hariç): Tam genişlik için FullWidthHeightDip (48), Yer ayır
-    /// kapsülü için SnappedHeightDip (46); diğer kiplerde pencerenin kendi ölçüsü.
+    /// Çalışma alanından ayrılacak kalınlık (kenar boşluğu hariç): Tam genişlik için FullWidthHeightDip (48; Grafit 44), Yer
+    /// ayır kapsülü için SnappedHeightDip (46; Grafit ada 60); diğer kiplerde pencerenin kendi ölçüsü.
     /// DIP olarak döner; kenar boşluğu (EdgeOffsetDip) ve piksele çevirme tek kuralla AppBarMath.ReservedPixels'te toplanır
     /// (pencere yerleşimiyle aynı yuvarlama).
     /// </summary>
@@ -33,9 +34,9 @@ public partial class DockWindow : Window
         get
         {
             if (ViewModel?.IsFullWidthMode == true)
-                return DockPositionResolver.FullWidthHeightDip;
+                return ViewModel.Graphite.FullWidthHeightDip;
             if (ViewModel?.EffectiveProximity == DockProximityMode.ReserveSpace)
-                return DockPositionResolver.SnappedHeightDip;
+                return ViewModel.Graphite.SnappedHeightDip;
             if (IsVertical)
                 return ActualWidth > 0 ? ActualWidth : 70;
             return ActualHeight > 0 ? ActualHeight : 70;
@@ -148,6 +149,7 @@ public partial class DockWindow : Window
 
         StopRendering();
         DataContext = viewModel;
+        ApplyGraphite(viewModel);
         ApplyTaskbarTheme(viewModel);
         viewModel.AnimationNeeded += OnAnimationNeeded;
         viewModel.AnimationStopped += OnAnimationStopped;
@@ -167,6 +169,56 @@ public partial class DockWindow : Window
     {
         viewModel ??= ViewModel;
         TaskbarThemeResources.Apply(Resources, viewModel?.Taskbar.IsActive == true);
+        // Grafit renkleri tema gölgelemesinden sonra: bayrak kapalıyken yazılanlar silinir, hiçbir şey eklenmez.
+        DockGraphiteResources.Apply(Resources, viewModel?.Graphite.IsEnabled == true, viewModel?.Graphite.UsesTiles ?? true);
+    }
+
+    private DockGraphiteIsland? _graphiteIsland;
+    private DockGraphiteBar? _graphiteBar;
+    private System.Windows.Controls.Primitives.Popup? _graphiteLabel;
+
+    /// <summary>
+    /// 0.3 Grafit görünümleri yalnız bayrak açıkken oluşturulur (kapalıyken pencerede hiç yoktur, bellek ve çizim aynen
+    /// bugünkü). Bayrak kapanırsa (ViewModel yeniden kurulur) kaldırılır.
+    /// </summary>
+    private void ApplyGraphite(DockViewModel? viewModel)
+    {
+        if (viewModel?.Graphite.IsEnabled != true)
+        {
+            if (_graphiteIsland is not null)
+                DockBody.Children.Remove(_graphiteIsland);
+            if (_graphiteBar is not null)
+                DockBody.Children.Remove(_graphiteBar);
+            if (_graphiteLabel is not null)
+            {
+                _graphiteLabel.IsOpen = false;
+                DockBody.Children.Remove(_graphiteLabel);
+            }
+            _graphiteIsland = null;
+            _graphiteBar = null;
+            _graphiteLabel = null;
+            return;
+        }
+
+        if (_graphiteIsland is null)
+        {
+            _graphiteIsland = new DockGraphiteIsland();
+            _graphiteIsland.SetBinding(VisibilityProperty, new System.Windows.Data.Binding("Graphite.ShowIsland") { Converter = DockConverters.BoolToVisibilityConverter });
+            DockBody.Children.Add(_graphiteIsland);
+        }
+
+        if (_graphiteBar is null)
+        {
+            _graphiteBar = new DockGraphiteBar();
+            _graphiteBar.SetBinding(VisibilityProperty, new System.Windows.Data.Binding("Graphite.ShowBar") { Converter = DockConverters.BoolToVisibilityConverter });
+            DockBody.Children.Add(_graphiteBar);
+        }
+
+        if (_graphiteLabel is null)
+        {
+            _graphiteLabel = DockGraphiteLabel.Create(this);
+            DockBody.Children.Add(_graphiteLabel);
+        }
     }
 
     private void OnThemeApplied() => ApplyTaskbarTheme();
@@ -181,6 +233,12 @@ public partial class DockWindow : Window
             ViewModel.AnimationStopped += OnAnimationStopped;
             ViewModel.RequestReposition += OnRequestReposition;
             ViewModel.SetMonitor(_targetMonitor);
+            // Bayrak kapalıyken ilk açılış bugünkü gibi (renk gölgelemesi yalnız SetViewModel ve tema değişiminde).
+            if (ViewModel.Graphite.IsEnabled)
+            {
+                ApplyGraphite(ViewModel);
+                ApplyTaskbarTheme(ViewModel);
+            }
         }
 
         Reposition(_targetMonitor);
@@ -216,6 +274,8 @@ public partial class DockWindow : Window
         var capsuleMargin = (ViewModel?.IsSnapped == true) ? edgeOffset : (DockPositionResolver.FloatingBottomMarginDip + edgeOffset);
         var lengthDip = isVertical ? ActualHeight : ActualWidth;
         var thicknessDip = isVertical ? ActualWidth : ActualHeight;
+        // Tam genişlik kalınlığı: bugün 48, Grafit önizlemesinde 44 DIP.
+        var barHeight = ViewModel?.Graphite.FullWidthHeightDip ?? DockPositionResolver.FullWidthHeightDip;
 
         if (hwnd != 0 && _targetMonitor is { PixelWidth: > 100 } monitor)
         {
@@ -225,7 +285,7 @@ public partial class DockWindow : Window
             if (ViewModel?.IsFullWidthMode == true)
             {
                 SizeToContent = SizeToContent.Manual;
-                WindowStyles.SetBounds(hwnd, WindowPlacementMath.EdgeBar(monitor, edge, DockPositionResolver.FullWidthHeightDip, ViewModel?.LengthPercent ?? 100, edgeOffset), resize: sameDpi);
+                WindowStyles.SetBounds(hwnd, WindowPlacementMath.EdgeBar(monitor, edge, barHeight, ViewModel?.LengthPercent ?? 100, edgeOffset), resize: sameDpi);
             }
             else
             {
@@ -249,10 +309,10 @@ public partial class DockWindow : Window
                 var width = screenWidth * lengthFraction;
                 var left = screenLeft + (screenWidth - width) / 2.0;
                 var top = edge == DockEdge.Bottom
-                    ? screenTop + screenHeight - DockPositionResolver.FullWidthHeightDip - edgeOffset
+                    ? screenTop + screenHeight - barHeight - edgeOffset
                     : screenTop + edgeOffset;
                 Width = width;
-                Height = DockPositionResolver.FullWidthHeightDip;
+                Height = barHeight;
                 Left = left;
                 Top = top;
             }
@@ -262,8 +322,8 @@ public partial class DockWindow : Window
                 var top = screenTop + (screenHeight - height) / 2.0;
                 var left = edge == DockEdge.Left
                     ? screenLeft + edgeOffset
-                    : screenLeft + screenWidth - DockPositionResolver.FullWidthHeightDip - edgeOffset;
-                Width = DockPositionResolver.FullWidthHeightDip;
+                    : screenLeft + screenWidth - barHeight - edgeOffset;
+                Width = barHeight;
                 Height = height;
                 Left = left;
                 Top = top;
@@ -317,6 +377,7 @@ public partial class DockWindow : Window
 
         _isRenderingHooked = true;
         _lastRenderTime = TimeSpan.Zero;
+        _pendingDt = 0;
         CompositionTarget.Rendering += OnRendering;
     }
 
@@ -345,6 +406,16 @@ public partial class DockWindow : Window
 
         if (dt <= 0 || dt > 0.1)
             dt = 0.016;
+
+        // Grafit: en çok 60 kare/sn (yazılımla çizimde maliyet kare sayısıyla orantılı; 144 Hz ekranda %25 bütçesi).
+        if (ViewModel?.Graphite.IsEnabled == true)
+        {
+            _pendingDt += dt;
+            if (_pendingDt < DockGraphite.MinFrameInterval)
+                return;
+            dt = Math.Min(_pendingDt, 0.1);
+            _pendingDt = 0;
+        }
 
         ViewModel?.UpdateSprings(dt);
     }

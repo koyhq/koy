@@ -57,6 +57,15 @@
                             <Setter TargetName="border" Property="BorderBrush" Value="{Binding DataContext.TileBorderBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                             <Setter TargetName="border" Property="BorderThickness" Value="{Binding DataContext.TileBorderThickness, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                         </MultiTrigger>
+                        <!-- 0.3 Grafit: yuvarlak kabarık düğme (#2A2729, üstte 1 px ışık); hover rengi değişmez, simge yükselir -->
+                        <Trigger Property="Tag" Value="graphite">
+                            <Setter TargetName="chevron" Property="Size" Value="16"/>
+                            <Setter TargetName="chevron" Property="Foreground" Value="{DynamicResource KoyDockGraphiteGlyph}"/>
+                            <Setter TargetName="border" Property="Background" Value="{DynamicResource KoyDockGraphiteRaised}"/>
+                            <Setter TargetName="border" Property="BorderBrush" Value="#1AFFFFFF"/>
+                            <Setter TargetName="border" Property="BorderThickness" Value="0,1,0,0"/>
+                            <Setter TargetName="border" Property="CornerRadius" Value="{Binding DataContext.Graphite.TrayCorner, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                        </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Setter TargetName="border" Property="Background" Value="{DynamicResource KoyNotchPressed}"/>
                         </Trigger>

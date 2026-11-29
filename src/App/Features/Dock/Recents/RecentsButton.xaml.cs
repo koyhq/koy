@@ -24,6 +24,28 @@ public partial class RecentsButton : UserControl
 
     private DockViewModel? ViewModel => DataContext as DockViewModel;
 
+    /// <summary>0.3 Grafit dock: yuva Grafit ölçüsünde, ipucu yerine Grafit etiketi (dock gösterir). Bayrak kapalıyken kullanılmaz.</summary>
+    public static readonly DependencyProperty IsGraphiteProperty = DependencyProperty.Register(
+        nameof(IsGraphite), typeof(bool), typeof(RecentsButton),
+        new PropertyMetadata(false, (d, e) => ((RecentsButton)d).ApplyGraphite((bool)e.NewValue)));
+
+    public bool IsGraphite
+    {
+        get => (bool)GetValue(IsGraphiteProperty);
+        set => SetValue(IsGraphiteProperty, value);
+    }
+
+    private void ApplyGraphite(bool graphite)
+    {
+        if (!graphite)
+            return;
+
+        RecentsToggle.SetBinding(WidthProperty, new System.Windows.Data.Binding("Graphite.SlotSize"));
+        RecentsToggle.SetBinding(HeightProperty, new System.Windows.Data.Binding("Graphite.SlotSize"));
+        RecentsToggle.Margin = new Thickness(0);
+        RecentsToggle.ToolTip = null;
+    }
+
     // Tepsi düğmesiyle aynı sebep: iki dock biçiminde birer düğme var, yalnız görünen olanın penceresi açılır.
     private void Subscribe()
     {

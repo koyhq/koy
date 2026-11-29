@@ -635,7 +635,9 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
 
     private DockStatusViewModel? CreateStatus()
     {
-        if (settings.Dock.Style != DockStyleMode.FullWidth || settings.Dock.Edge is DockEdge.Left or DockEdge.Right || _shellActionService is null)
+        // Grafit tam genişlikte saat, pil, ağ ve pencere öğeleri yok (ilke 1: saat, pil, ağ çentikte); hiç kurulmaz.
+        if (settings.Dock.Style != DockStyleMode.FullWidth || settings.Dock.Edge is DockEdge.Left or DockEdge.Right || _shellActionService is null
+            || DockGraphite.Applies(settings.Dock))
             return null;
 
         _statusUsers++;
@@ -651,7 +653,9 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
 
     private DockWeatherViewModel? CreateWeather()
     {
-        if (settings.Dock.Style != DockStyleMode.FullWidth || settings.Dock.Edge is DockEdge.Left or DockEdge.Right || _shellActionService is null)
+        // Grafit tam genişlikte saat, pil, ağ ve pencere öğeleri yok (ilke 1: saat, pil, ağ çentikte); hiç kurulmaz.
+        if (settings.Dock.Style != DockStyleMode.FullWidth || settings.Dock.Edge is DockEdge.Left or DockEdge.Right || _shellActionService is null
+            || DockGraphite.Applies(settings.Dock))
             return null;
 
         _weatherUsers++;
