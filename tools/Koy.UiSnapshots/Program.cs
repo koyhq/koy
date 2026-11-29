@@ -14,13 +14,14 @@ namespace Koy.UiSnapshots;
 /// <summary>
 /// Koy'un pencerelerini ekrana çıkarmadan PNG'ye çevirir. Hiçbir Win32 kancası, AppBar ya da görev çubuğu
 /// servisi başlatılmaz; pencereler gösterilmez, yalnız ölçülüp çizilir.
-/// Kullanım: Koy.UiSnapshots --out &lt;klasör&gt; --prefix once|sonra [--theme dark|light|both] [--scene all|uninstall|centik|muzik-sarma|centik-erisim|geri-al|dock|dockbar|jumplist|startmenu|eklentiler|efektler]
+/// Kullanım: Koy.UiSnapshots --out &lt;klasör&gt; --prefix once|sonra [--theme dark|light|both] [--scene all|uninstall|centik|muzik-sarma|centik-erisim|geri-al|ekran-karti|dock|dockbar|jumplist|startmenu|eklentiler|efektler]
 /// <c>--scene jumplist</c>: dock sağ tık menüsünün bölümlü atlama listesi hâli (sentetik veri).
 /// <c>--scene startmenu</c>: Başlat düğmesinin sağ tık menüsü (Win+X karşılığı), alt menü açık hâliyle.
 /// <c>--scene eklentiler</c>: Eklentiler sayfası (depodaki store/ klasöründen sahte ağla; kurulum, uygulama ve hata durumları).
 /// <c>--scene uninstall</c>: yalnız Hakkında sayfası ve kaldırma onay görünümü (kaldırıcı hiçbir zaman çalıştırılmaz).
 /// <c>--scene efekt-video</c>: video arka planlı çentiğin 4 sn'lik döngüsü kare kare (&lt;out&gt;/&lt;önayar&gt;/f000.png). <c>--preset a,b</c> süzer, <c>--fps</c> (vars. 15).
 /// <c>--scene sitedock</c>: tanıtım sitesi için, görev çubuğuna sabitlenmiş gerçek uygulamalarla kapsül dock.
+/// <c>--scene dock-kip-degisimi</c>: ekranda gerçek DockWindow; kapsül ↔ tam genişlik geçişinde Win32 penceresi ile WPF düzenini karşılaştırır.
 /// <c>--user-theme &lt;yol&gt;</c>: o user-theme.json dosyasını (ör. store/ tema paketinin theme.json'ı) uygulayarak çizer; %AppData% dosyasına dokunulmaz.
 /// <c>--lang en|tr</c>: arayüz dili (çentik sahneleri; verilmezse makinenin dili). İngilizce README ve site görüntüleri için.
 /// <c>--transparent</c>: gri zemin çizilmez (siteye doğrudan konacak görüntüler). <c>--scale 2</c>: çözünürlük çarpanı (varsayılan 1,5).
@@ -113,6 +114,8 @@ public static class Program
                 RenderGraphite(outDir, prefix, theme);
             else if (scene == "muzik-sarma")
                 RenderScrubScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
+            else if (scene is "ekran-karti" or "screenshot-card")
+                RenderScreenshotCardScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
             else if (scene == "geri-al")
                 RenderUndoStripScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
             else if (scene == "centik-erisim")
@@ -134,6 +137,8 @@ public static class Program
             }
             else if (scene == "arama")
                 SearchSnapshots.Render(outDir, prefix, theme, RenderElement);
+            else if (scene == "dock-kip-degisimi")
+                DockSwitchMeasure.Run(outDir);
             else if (scene == "sitedock")
                 DockBarSnapshots.RenderSite(outDir, prefix, theme, RenderElement);
             else if (scene is "dockbar" or "dockbars")
@@ -175,7 +180,8 @@ public static class Program
         }
 
         Console.WriteLine($"Bitti: {outDir}");
-        return 0;
+        // Ölçüm sahneleri (dock-kip-degisimi) uyumsuzlukta Environment.ExitCode = 1 bırakır.
+        return Environment.ExitCode;
     }
 
     // Kayıt sahnesi için: örnek medya dışarıdan yönetilir (parça değişimi), konum gerçek zamanla ilerler.
@@ -497,7 +503,7 @@ public static class Program
         bool brightnessSupported = true, bool wideCover = false, Koy.Core.Notch.NotchStyleMode notchStyle = Koy.Core.Notch.NotchStyleMode.Pinned,
         Koy.Core.Notch.IdleDisplayMode idleMode = Koy.Core.Notch.IdleDisplayMode.ClockAndBattery, FakePower? power = null, string? language = null,
         bool clockShowDate = false, string? liveBackground = null, bool liveClock = false, FakeMedia? media = null,
-        Koy.Core.Notch.HomeCard[]? homeCards = null, bool graphite = false)
+        Koy.Core.Notch.HomeCard[]? homeCards = null, bool graphite = false, Koy.Core.Power.KeepAwakeController? keepAwake = null)
     {
         var settings = new AppSettings
         {
@@ -547,7 +553,8 @@ public static class Program
             new Koy.App.Features.ControlCenter.ControlCenterViewModel(
                 () => new FakeAudio(), () => new FakeRadio(), null, () => new FakeBrightness(brightnessSupported), new FakeFocusAssist(), settings,
                 wifiFactory: () => new FakeWifi(locationBlocked),
-                bluetoothDevices: new Koy.App.Features.ControlCenter.BluetoothDevicesViewModel(() => new FakeBluetooth(audioConnected, !bluetoothNoneConnected), null)),
+                bluetoothDevices: new Koy.App.Features.ControlCenter.BluetoothDevicesViewModel(() => new FakeBluetooth(audioConnected, !bluetoothNoneConnected), null),
+                keepAwake: keepAwake ?? new Koy.Core.Power.KeepAwakeController(new FakeExecutionState())),
             new Koy.App.Features.Status.StatusViewModel(power ?? new FakePower(), new FakeWeather(), settings),
             new Koy.App.Features.Focus.FocusViewModel(timers, settings, tasks: MakeTasks()),
             new Koy.App.Features.Shelf.ShelfViewModel(new FakeShelf(shelf ?? [])),
@@ -1141,6 +1148,63 @@ public static class Program
         set.Vm.Dispose();
     }
 
+    /// <summary>
+    /// Ekran görüntüsü kartı (--scene ekran-karti): geçici bir PNG'den küçük resim, dosya adı ve üç eylem. Gerçek ekran
+    /// görüntüsü klasörüne ve izleyiciye dokunulmaz; kart doğrudan göstergeden açılır.
+    /// </summary>
+    private static void RenderScreenshotCardScenes(Func<string, string> name)
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "koy-uisnap-shot-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var file = Path.Combine(dir, Sample.T("Ekran görüntüsü 2026-11-28 101530.png", "Screenshot 2026-11-28 101530.png"));
+            WriteSamplePng(file);
+
+            var set = MakeNotch(music: false);
+            var thumbnail = Koy.App.Features.Notch.OSD.ScreenshotThumbnail.Load(file);
+            var card = Koy.Core.Screenshots.ScreenshotCardModel.Build(file, new Koy.Core.Screenshots.ScreenshotCardLabels(
+                Koy.App.Resources.Strings.Get("ScreenshotCardAddToShelf"),
+                Koy.App.Resources.Strings.Get("ScreenshotCardOpen"),
+                Koy.App.Resources.Strings.Get("ScreenshotCardShowInFolder")));
+            set.Vm.Osd.ShowCard(card, TimeSpan.FromHours(1), thumbnail);
+
+            var shape = (Koy.App.Features.Notch.NotchShape)set.Window.FindName("Notch");
+            shape.Width = Koy.Core.Notch.NotchLayout.CardWidth;
+            shape.Height = Koy.Core.Notch.NotchLayout.CardHeight;
+            shape.CornerRadius = Koy.Core.Notch.NotchSizePolicy.CardPinnedRadius;
+            Settle();
+            RenderElement((FrameworkElement)set.Window.Content, Koy.Core.Notch.NotchLayout.CanvasWidth, Koy.Core.Notch.NotchLayout.CanvasHeight, name("ekran-karti"));
+            set.Vm.Dispose();
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    // Küçük resim için renkli, ayrıntılı bir 1920x1080 örnek (içeriği önemsiz; boyut gerçek bir ekran görüntüsünü taklit eder).
+    private static void WriteSamplePng(string path)
+    {
+        var visual = new System.Windows.Media.DrawingVisual();
+        using (var dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(new System.Windows.Media.LinearGradientBrush(
+                System.Windows.Media.Color.FromRgb(30, 60, 120), System.Windows.Media.Color.FromRgb(240, 140, 60), 35), null, new Rect(0, 0, 1920, 1080));
+            dc.DrawRoundedRectangle(System.Windows.Media.Brushes.White, null, new Rect(160, 120, 1100, 700), 24, 24);
+            dc.DrawRoundedRectangle(new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(70, 130, 220)), null, new Rect(200, 160, 420, 120), 16, 16);
+            for (var i = 0; i < 6; i++)
+                dc.DrawRoundedRectangle(System.Windows.Media.Brushes.LightGray, null, new Rect(200, 320 + i * 70, 900 - i * 80, 36), 8, 8);
+        }
+
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(1920, 1080, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
+    }
+
     /// <summary>Çentik erişilebilirliği ve güvenli silme sahneleri (--scene centik-erisim): hızlı çalışır, tam centik sahnesini beklemeden.</summary>
     private static void RenderNotchAccessibilityScenes(Func<string, string> name)
     {
@@ -1259,6 +1323,26 @@ public static class Program
         ShotNotch(set, Name("kontrol"), expanded: true);
         set.Vm.Dispose();
 
+        // Uyanık tut açık (elle): döşeme mavi dolar, alt satır "Açık".
+        var keepAwake = new Koy.Core.Power.KeepAwakeController(new FakeExecutionState());
+        keepAwake.SetManual(true);
+        set = MakeNotch(music: false, keepAwake: keepAwake);
+        set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.ControlCenter);
+        Flush();
+        ShotNotch(set, Name("kontrol-uyanik-acik"), expanded: true);
+        set.Vm.Dispose();
+        keepAwake.Dispose();
+
+        // Odak oturumu sırasında kendiliğinden (ayar açık): alt satır "Odak sırasında".
+        var focusAwake = new Koy.Core.Power.KeepAwakeController(new FakeExecutionState(), autoDuringFocus: true);
+        focusAwake.SetFocusRunning(true);
+        set = MakeNotch(music: false, keepAwake: focusAwake);
+        set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.ControlCenter);
+        Flush();
+        ShotNotch(set, Name("kontrol-uyanik-odak"), expanded: true);
+        set.Vm.Dispose();
+        focusAwake.Dispose();
+
         // Bluetooth kapalı ama Windows eşleşmiş cihazı hâlâ "bağlı" bildiriyor (gerçek hata): kart boş olmalı.
         FakeRadio.BluetoothOff = true;
         try
@@ -1344,6 +1428,22 @@ public static class Program
         set = MakeNotch(music: false);
         set.Vm.UpdatePrivacyState(new Koy.Core.Privacy.PrivacyState(true, true, "CameraApp", "MicApp"));
         ShotNotch(set, name("kapali-gizlilik"), expanded: false);
+        set.Vm.Dispose();
+
+        // Saatli görev hatırlatması: "Tamamla" düğmeli kart (TaskReminderService ile aynı kart modeli).
+        set = MakeNotch(music: false);
+        set.Vm.Osd.ShowCard(
+            new Koy.Core.Notch.NotchCard(Koy.Core.Notch.NotchCardKind.TaskReminder, Sample.T("Sunumu gönder", "Send the slides"), "",
+                Sample.T("Tamamla", "Complete"), Header: Sample.T("Hatırlatma · 14:30", "Reminder · 14:30")),
+            TimeSpan.FromMinutes(5));
+        Flush();
+        // Kart boyutu ShotNotch'ta yok: şekil elle kart ölçüsüne getirilir.
+        var cardShape = (Koy.App.Features.Notch.NotchShape)set.Window.FindName("Notch");
+        cardShape.Width = Koy.Core.Notch.NotchLayout.CardWidth;
+        cardShape.Height = Koy.Core.Notch.NotchLayout.CardHeight;
+        cardShape.CornerRadius = Koy.Core.Notch.NotchSizePolicy.CardPinnedRadius;
+        Settle();
+        RenderElement((FrameworkElement)set.Window.Content, Koy.Core.Notch.NotchLayout.CanvasWidth, Koy.Core.Notch.NotchLayout.CanvasHeight, name("hatirlatma-karti"));
         set.Vm.Dispose();
 
         // Halka pil ve gün/saat (#63): %43, düşük pil, şarjda, pilsiz kasa, zamanlayıcı, Peek, İngilizce.

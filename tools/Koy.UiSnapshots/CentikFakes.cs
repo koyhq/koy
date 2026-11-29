@@ -166,3 +166,11 @@ internal sealed class FakeFocusAssist : IFocusAssistService
     public void OpenSettings() { }
     public void Dispose() { }
 }
+
+/// <summary>Uyku engelini gerçekten istemeyen sahte ayarlayıcı (anlık görüntüler makineyi uyanık tutmasın).</summary>
+internal sealed class FakeExecutionState : Koy.Core.Power.IExecutionStateSetter
+{
+    public void Apply(bool required) { }
+
+    public void Dispose() { }
+}

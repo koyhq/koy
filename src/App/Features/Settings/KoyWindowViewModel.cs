@@ -511,6 +511,10 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool _notchNotificationsHideBody;
 
+    /// <summary>Yeni ekran görüntüsü için çentikte kart (<c>NotchSettings.ShowScreenshotCard</c>).</summary>
+    [ObservableProperty]
+    private bool _notchShowScreenshotCard = true;
+
     /// <summary>Ayar açık ama Windows bildirim izni yok (reddedildi ya da okunamadı): sayfada açıklama satırı çıkar.</summary>
     [ObservableProperty]
     private bool _notificationsPermissionMissing;
@@ -1094,6 +1098,9 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private int _pomodoroLongBreakMinutes = 15;
 
+    [ObservableProperty]
+    private bool _keepAwakeDuringFocus;
+
     /// <summary>Pomodoro süre seçenekleri (dakika). Ayar dosyasına elle yazılan başka değerler de çalışır.</summary>
     public int[] PomodoroWorkOptions { get; } = [15, 20, 25, 30, 45, 50, 60];
     public int[] PomodoroShortBreakOptions { get; } = [3, 5, 10, 15];
@@ -1336,6 +1343,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             ShowPrivacyIndicator = s.Notch.ShowPrivacyIndicator;
             NotchShowNotifications = s.Notch.ShowNotifications;
             NotchNotificationsHideBody = s.Notch.NotificationsHideBody;
+            NotchShowScreenshotCard = s.Notch.ShowScreenshotCard;
             MusicShowWaveform = s.Music.ShowWaveform;
             MusicCardStyle = s.Music.CardStyle;
             MusicLyricsEnabled = s.Music.LyricsEnabled;
@@ -1396,6 +1404,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             PomodoroWorkMinutes = s.Focus.PomodoroWorkMinutes;
             PomodoroShortBreakMinutes = s.Focus.PomodoroShortBreakMinutes;
             PomodoroLongBreakMinutes = s.Focus.PomodoroLongBreakMinutes;
+            KeepAwakeDuringFocus = s.Focus.KeepAwakeDuringFocus;
 
             VoiceHarness = s.Voice.Harness.ToString();
             VoiceClaudePermission = s.Voice.ClaudePermission.ToString();
@@ -1787,6 +1796,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 ShowPrivacyIndicator = ShowPrivacyIndicator,
                 ShowNotifications = NotchShowNotifications,
                 NotificationsHideBody = NotchNotificationsHideBody,
+                ShowScreenshotCard = NotchShowScreenshotCard,
                 IdleDisplay = IdleDisplayMode,
                 Style = NotchStyle,
                 GraphiteDesign = NotchGraphiteDesign,
@@ -1861,7 +1871,8 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             {
                 PomodoroWorkMinutes = PomodoroWorkMinutes,
                 PomodoroShortBreakMinutes = PomodoroShortBreakMinutes,
-                PomodoroLongBreakMinutes = PomodoroLongBreakMinutes
+                PomodoroLongBreakMinutes = PomodoroLongBreakMinutes,
+                KeepAwakeDuringFocus = KeepAwakeDuringFocus
             },
             Voice = current.Voice with
             {

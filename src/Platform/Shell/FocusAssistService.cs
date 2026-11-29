@@ -109,8 +109,17 @@ public sealed class FocusAssistService : IFocusAssistService
         }
     }
 
-    private void OnFocusActiveChanged(Windows.UI.Shell.FocusSessionManager sender, object args) =>
-        _stateChanged?.Invoke(this, IsDoNotDisturb);
+    private void OnFocusActiveChanged(Windows.UI.Shell.FocusSessionManager sender, object args)
+    {
+        try
+        {
+            _stateChanged?.Invoke(this, IsDoNotDisturb);
+        }
+        catch (Exception ex)
+        {
+            Koy.Core.Diagnostics.CrashLog.Write("FocusAssistService.StateChanged abonesi", ex);
+        }
+    }
 
     private void DetachFocusManager()
     {

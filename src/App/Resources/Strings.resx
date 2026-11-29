@@ -705,6 +705,15 @@
   <data name="ShortcutOpenKoyWindow" xml:space="preserve">
     <value>Open Koy window</value>
   </data>
+  <data name="ShortcutColorPicker" xml:space="preserve">
+    <value>Pick screen color</value>
+  </data>
+  <data name="ColorPickerHint" xml:space="preserve">
+    <value>Click to copy · Esc to cancel</value>
+  </data>
+  <data name="ColorPickerCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
   <data name="CornersHeader" xml:space="preserve">
     <value>Screen corners</value>
   </data>
@@ -1319,6 +1328,21 @@
   </data>
   <data name="PomodoroLongBreakTitle" xml:space="preserve">
     <value>Long break (min)</value>
+  </data>
+  <data name="KeepAwake" xml:space="preserve">
+    <value>Keep awake</value>
+  </data>
+  <data name="KeepAwakeFocus" xml:space="preserve">
+    <value>During Focus</value>
+  </data>
+  <data name="KeepAwakeTooltip" xml:space="preserve">
+    <value>Prevent sleep and screen off</value>
+  </data>
+  <data name="KeepAwakeDuringFocusTitle" xml:space="preserve">
+    <value>Keep awake during Focus</value>
+  </data>
+  <data name="KeepAwakeDuringFocusDesc" xml:space="preserve">
+    <value>The PC will not sleep and the screen will stay on while a Pomodoro focus session is running.</value>
   </data>
   <data name="WindowMinimize" xml:space="preserve">
     <value>Minimize</value>
@@ -2817,6 +2841,21 @@
   <data name="NotificationsHideBodyDesc" xml:space="preserve">
     <value>Cards show only the app name and the title, not the message text.</value>
   </data>
+  <data name="ScreenshotCardTitle" xml:space="preserve">
+    <value>Show a card for new screenshots</value>
+  </data>
+  <data name="ScreenshotCardDesc" xml:space="preserve">
+    <value>When you save a screenshot (Win+PrtScn or Snipping Tool), the notch shows a thumbnail with Add to shelf, Open and Show in folder.</value>
+  </data>
+  <data name="ScreenshotCardAddToShelf" xml:space="preserve">
+    <value>Add to shelf</value>
+  </data>
+  <data name="ScreenshotCardOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ScreenshotCardShowInFolder" xml:space="preserve">
+    <value>Show in folder</value>
+  </data>
   <data name="NotificationTimeNow" xml:space="preserve">
     <value>just now</value>
   </data>
@@ -4040,6 +4079,12 @@
   </data>
   <data name="TabSelected" xml:space="preserve">
     <value>Selected</value>
+  </data>
+  <data name="TaskReminderHeader" xml:space="preserve">
+    <value>Reminder · {0}</value>
+  </data>
+  <data name="TaskReminderComplete" xml:space="preserve">
+    <value>Complete</value>
   </data>
 </root>
 

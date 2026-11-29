@@ -84,6 +84,10 @@ public sealed class InstalledAppsService : IInstalledAppsService
                     if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(id))
                         apps.Add(new InstalledApp(id, name));
                 }
+                catch (COMException)
+                {
+                    // Adı okunamayan tek öğe atlanır; listenin geri kalanı korunur.
+                }
                 finally
                 {
                     Marshal.ReleaseComObject(item[0]);
