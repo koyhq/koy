@@ -79,7 +79,15 @@ public sealed class PowerService : IPowerService
             args = new PowerChangedEventArgs(HasBattery, RemainingPercent, IsCharging, Status, IsAcConnected, IsEnergySaverOn, RemainingTime);
         }
 
-        PowerChanged?.Invoke(this, args);
+        // WinRT iş parçacığında: abone hatası süreci düşürmez.
+        try
+        {
+            PowerChanged?.Invoke(this, args);
+        }
+        catch (Exception ex)
+        {
+            Koy.Core.Diagnostics.CrashLog.Write("PowerService.PowerChanged abonesi", ex);
+        }
     }
 
     private void OnChanged(object? sender, object e) => Refresh();

@@ -85,11 +85,24 @@ public sealed class BluetoothService : IBluetoothService
     private DeviceWatcher CreateWatcher(string selector, bool isLowEnergy)
     {
         var watcher = DeviceInformation.CreateWatcher(selector, RequestedProperties, DeviceInformationKind.AssociationEndpoint);
-        watcher.Added += (_, info) => OnAdded(info, isLowEnergy);
-        watcher.Updated += (_, update) => OnUpdated(update);
-        watcher.Removed += (_, update) => OnRemoved(update);
-        watcher.EnumerationCompleted += (_, _) => OnEnumerationCompleted();
+        // İzleyici olayları WinRT iş parçacığında gelir; işlenmeyen hata süreci düşürür.
+        watcher.Added += (_, info) => Guarded("Added", () => OnAdded(info, isLowEnergy));
+        watcher.Updated += (_, update) => Guarded("Updated", () => OnUpdated(update));
+        watcher.Removed += (_, update) => Guarded("Removed", () => OnRemoved(update));
+        watcher.EnumerationCompleted += (_, _) => Guarded("EnumerationCompleted", OnEnumerationCompleted);
         return watcher;
+    }
+
+    private static void Guarded(string source, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception ex)
+        {
+            CrashLog.Write("BluetoothService izleyici " + source, ex);
+        }
     }
 
     private void OnAdded(DeviceInformation info, bool isLowEnergy)
@@ -282,13 +295,21 @@ public sealed class BluetoothService : IBluetoothService
             try
             {
                 bool enabled;
+                CancellationToken token;
                 lock (_gate)
-                    enabled = _batteryReadsEnabled;
+                {
+                    // Dispose _cts'yi atar; belirteç kilit altında ve atılmadan önce okunur.
+                    if (_disposed)
+                        return;
 
-                if (_cts.IsCancellationRequested || _disposed || !enabled)
+                    enabled = _batteryReadsEnabled;
+                    token = _cts.Token;
+                }
+
+                if (token.IsCancellationRequested || !enabled)
                     return;
 
-                var battery = await ReadGattBatteryAsync(id, _cts.Token);
+                var battery = await ReadGattBatteryAsync(id, token);
                 if (battery.HasValue)
                 {
                     var filtered = _batteryFilter.Filter(id, battery.Value);

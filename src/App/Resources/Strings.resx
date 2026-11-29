@@ -705,6 +705,15 @@
   <data name="ShortcutOpenKoyWindow" xml:space="preserve">
     <value>Open Koy window</value>
   </data>
+  <data name="ShortcutColorPicker" xml:space="preserve">
+    <value>Pick screen color</value>
+  </data>
+  <data name="ColorPickerHint" xml:space="preserve">
+    <value>Click to copy · Esc to cancel</value>
+  </data>
+  <data name="ColorPickerCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
   <data name="CornersHeader" xml:space="preserve">
     <value>Screen corners</value>
   </data>

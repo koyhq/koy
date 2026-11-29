@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Koy penceresi · Görünüm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.win{width:880px;height:730px;border-radius:20px;background:#131214;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 0 0 1px rgba(0,0,0,0.55),0 2px 0 rgba(0,0,0,0.5);display:flex;overflow:hidden}
+.side{width:228px;flex-shrink:0;background:#111012;border-right:1px solid rgba(255,255,255,0.06);padding:16px 12px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.main{flex:1;min-width:0;padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;box-sizing:border-box}
+.karo{border-radius:16px;background:#1C1B1E;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 2px 0 rgba(0,0,0,0.5);overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px}
+.row+.row{border-top:1px solid rgba(255,255,255,0.05)}
+.optcard{display:flex;flex-direction:column;gap:5px;padding:7px;border:none;border-radius:13px;cursor:pointer;text-align:left;font:inherit;color:#F5F4F2;transition:transform 160ms cubic-bezier(.22,1,.36,1)}
+.optcard:hover{transform:translateY(-2px)}
+.sw{position:relative;width:40px;height:22px;border-radius:11px;border:none;padding:0;cursor:pointer;flex-shrink:0;transition:background-color 200ms ease}
+.swk{position:absolute;top:2px;width:18px;height:18px;border-radius:9px;background:#F5F4F2;box-shadow:0 1px 0 rgba(0,0,0,0.4)}
+.swk.onAnim{animation:swOn 210ms cubic-bezier(.22,1,.36,1) forwards}
+.swk.offAnim{animation:swOff 210ms cubic-bezier(.22,1,.36,1) forwards}
+@keyframes swOn{0%{left:2px;transform:scaleX(1.12)}65%{left:21px;transform:scaleX(0.96)}100%{left:20px;transform:scaleX(1)}}
+@keyframes swOff{0%{left:20px;transform:scaleX(1.12)}65%{left:1px;transform:scaleX(0.96)}100%{left:2px;transform:scaleX(1)}}
+.advbody{overflow:hidden;transform-origin:top center}
+.advbody.opening{animation:advIn 240ms cubic-bezier(.22,1,.36,1) both}
+.advbody.closing{animation:advOut 180ms cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+@keyframes advIn{0%{opacity:0;transform:translateY(-8px);max-height:0}100%{opacity:1;transform:translateY(0);max-height:460px}}
+@keyframes advOut{0%{opacity:1;transform:translateY(0);max-height:460px}100%{opacity:0;transform:translateY(-8px);max-height:0}}
+.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:#0E0D0F;box-shadow:inset 0 1px 2px rgba(0,0,0,0.65)}
+.segb{height:26px;padding:0 10px;border:none;border-radius:9px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.navb{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:none;border-radius:12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;width:100%}
+.chip{padding:4px 8px;border:none;border-radius:8px;background:#1C1B1E;color:#ACA8A2;font:inherit;font-size:11px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08)}
+.dotbtn{width:24px;height:24px;border-radius:12px;border:none;cursor:pointer;padding:0}
+.advbtn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:none;background:none;color:#F5F4F2;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.chev{transition:transform 220ms cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){.swk.onAnim,.swk.offAnim,.advbody.opening,.advbody.closing{animation:none!important}.sw,.optcard,.chev{transition-duration:1ms!important}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; box-sizing: border-box; background: #121110; color: #F5F4F2; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 28px 40px">
+  <div style="width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Koy penceresi · Görünüm</h1>
+      <p style="margin: 0; font-size: 13.5px; color: #ACA8A2">Tema, malzeme, köşe, vurgu ve Gelişmiş bölümündeki ölçek/okunabilirlik ayarları üstteki 3 yüzeyli mini masaüstünde anında görünür.</p>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #ACA8A2">3 yüzey tek canlı önizlemede</p>
+  </div>
+
+  <div class="win">
+    <aside class="side">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 6px">
+        <div style="display: flex; align-items: center; gap: 9px">
+          <svg width="24" height="24" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-23.3 -23.3) scale(1.182)"><path fill="#2563EB" d="M80 24H176C208 24 232 48 232 80V176C232 208 208 232 176 232H80C48 232 24 208 24 176V80C24 48 48 24 80 24Z"></path><path fill="#93C5FD" d="M78 24C86 42 98 56 114 56H142C158 56 170 42 178 24H78Z"></path><rect x="70" y="80" width="36" height="114" rx="18" fill="#FFFFFF"></rect><path fill="#FFFFFF" d="M106 137L150 85C156 78 168 77 175 83C182 89 183 100 176 107L138 143L176 181C183 188 182 199 175 205C168 211 156 210 150 203L106 149Z"></path></g></svg>
+          <span style="font-size: 15px; font-weight: 700">Koy</span>
+        </div>
+        <span style="padding: 2px 7px; border-radius: 8px; background: #1C1B1E; font-size: 10.5px; font-weight: 600; color: #ACA8A2">0.3</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px; border-radius: 11px; background: #0E0D0F; box-shadow: inset 0 1px 2px rgba(0,0,0,0.65)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ACA8A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input type="text" value="{{q}}" onInput="{{onSearch}}" placeholder="Ayarlarda ara..." aria-label="Ayarlarda ara" style="flex: 1; min-width: 0; border: none; background: transparent; color: #F5F4F2; font: inherit; font-size: 12px; outline: none">
+          <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{clearSearch}}" aria-label="Temizle" style="border: none; background: none; color: #ACA8A2; cursor: pointer; padding: 0; display: flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+          </sc-if>
+        </div>
+        <div style="display: flex; gap: 4px; flex-wrap: wrap">
+          <sc-for list="{{quickSearches}}" as="qs" hint-placeholder-count="3">
+            <button class="chip" onClick="{{qs.pick}}">{{qs.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <nav aria-label="Koy ayar sayfaları" style="display: flex; flex-direction: column; gap: 4px; flex: 1">
+        <sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+          <button class="navb" aria-current="{{n.cur}}" style="background: {{n.bg}}; color: {{n.fg}}; box-shadow: {{n.sh}}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+            <span style="flex: 1">{{n.label}}</span>
+          </button>
+        </sc-for>
+      </nav>
+
+      <div style="padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06)">
+        <button style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: none; border-radius: 11px; background: #1C1B1E; color: #FB7185; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; width: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 0 rgba(0,0,0,0.45)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
+          Koy'dan çık
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <div>
+            <h2 style="margin: 0; font-size: 18px; font-weight: 700">Arama: "{{q}}"</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; color: #ACA8A2">{{searchCount}} sonuç</p>
+          </div>
+          <button onClick="{{clearSearch}}" style="height: 30px; padding: 0 12px; border: none; border-radius: 10px; background: #2A2729; color: #F5F4F2; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">Geri dön</button>
+        </div>
+        <div class="karo">
+          <sc-for list="{{searchResults}}" as="sr" hint-placeholder-count="4">
+            <div class="row">
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13px; font-weight: 600">{{sr.title}}</span>
+                <span style="font-size: 11.5px; color: #ACA8A2">{{sr.desc}}</span>
+              </div>
+              <span style="padding: 4px 10px; border-radius: 10px; background: #2A2729; color: #93C5FD; font-size: 11px; font-weight: 600; white-space: nowrap">{{sr.page}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showPage}}" hint-placeholder-val="{{ true }}">
+        <div style="position: relative; height: 136px; border-radius: 16px; overflow: hidden; background: {{pvWall}}; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); flex-shrink: 0">
+          <div style="position: absolute; top: 6px; left: 50%; transform: translateX(-50%); width: 108px; height: 18px; border-radius: 9px; background: #131214; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: space-between; padding: 0 8px; box-sizing: border-box">
+            <span style="font-size: 9px; font-weight: 600; color: #F5F4F2">16:04</span>
+            <span style="width: 14px; height: 5px; border-radius: 2px; background: #4ADE80"></span>
+          </div>
+
+          <div style="position: absolute; top: 30px; left: 50%; transform: translateX(-50%); width: 224px; height: 66px; border-radius: {{pvWinR}}px; background: {{pvWinBg}}; box-shadow: inset 0 1px 0 {{pvWinHi}}, 0 0 0 1px {{pvWinBd}}, 0 2px 0 rgba(0,0,0,0.35); display: flex; overflow: hidden">
+            <div style="width: 58px; background: {{pvSideBg}}; padding: 8px 6px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box">
+              <span style="height: 8px; border-radius: 4px; background: {{pvNavOn}}"></span>
+              <span style="height: 6px; width: 75%; border-radius: 3px; background: {{pvMutedBar}}"></span>
+              <span style="height: 6px; width: 62%; border-radius: 3px; background: {{pvMutedBar}}"></span>
+            </div>
+            <div style="flex: 1; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between">
+              <div style="display: flex; align-items: center; justify-content: space-between">
+                <span style="font-size: {{pvFontPx}}px; font-weight: 700; color: {{pvWinFg}}">Koy ayarları</span>
+                <span style="padding: 2px 7px; border-radius: 6px; background: {{pvAccent}}; color: #FFFFFF; font-size: 9px; font-weight: 700">Etkin</span>
+              </div>
+              <div style="height: 22px; border-radius: 6px; background: {{pvCardBg}}; display: flex; align-items: center; justify-content: space-between; padding: 0 7px">
+                <span style="width: 48%; height: 5px; border-radius: 3px; background: {{pvMutedBar}}"></span>
+                <span style="width: 18px; height: 9px; border-radius: 5px; background: {{pvAccent}}"></span>
+              </div>
+            </div>
+          </div>
+
+          <div style="position: absolute; bottom: 7px; left: 50%; transform: translateX(-50%); height: 22px; padding: 0 8px; border-radius: 11px; background: #131214; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 5px">
+            <span style="width: 12px; height: 12px; border-radius: 4px; background: #2563EB"></span>
+            <span style="width: 12px; height: 12px; border-radius: 4px; background: #3FB8AF"></span>
+            <span style="width: 12px; height: 12px; border-radius: 4px; background: {{pvAccent}}"></span>
+            <span style="width: 12px; height: 12px; border-radius: 4px; background: #F59E0B"></span>
+          </div>
+
+          <span style="position: absolute; left: 10px; bottom: 7px; padding: 3px 8px; border-radius: 9px; background: rgba(19,18,20,0.85); font-size: 10.5px; color: #ACA8A2">{{pvSummary}}</span>
+          <button onClick="{{toggleWin10}}" style="position: absolute; right: 10px; top: 8px; height: 24px; padding: 0 9px; border: none; border-radius: 8px; background: {{win10Bg}}; color: {{win10Fg}}; font: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer">{{win10Label}}</button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px">
+          <div class="karo" style="padding: 9px 10px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 11.5px; font-weight: 600; color: #ACA8A2">Tema</span>
+            <div style="display: flex; flex-direction: column; gap: 5px">
+              <sc-for list="{{themeCards}}" as="c" hint-placeholder-count="3">
+                <button class="optcard" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="flex-direction: row; align-items: center; gap: 8px; padding: 6px 8px; background: {{c.bg}}; box-shadow: {{c.sh}}">
+                  <span style="width: 24px; height: 18px; border-radius: 5px; background: {{c.swatch}}; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16); flex-shrink: 0"></span>
+                  <span style="font-size: 11.5px; font-weight: 600">{{c.label}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div class="karo" style="padding: 9px 10px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 11.5px; font-weight: 600; color: #ACA8A2">Malzeme</span>
+            <div style="display: flex; flex-direction: column; gap: 5px">
+              <sc-for list="{{matCards}}" as="c" hint-placeholder-count="3">
+                <button class="optcard" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="flex-direction: row; align-items: center; gap: 8px; padding: 6px 8px; background: {{c.bg}}; box-shadow: {{c.sh}}">
+                  <span style="width: 24px; height: 18px; border-radius: 5px; background: {{c.swatch}}; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22); flex-shrink: 0"></span>
+                  <span style="font-size: 11.5px; font-weight: 600">{{c.label}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div class="karo" style="padding: 9px 10px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 11.5px; font-weight: 600; color: #ACA8A2">Köşe yuvarlaklığı</span>
+            <div style="display: flex; flex-direction: column; gap: 5px">
+              <sc-for list="{{cornerCards}}" as="c" hint-placeholder-count="3">
+                <button class="optcard" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="flex-direction: row; align-items: center; gap: 8px; padding: 6px 8px; background: {{c.bg}}; box-shadow: {{c.sh}}">
+                  <span style="width: 24px; height: 18px; border-radius: {{c.cr}}px 0 0 0; border-top: 2px solid #93C5FD; border-left: 2px solid #93C5FD; background: rgba(96,165,250,0.12); flex-shrink: 0"></span>
+                  <span style="font-size: 11.5px; font-weight: 600">{{c.label}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div class="karo">
+          <div class="row">
+            <div style="display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 12.5px; font-weight: 600">Vurgu rengi</span>
+              <span style="font-size: 11px; color: #ACA8A2">Üzerine gelerek önizle · Windows vurgusu seçeneği desteklenir</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 7px">
+              <sc-for list="{{accents}}" as="a" hint-placeholder-count="5">
+                <button class="dotbtn" aria-label="{{a.name}}" onClick="{{a.pick}}" onMouseEnter="{{a.enter}}" onMouseLeave="{{a.leave}}" style="background: {{a.hex}}; box-shadow: {{a.sh}}"></button>
+              </sc-for>
+            </div>
+          </div>
+          <div class="row">
+            <div style="display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 12.5px; font-weight: 600">Hareket hızı</span>
+              <span style="font-size: 11px; color: #ACA8A2">Yaylar ≤600 ms · Windows "animasyonları azalt" ayarına uyulur</span>
+            </div>
+            <div class="seg">
+              <sc-for list="{{speeds}}" as="o" hint-placeholder-count="4">
+                <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gelişmiş (etkileşimli + yumuşak açılış/kapanış) -->
+        <div class="karo">
+          <button class="advbtn" onClick="{{toggleAdv}}" aria-expanded="{{advExpanded}}">
+            <span style="display: flex; align-items: center; gap: 8px">
+              Gelişmiş · okunabilirlik, ölçek, simge paketi ve özel tema
+              <span style="font-size: 11px; font-weight: 500; color: #ACA8A2">(etkileşimli)</span>
+            </span>
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ACA8A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{advRot}}deg)" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <sc-if value="{{advMounted}}" hint-placeholder-val="{{ false }}">
+            <div class="advbody {{advCls}}">
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Okunabilirlik koruması (açık duvar kağıdında opaklaş)</span>
+                <button class="sw" role="switch" aria-checked="{{swGuardAria}}" onClick="{{toggleGuard}}" style="background: {{swGuardBg}}"><span class="swk {{swGuardCls}}" style="left: {{swGuardLeft}}px"></span></button>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Açık çentik malzemeyi izlesin</span>
+                <button class="sw" role="switch" aria-checked="{{swFollowAria}}" onClick="{{toggleFollow}}" style="background: {{swFollowBg}}"><span class="swk {{swFollowCls}}" style="left: {{swFollowLeft}}px"></span></button>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Arayüz ölçeği (önizlemede değişir)</span>
+                <div class="seg">
+                  <sc-for list="{{scales}}" as="o" hint-placeholder-count="3">
+                    <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Simge paketi</span>
+                <div class="seg">
+                  <sc-for list="{{packs}}" as="o" hint-placeholder-count="2">
+                    <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Özel tema dosyası (user-theme.json)</span>
+                <button class="sw" role="switch" aria-checked="{{swUserCssAria}}" onClick="{{toggleUserCss}}" style="background: {{swUserCssBg}}"><span class="swk {{swUserCssCls}}" style="left: {{swUserCssLeft}}px"></span></button>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      q: '',
+      theme: 'dark', hoverTheme: null,
+      mat: 'solid', hoverMat: null,
+      corner: 'std', hoverCorner: null,
+      accent: '#60A5FA', hoverAccent: null,
+      speed: 'normal',
+      win10: false,
+      advState: 'closed',
+      guard: true,
+      followMat: true,
+      scale: '100',
+      pack: 'builtin',
+      userCss: false,
+      animSw: null
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tAdv); }
+  toggleAdv() {
+    clearTimeout(this.tAdv);
+    if (this.state.advState === 'open') {
+      this.setState({ advState: 'closing', animSw: null });
+      this.tAdv = setTimeout(() => this.setState({ advState: 'closed' }), 180);
+    } else {
+      this.setState({ advState: 'open', animSw: null });
+    }
+  }
+  flip(key, id) {
+    const next = {}; next[key] = !this.state[key]; next.animSw = id + ':' + (next[key] ? 'on' : 'off');
+    this.setState(next);
+  }
+  renderVals() {
+    const s = this.state;
+    const efTheme = s.hoverTheme || s.theme;
+    const efMat = s.win10 ? 'solid' : (s.hoverMat || s.mat);
+    const efCorner = s.hoverCorner || s.corner;
+    const efAccent = s.hoverAccent || s.accent;
+    const isLight = efTheme === 'light';
+    const INDEX = [
+      { title: 'Tema (Sistem / Koyu / Açık)', desc: 'Windows uygulama temasını izler ya da sabitler', page: 'Görünüm' },
+      { title: 'Malzeme (Katı / Buzlu / Cam)', desc: 'Windows 10 makinelerde kendiliğinden Katı düz renge düşer', page: 'Görünüm' },
+      { title: 'Köşe yuvarlaklığı', desc: 'Keskin 6 px, Standart 12 px, Yuvarlak 17 px', page: 'Görünüm' },
+      { title: 'Yazı tipi ve arayüz ölçeği', desc: 'Segoe UI Variable, saat yazı tipi, %80–150 ölçek', page: 'Görünüm › Gelişmiş' },
+      { title: 'Dock biçimi', desc: 'Yüzen ada veya Tam genişlik', page: 'Dock' },
+      { title: 'Genel kısayollar', desc: 'Ctrl+Alt+N, R, D, K, Space', page: 'Ekranlar ve Kısayollar' }
+    ];
+    const q = (s.q || '').trim();
+    const ql = q.toLowerCase();
+    const searchResults = ql ? INDEX.filter((x) => (x.title + ' ' + x.desc + ' ' + x.page).toLowerCase().indexOf(ql) >= 0) : [];
+    const card = (cur, key, extra, pick, enter, leave) => Object.assign({
+      bg: cur === key ? '#2A2729' : '#161518',
+      sh: cur === key ? 'inset 0 0 0 1.5px ' + efAccent + ', 0 2px 0 rgba(0,0,0,0.45)' : 'inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 0 rgba(0,0,0,0.4)',
+      pick, enter, leave
+    }, extra);
+    const nav = (id, label, d) => {
+      const on = id === 'gorunum';
+      return { label, d, cur: on ? 'page' : 'false', bg: on ? '#2A2729' : 'transparent', fg: on ? '#F5F4F2' : '#ACA8A2', sh: on ? 'inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45)' : 'none' };
+    };
+    const seg = (cur, key, label, pick) => ({ label, bg: cur === key ? '#2A2729' : 'transparent', fg: cur === key ? '#F5F4F2' : '#ACA8A2', sh: cur === key ? 'inset 0 1px 0 rgba(255,255,255,0.10)' : 'none', pick });
+    const sw = (v, id) => ({
+      aria: v ? 'true' : 'false', bg: v ? '#3B82F6' : '#2A2729', left: v ? 20 : 2,
+      cls: s.animSw === id + ':on' ? 'onAnim' : s.animSw === id + ':off' ? 'offAnim' : ''
+    });
+    const winBgDark = efMat === 'solid' ? '#131214' : efMat === 'frosted' ? 'rgba(19,18,20,0.88)' : 'rgba(19,18,20,0.74)';
+    const winBgLight = efMat === 'solid' ? '#F3F1EE' : efMat === 'frosted' ? 'rgba(243,241,238,0.90)' : 'rgba(243,241,238,0.78)';
+    const cornerPx = efCorner === 'sharp' ? 5 : efCorner === 'round' ? 14 : 9;
+    const ACCS = [['Mavi', '#60A5FA'], ['Kehribar', '#F59E0B'], ['Zümrüt', '#34D399'], ['Gül', '#F472B6'], ['Mor', '#A78BFA']];
+    const sGuard = sw(s.guard, 'guard'), sFollow = sw(s.followMat, 'follow'), sCss = sw(s.userCss, 'ucss');
+    return {
+      q: s.q, hasQuery: q.length > 0, showPage: q.length === 0, searchResults, searchCount: searchResults.length,
+      onSearch: (e) => this.setState({ q: e.target.value, animSw: null }),
+      clearSearch: () => this.setState({ q: '', animSw: null }),
+      quickSearches: [
+        { label: 'köşe', pick: () => this.setState({ q: 'köşe', animSw: null }) },
+        { label: 'yazı', pick: () => this.setState({ q: 'yazı', animSw: null }) },
+        { label: 'kısayol', pick: () => this.setState({ q: 'kısayol', animSw: null }) }
+      ],
+      navItems: [
+        nav('genel', 'Genel', 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
+        nav('centik', 'Çentik', 'M4 5h16a2 2 0 0 1 2 2v2a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a2 2 0 0 1 2-2z'),
+        nav('dock', 'Dock', 'M3 16h18a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z'),
+        nav('gorunum', 'Görünüm', 'M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5a4.5 4.5 0 0 0 0-9A10 10 0 0 0 12 2z'),
+        nav('ekran', 'Ekranlar ve Kısayollar', 'M2 4h20v12H2zM8 20h8M12 16v4')
+      ],
+      pvFontPx: s.scale === '90' ? 9 : s.scale === '115' ? 11.5 : 10,
+      pvWall: isLight
+        ? 'radial-gradient(120% 110% at 30% 100%, #EFE5D8 0%, #D9CCBC 50%, #BEB1A0 100%)'
+        : 'radial-gradient(120% 110% at 30% 100%, #5A3A22 0%, #2A1E18 48%, #0F0D0C 100%)',
+      pvWinR: cornerPx,
+      pvWinBg: isLight ? winBgLight : winBgDark,
+      pvWinFg: isLight ? '#18171A' : '#F5F4F2',
+      pvWinHi: isLight ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.12)',
+      pvWinBd: isLight ? 'rgba(0,0,0,0.16)' : 'rgba(0,0,0,0.55)',
+      pvSideBg: isLight ? 'rgba(0,0,0,0.04)' : 'rgba(0,0,0,0.22)',
+      pvCardBg: isLight ? '#FFFFFF' : '#1C1B1E',
+      pvNavOn: isLight ? 'rgba(0,0,0,0.12)' : '#2A2729',
+      pvMutedBar: isLight ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.14)',
+      pvAccent: efAccent,
+      pvSummary: (isLight ? 'Açık' : efTheme === 'sys' ? 'Sistem' : 'Koyu') + ' · ' + (efMat === 'solid' ? 'Katı (düz)' : efMat === 'frosted' ? 'Buzlu' : 'Cam') + ' · %' + s.scale,
+      win10Label: s.win10 ? 'Win10 düz: Açık' : 'Win10 düz önizle',
+      win10Bg: s.win10 ? '#F59E0B' : 'rgba(19,18,20,0.82)',
+      win10Fg: s.win10 ? '#131214' : '#ACA8A2',
+      toggleWin10: () => this.setState({ win10: !s.win10, animSw: null }),
+      themeCards: [
+        card(s.theme, 'sys', { label: 'Sistem', swatch: 'linear-gradient(135deg,#131214 50%,#EAE6DF 50%)' }, () => this.setState({ theme: 'sys', animSw: null }), () => { if (s.hoverTheme !== 'sys') this.setState({ hoverTheme: 'sys', animSw: null }); }, () => { if (s.hoverTheme) this.setState({ hoverTheme: null, animSw: null }); }),
+        card(s.theme, 'dark', { label: 'Koyu', swatch: '#131214' }, () => this.setState({ theme: 'dark', animSw: null }), () => { if (s.hoverTheme !== 'dark') this.setState({ hoverTheme: 'dark', animSw: null }); }, () => { if (s.hoverTheme) this.setState({ hoverTheme: null, animSw: null }); }),
+        card(s.theme, 'light', { label: 'Açık', swatch: '#EAE6DF' }, () => this.setState({ theme: 'light', animSw: null }), () => { if (s.hoverTheme !== 'light') this.setState({ hoverTheme: 'light', animSw: null }); }, () => { if (s.hoverTheme) this.setState({ hoverTheme: null, animSw: null }); })
+      ],
+      matCards: [
+        card(s.mat, 'solid', { label: 'Katı (Win10)', swatch: '#131214' }, () => this.setState({ mat: 'solid', win10: false, animSw: null }), () => { if (s.hoverMat !== 'solid') this.setState({ hoverMat: 'solid', animSw: null }); }, () => { if (s.hoverMat) this.setState({ hoverMat: null, animSw: null }); }),
+        card(s.mat, 'frosted', { label: 'Buzlu', swatch: 'linear-gradient(135deg,#242228,#18171B)' }, () => this.setState({ mat: 'frosted', win10: false, animSw: null }), () => { if (s.hoverMat !== 'frosted') this.setState({ hoverMat: 'frosted', animSw: null }); }, () => { if (s.hoverMat) this.setState({ hoverMat: null, animSw: null }); }),
+        card(s.mat, 'glass', { label: 'Cam', swatch: 'linear-gradient(135deg,#3A2B22,#1C1B1E)' }, () => this.setState({ mat: 'glass', win10: false, animSw: null }), () => { if (s.hoverMat !== 'glass') this.setState({ hoverMat: 'glass', animSw: null }); }, () => { if (s.hoverMat) this.setState({ hoverMat: null, animSw: null }); })
+      ],
+      cornerCards: [
+        card(s.corner, 'sharp', { label: 'Keskin (6 px)', cr: 3 }, () => this.setState({ corner: 'sharp', animSw: null }), () => { if (s.hoverCorner !== 'sharp') this.setState({ hoverCorner: 'sharp', animSw: null }); }, () => { if (s.hoverCorner) this.setState({ hoverCorner: null, animSw: null }); }),
+        card(s.corner, 'std', { label: 'Standart (12 px)', cr: 7 }, () => this.setState({ corner: 'std', animSw: null }), () => { if (s.hoverCorner !== 'std') this.setState({ hoverCorner: 'std', animSw: null }); }, () => { if (s.hoverCorner) this.setState({ hoverCorner: null, animSw: null }); }),
+        card(s.corner, 'round', { label: 'Yuvarlak (17 px)', cr: 12 }, () => this.setState({ corner: 'round', animSw: null }), () => { if (s.hoverCorner !== 'round') this.setState({ hoverCorner: 'round', animSw: null }); }, () => { if (s.hoverCorner) this.setState({ hoverCorner: null, animSw: null }); })
+      ],
+      accents: ACCS.map(([name, hex]) => ({
+        name, hex,
+        sh: s.accent === hex ? '0 0 0 2px #1C1B1E, 0 0 0 4px ' + hex : 'inset 0 1px 0 rgba(255,255,255,0.28)',
+        pick: () => this.setState({ accent: hex, animSw: null }),
+        enter: () => { if (s.hoverAccent !== hex) this.setState({ hoverAccent: hex, animSw: null }); },
+        leave: () => { if (s.hoverAccent) this.setState({ hoverAccent: null, animSw: null }); }
+      })),
+      speeds: [
+        seg(s.speed, 'calm', 'Sakin', () => this.setState({ speed: 'calm', animSw: null })),
+        seg(s.speed, 'normal', 'Normal', () => this.setState({ speed: 'normal', animSw: null })),
+        seg(s.speed, 'fast', 'Hızlı', () => this.setState({ speed: 'fast', animSw: null })),
+        seg(s.speed, 'off', 'Kapalı', () => this.setState({ speed: 'off', animSw: null }))
+      ],
+      swGuardAria: sGuard.aria, swGuardBg: sGuard.bg, swGuardLeft: sGuard.left, swGuardCls: sGuard.cls, toggleGuard: () => this.flip('guard', 'guard'),
+      swFollowAria: sFollow.aria, swFollowBg: sFollow.bg, swFollowLeft: sFollow.left, swFollowCls: sFollow.cls, toggleFollow: () => this.flip('followMat', 'follow'),
+      swUserCssAria: sCss.aria, swUserCssBg: sCss.bg, swUserCssLeft: sCss.left, swUserCssCls: sCss.cls, toggleUserCss: () => this.flip('userCss', 'ucss'),
+      scales: [
+        seg(s.scale, '90', '%90', () => this.setState({ scale: '90', animSw: null })),
+        seg(s.scale, '100', '%100', () => this.setState({ scale: '100', animSw: null })),
+        seg(s.scale, '115', '%115', () => this.setState({ scale: '115', animSw: null }))
+      ],
+      packs: [
+        seg(s.pack, 'builtin', 'Yerleşik', () => this.setState({ pack: 'builtin', animSw: null })),
+        seg(s.pack, 'folder', 'Klasör', () => this.setState({ pack: 'folder', animSw: null }))
+      ],
+      advMounted: s.advState !== 'closed',
+      advCls: s.advState === 'open' ? 'opening' : 'closing',
+      advExpanded: s.advState === 'open' ? 'true' : 'false',
+      advRot: s.advState === 'open' ? 180 : 0,
+      toggleAdv: () => this.toggleAdv()
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>C2 · Grafit Ada, karolu açık çentik</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FCD34D}a:hover{color:#FDE68A}
+.notch{transition:width 560ms cubic-bezier(.22,1,.36,1),height 560ms cubic-bezier(.22,1,.36,1),border-radius 560ms cubic-bezier(.22,1,.36,1)}
+.bub{transition:left 640ms cubic-bezier(.34,1.3,.64,1),opacity 220ms ease,transform 640ms cubic-bezier(.34,1.3,.64,1)}
+.grp{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 140ms ease}
+.grp.on{opacity:1;pointer-events:auto;transition:opacity 200ms ease 120ms}
+.grp .it{opacity:0;transform:translateY(8px);transition:opacity 220ms ease,transform 360ms cubic-bezier(.22,1,.36,1)}
+.grp.on .it{opacity:1;transform:none}
+.grp.on .d1{transition-delay:140ms}.grp.on .d2{transition-delay:175ms}.grp.on .d3{transition-delay:210ms}.grp.on .d4{transition-delay:245ms}.grp.on .d5{transition-delay:280ms}
+.glow{transition:opacity 500ms ease 160ms}
+@media (prefers-reduced-motion: reduce){.notch,.bub,.grp,.grp .it,.glow{transition-duration:1ms!important;transition-delay:0ms!important}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; box-sizing: border-box; background: #121110; color: #F5F4F2; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 20px; padding: 36px 48px">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">C2 · Grafit Ada, karolu</h1>
+      <p style="margin: 0; font-size: 15px; color: #ACA8A2">Yüzen ada ve kabarık parçalar; açık çentikte içerik, kapak renginin sızdığı kabarık karolarda.</p>
+    </div>
+    <p style="margin: 0; font-size: 13px; color: #ACA8A2">Yüzen ada · karolar #1C1B1E, üstte ışık, altta gölge çizgisi</p>
+  </div>
+
+  <div style="position: relative; height: 560px; border-radius: 16px; overflow: hidden; background: radial-gradient(120% 100% at 30% 100%, #5A3A22 0%, #2A1E18 45%, #0F0D0C 100%)">
+    <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 220px; background: linear-gradient(180deg, rgba(15,13,12,0) 0%, rgba(90,58,34,0.5) 100%)"></div>
+
+    <div class="bub" aria-hidden="{{bubHidden}}" style="position: absolute; top: 10px; left: calc(50% + {{bubX}}px); width: 36px; height: 36px; border-radius: 18px; background: #131214; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 0 0 1px rgba(0,0,0,0.5); opacity: {{bubOp}}; transform: scale({{bubScale}}); display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 20 20" role="img" aria-label="Odak zamanlayıcısı, yüzde 62">
+        <circle cx="10" cy="10" r="7.5" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2.2"></circle>
+        <circle cx="10" cy="10" r="7.5" fill="none" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="29.2 47.1" transform="rotate(-90 10 10)"></circle>
+      </svg>
+    </div>
+
+    <div class="notch" style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: {{w}}px; height: {{h}}px; border-radius: {{r}}; background: #131214; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(255,255,255,0.03), 0 0 0 1px rgba(0,0,0,0.5); overflow: hidden">
+      <div class="glow" aria-hidden="true" style="position: absolute; inset: 0; opacity: {{glowOp}}; background: radial-gradient(55% 80% at 18% 62%, rgba(245,158,11,0.20) 0%, rgba(219,39,119,0.09) 45%, rgba(19,18,20,0) 75%); pointer-events: none"></div>
+
+      <div class="grp {{idleCls}}" style="display: flex; align-items: center; justify-content: space-between; padding: 0 16px; height: 36px">
+        <span class="it d1" style="font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">16:04</span>
+        <span class="it d2" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ACA8A2">
+          <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true"><rect x="0.75" y="0.75" width="16" height="10.5" rx="3" fill="none" stroke="#ACA8A2" stroke-width="1.3"></rect><rect x="2.5" y="2.5" width="11" height="7" rx="1.5" fill="#4ADE80"></rect><rect x="18" y="4" width="1.6" height="4" rx="0.8" fill="#ACA8A2"></rect></svg>
+          86%
+        </span>
+      </div>
+
+      <div class="grp {{dualCls}}" style="display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 6px; height: 36px">
+        <span class="it d1" style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600">
+          <span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; background: linear-gradient(135deg, #F59E0B, #DB2777)"></span>
+          Gece Yolu
+        </span>
+        <span class="it d2" aria-hidden="true" style="display: flex; align-items: center; gap: 3px; height: 16px">
+          <span style="width: 3px; height: 8px; border-radius: 2px; background: #F59E0B"></span>
+          <span style="width: 3px; height: 14px; border-radius: 2px; background: #F59E0B"></span>
+          <span style="width: 3px; height: 10px; border-radius: 2px; background: #F59E0B"></span>
+          <span style="width: 3px; height: 16px; border-radius: 2px; background: #F59E0B"></span>
+          <span style="width: 3px; height: 6px; border-radius: 2px; background: #F59E0B"></span>
+        </span>
+      </div>
+
+      <div class="grp {{cardCls}}" style="display: flex; align-items: center; gap: 14px; padding: 0 16px 0 14px">
+        <span class="it d1" aria-hidden="true" style="width: 48px; height: 48px; border-radius: 24px; background: #201E22; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 2px 0 rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        </span>
+        <span class="it d2" style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+          <span style="font-size: 12px; color: #ACA8A2">Hatırlatma · 14:30</span>
+          <span style="font-size: 15px; font-weight: 600">Sunumu gönder</span>
+        </span>
+        <button class="it d3" style="height: 38px; padding: 0 18px; border: none; border-radius: 19px; background: #F5F4F2; color: #131214; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12)">Tamamla</button>
+        <button class="it d4" aria-label="Kapat" style="width: 38px; height: 38px; border: none; border-radius: 19px; background: #201E22; color: #ACA8A2; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="grp {{openCls}}" style="display: flex; flex-direction: column; padding: 14px 16px 16px; gap: 12px">
+        <div class="it d1" style="display: flex; align-items: center; justify-content: space-between; padding: 0 6px">
+          <span style="font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">16:04 · Cum 28 Kas</span>
+          <span style="display: flex; gap: 4px; padding: 3px; border-radius: 18px; background: #0E0D0F; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6)">
+            <span style="padding: 5px 14px; border-radius: 15px; background: #2A2729; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10); font-size: 12px; font-weight: 600">Ana</span>
+            <span style="padding: 5px 14px; font-size: 12px; color: #ACA8A2">Müzik</span>
+            <span style="padding: 5px 14px; font-size: 12px; color: #ACA8A2">Odak</span>
+            <span style="padding: 5px 14px; font-size: 12px; color: #ACA8A2">Takvim</span>
+          </span>
+          <span style="font-size: 12px; color: #ACA8A2">86%</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; flex: 1">
+          <div class="it d2" style="grid-column: span 2; position: relative; overflow: hidden; display: flex; gap: 16px; padding: 14px; border-radius: 26px; background: #1C1B1E; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.5)">
+            <span aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(60% 100% at 15% 50%, rgba(245,158,11,0.16) 0%, rgba(219,39,119,0.07) 50%, rgba(28,27,30,0) 80%)"></span>
+            <span aria-hidden="true" style="position: relative; width: 116px; height: 116px; border-radius: 20px; background: linear-gradient(135deg, #F59E0B 0%, #DB2777 60%, #7C3AED 100%); flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 8px 18px rgba(0,0,0,0.45)"></span>
+            <div style="position: relative; display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-width: 0">
+              <div style="display: flex; flex-direction: column; gap: 3px">
+                <span style="font-size: 18px; font-weight: 700; letter-spacing: -0.01em">Gece Yolu</span>
+                <span style="font-size: 13px; color: #ACA8A2">Örnek Sanatçı</span>
+              </div>
+              <span style="position: relative; height: 6px; border-radius: 3px; background: rgba(255,255,255,0.10); box-shadow: inset 0 1px 1px rgba(0,0,0,0.5)"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: 37%; border-radius: 3px; background: linear-gradient(90deg, #F59E0B, #F472B6)"></span></span>
+              <div style="display: flex; align-items: center; gap: 12px">
+                <button aria-label="Önceki parça" style="width: 40px; height: 40px; border: none; border-radius: 20px; background: #2A2729; color: #F5F4F2; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"></path></svg></button>
+                <button aria-label="Duraklat" style="width: 46px; height: 46px; border: none; border-radius: 23px; background: #F5F4F2; color: #131214; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.14), 0 2px 0 rgba(0,0,0,0.45)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"></path></svg></button>
+                <button aria-label="Sonraki parça" style="width: 40px; height: 40px; border: none; border-radius: 20px; background: #2A2729; color: #F5F4F2; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"></path></svg></button>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <div class="it d3" style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; background: #1C1B1E; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.5)">
+              <svg width="36" height="36" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="13" fill="none" stroke="rgba(0,0,0,0.55)" stroke-width="4"></circle><circle cx="17" cy="17" r="13" fill="none" stroke="{{accent}}" stroke-width="4" stroke-linecap="round" stroke-dasharray="50.6 81.7" transform="rotate(-90 17 17)"></circle></svg>
+              <span style="display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">24:12</span><span style="font-size: 12px; color: #ACA8A2">Odak</span></span>
+            </div>
+            <div class="it d4" style="flex: 1; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 22px; background: #1C1B1E; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.5)">
+              <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 18px; background: #2A2729; box-shadow: inset 0 1px 0 rgba(255,255,255,0.10); display: flex; align-items: center; justify-content: center">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5F4F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"></path></svg>
+              </span>
+              <span style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Kulaklık Pro</span><span style="font-size: 12px; color: #ACA8A2">%86</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p style="position: absolute; left: 24px; bottom: 18px; margin: 0; font-size: 12px; color: rgba(245,244,242,0.72)">Canlı sahne · aşağıdaki düğmelerle durumlar arasında geç</p>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap">
+    <div role="group" aria-label="Çentik durumu" style="display: flex; gap: 8px; padding: 4px; border-radius: 22px; background: #1C1A19">
+      <sc-for list="{{states}}" as="st" hint-placeholder-count="4">
+        <button aria-pressed="{{st.pressed}}" onClick="{{st.pick}}" style="height: 44px; padding: 0 20px; border: none; border-radius: 18px; background: {{st.bg}}; color: {{st.fg}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{st.label}}</button>
+      </sc-for>
+    </div>
+    <div style="display: flex; gap: 18px; align-items: center">
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #ACA8A2"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; background: #131214; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14)"></span>Ada #131214</span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #ACA8A2"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; background: #1C1B1E; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14)"></span>Karo #1C1B1E</span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #ACA8A2"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; background: radial-gradient(circle at 30% 50%, rgba(245,158,11,0.7), rgba(219,39,119,0.4))"></span>Kapak rengi</span>
+      <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #ACA8A2"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; background: {{accent}}"></span>Vurgu</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#60A5FA","options":["#60A5FA","#F59E0B","#34D399","#F472B6"]},"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { s: 'open' };
+  }
+  renderVals() {
+    const s = this.state.s;
+    const sizes = { idle: [196, 36, '18px'], dual: [296, 36, '18px'], card: [520, 76, '38px'], open: [680, 300, '40px'] };
+    const [w, h, r] = sizes[s];
+    const labels = { idle: 'Boşta', dual: 'İki etkinlik', card: 'Kart', open: 'Açık' };
+    const states = ['idle', 'dual', 'card', 'open'].map((k) => ({
+      label: labels[k],
+      pressed: s === k ? 'true' : 'false',
+      bg: s === k ? '#2E2B2A' : 'transparent',
+      fg: s === k ? '#F5F4F2' : '#ACA8A2',
+      pick: () => this.setState({ s: k })
+    }));
+    const dual = s === 'dual';
+    return {
+      accent: this.props.accent ?? '#60A5FA',
+      w, h, r, states,
+      idleCls: s === 'idle' ? 'on' : '',
+      dualCls: dual ? 'on' : '',
+      cardCls: s === 'card' ? 'on' : '',
+      openCls: s === 'open' ? 'on' : '',
+      glowOp: s === 'open' ? 1 : 0,
+      bubX: dual ? w / 2 + 8 : w / 2 - 36,
+      bubOp: dual ? 1 : 0,
+      bubScale: dual ? 1 : 0.6,
+      bubHidden: dual ? 'false' : 'true'
+    };
+  }
+}
+</script>
+</body>
+</html>

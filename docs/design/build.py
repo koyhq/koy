@@ -1,13 +1,14 @@
 """Tasarım tuvalinin kaynaklarından (source/) çevrimdışı açılan tek dosyalık bir galeri (index.html) üretir.
 
 Kaynak: docs/design/source. Kaynak dosyalar değişince `python docs/design/build.py` ile yeniden üretilir.
+0.3 yeniden tasarımı: `python docs/design/build.py --source source-03 --out index-03.html`.
 """
 
+import argparse
 import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "source"
 
 TEMPLATE = r"""<!doctype html>
 <html lang="tr">
@@ -63,10 +64,11 @@ function parse(file) {
   const doc = new DOMParser().parseFromString(DATA.files[file], 'text/html');
   const xdc = doc.querySelector('x-dc');
   const helmet = xdc.querySelector('helmet');
+  const head = helmet ? Array.from(helmet.children) : [];
   if (helmet) helmet.remove();
   const script = doc.querySelector('script[data-dc-script]');
   const Cls = new Function('DCLogic', script.textContent + '\nreturn Component;')(DCLogic);
-  return (parsed[file] = { xdc, Cls });
+  return (parsed[file] = { xdc, Cls, head });
 }
 
 const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
@@ -124,7 +126,8 @@ function renderNode(node, scope) {
     }
     return mount(node.getAttribute('name') + '.dc.html', props);
   }
-  const el = document.createElementNS(node.namespaceURI, node.tagName.toLowerCase() === node.tagName ? tag : node.tagName);
+  // HTML öğeleri küçük harfle (yoksa "BUTTON" gerçek düğme olmayan bilinmeyen öğe olur); SVG'de büyük-küçük harf korunur (linearGradient).
+  const el = document.createElementNS(node.namespaceURI, node.namespaceURI === 'http://www.w3.org/1999/xhtml' ? tag : node.tagName);
   for (const a of node.attributes) {
     const hole = wholeHole(a.value);
     if (a.name.startsWith('on') && hole) {
@@ -159,6 +162,7 @@ try { page = localStorage.getItem('koy-design-page') || page; } catch (e) {}
 function draw() {
   const tabs = document.getElementById('tabs');
   tabs.replaceChildren();
+  if (!canvas.pages.some((p) => p.id === page)) page = canvas.pages[0].id;
   for (const p of canvas.pages) {
     const b = document.createElement('button');
     b.className = 'tab' + (p.id === page ? ' on' : '');
@@ -199,11 +203,14 @@ function draw() {
     inner.style.width = b.w + 'px';
     inner.style.height = b.h + 'px';
     inner.style.zoom = zoom;
-    inner.append(mount(file, {}));
+    // Her artboard kendi gölge kökünde: helmet stilleri (hover, keyframes) yalnız kendi artboard'una uygulanır.
+    const root = inner.attachShadow({ mode: 'open' });
+    for (const n of parse(file).head) root.append(document.importNode(n, true));
+    root.append(mount(file, {}));
     frame.append(inner);
     const src = document.createElement('div');
     src.className = 'src';
-    src.textContent = 'source/' + file;
+    src.textContent = DATA.srcDir + '/' + file;
     wrap.append(h, frame, src);
     main.append(wrap);
   }
@@ -218,10 +225,15 @@ draw();
 
 
 def main() -> None:
-    canvas = json.loads((SOURCE / "canvas.json").read_text(encoding="utf-8"))
-    files = {p.name: p.read_text(encoding="utf-8") for p in sorted(SOURCE.glob("*.dc.html"))}
-    data = json.dumps({"canvas": canvas, "files": files}, ensure_ascii=False).replace("</", "<\\/")
-    out = HERE / "index.html"
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--source", default="source", help="docs/design altındaki kaynak klasör (varsayılan: source)")
+    ap.add_argument("--out", default="index.html", help="docs/design altındaki çıktı dosyası (varsayılan: index.html)")
+    args = ap.parse_args()
+    source = HERE / args.source
+    canvas = json.loads((source / "canvas.json").read_text(encoding="utf-8"))
+    files = {p.name: p.read_text(encoding="utf-8") for p in sorted(source.glob("*.dc.html"))}
+    data = json.dumps({"canvas": canvas, "files": files, "srcDir": args.source}, ensure_ascii=False).replace("</", "<\\/")
+    out = HERE / args.out
     out.write_text(TEMPLATE.replace("__DATA__", data), encoding="utf-8")
     print(f"{out} yazıldı ({len(files)} artboard)")
 
