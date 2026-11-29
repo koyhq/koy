@@ -21,7 +21,33 @@
       <ColumnDefinition Width="Auto" />
     </Grid.ColumnDefinitions>
 
+    <!-- Ekran görüntüsü kartı: simge dairesinin yerine küçük resim (en çok ~160 px çözülmüş, kırpılarak sığdırılır). -->
+    <Border Grid.Column="0" Width="56" Height="40" CornerRadius="8" VerticalAlignment="Center" ClipToBounds="True"
+            Background="{DynamicResource KoyNotchIconBg}">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Setter Property="Visibility" Value="Collapsed" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding HasCardThumbnail}" Value="True">
+              <Setter Property="Visibility" Value="Visible" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+      <Image Source="{Binding CardThumbnail}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+    </Border>
+
     <Border Grid.Column="0" Width="36" Height="36" CornerRadius="18" Background="{DynamicResource KoyNotchIconBg}" VerticalAlignment="Center">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Setter Property="Visibility" Value="Visible" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding HasCardThumbnail}" Value="True">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
       <!-- Simge: bildirimde uygulamanın logosu (CardIcon), yoksa genel zil; güncellemede indirme. -->
       <Grid>
         <Path Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -111,6 +137,27 @@
           </Style>
         </TextBlock.Style>
       </TextBlock>
+
+      <!-- Yazı eylemleri (ekran görüntüsü kartında "Aç · Klasörde göster"); düğmeler gibi Border değil, imleç üstünde altı çizilen bağ. -->
+      <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+        <StackPanel.Style>
+          <Style TargetType="StackPanel">
+            <Setter Property="Visibility" Value="Collapsed" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Card.HasSecondaryActions}" Value="True">
+                <Setter Property="Visibility" Value="Visible" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </StackPanel.Style>
+        <TextBlock Text="{Binding Card.SecondaryActionLabel}" FontSize="11" FontWeight="SemiBold" Cursor="Hand"
+                   Foreground="{DynamicResource KoyAccent}" TextTrimming="CharacterEllipsis"
+                   MouseLeftButtonUp="Secondary_MouseLeftButtonUp" />
+        <TextBlock Text="·" FontSize="11" Margin="6,0" Foreground="{DynamicResource KoyNotchTextMuted}" />
+        <TextBlock Text="{Binding Card.TertiaryActionLabel}" FontSize="11" FontWeight="SemiBold" Cursor="Hand"
+                   Foreground="{DynamicResource KoyAccent}" TextTrimming="CharacterEllipsis"
+                   MouseLeftButtonUp="Tertiary_MouseLeftButtonUp" />
+      </StackPanel>
     </StackPanel>
 
     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">

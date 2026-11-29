@@ -14,13 +14,19 @@ public class ControlCenterTilesTests
     [Fact]
     public void Saved_order_is_respected()
     {
-        Assert.Equal(["donotdisturb", "wifi", "bluetooth"], ControlCenterTiles.Resolve(["donotdisturb", "wifi", "bluetooth"]));
+        Assert.Equal(["donotdisturb", "wifi", "bluetooth", "keepawake"], ControlCenterTiles.Resolve(["donotdisturb", "wifi", "bluetooth", "keepawake"]));
     }
 
     [Fact]
     public void Missing_tiles_are_appended_in_default_order()
     {
-        Assert.Equal(["bluetooth", "wifi", "donotdisturb"], ControlCenterTiles.Resolve(["bluetooth"]));
+        Assert.Equal(["bluetooth", "wifi", "donotdisturb", "keepawake"], ControlCenterTiles.Resolve(["bluetooth"]));
+    }
+
+    [Fact]
+    public void A_saved_three_tile_layout_from_an_older_version_gets_keep_awake_appended()
+    {
+        Assert.Equal(["donotdisturb", "wifi", "bluetooth", "keepawake"], ControlCenterTiles.Resolve(["donotdisturb", "wifi", "bluetooth"]));
     }
 
     [Fact]
@@ -28,7 +34,7 @@ public class ControlCenterTilesTests
     {
         var resolved = ControlCenterTiles.Resolve(["WiFi", "wifi", "ses", "", null!, " Bluetooth "]);
 
-        Assert.Equal(["wifi", "bluetooth", "donotdisturb"], resolved);
+        Assert.Equal(["wifi", "bluetooth", "donotdisturb", "keepawake"], resolved);
     }
 
     [Fact]
@@ -39,11 +45,12 @@ public class ControlCenterTilesTests
     }
 
     [Theory]
-    [InlineData("wifi", 2, new[] { "bluetooth", "donotdisturb", "wifi" })]
-    [InlineData("donotdisturb", 0, new[] { "donotdisturb", "wifi", "bluetooth" })]
-    [InlineData("bluetooth", 1, new[] { "wifi", "bluetooth", "donotdisturb" })]
-    [InlineData("wifi", 99, new[] { "bluetooth", "donotdisturb", "wifi" })]
-    [InlineData("wifi", -4, new[] { "wifi", "bluetooth", "donotdisturb" })]
+    [InlineData("wifi", 2, new[] { "bluetooth", "donotdisturb", "wifi", "keepawake" })]
+    [InlineData("donotdisturb", 0, new[] { "donotdisturb", "wifi", "bluetooth", "keepawake" })]
+    [InlineData("bluetooth", 1, new[] { "wifi", "bluetooth", "donotdisturb", "keepawake" })]
+    [InlineData("keepawake", 0, new[] { "keepawake", "wifi", "bluetooth", "donotdisturb" })]
+    [InlineData("wifi", 99, new[] { "bluetooth", "donotdisturb", "keepawake", "wifi" })]
+    [InlineData("wifi", -4, new[] { "wifi", "bluetooth", "donotdisturb", "keepawake" })]
     public void Move_places_the_tile_at_the_target_slot(string id, int to, string[] expected)
     {
         Assert.Equal(expected, ControlCenterTiles.Move(ControlCenterTiles.DefaultOrder, id, to));
@@ -98,7 +105,7 @@ public class ControlCenterTilesTests
             var store = new SettingsStore(Path.Combine(dir, "settings.json"));
             store.Save(new AppSettings { Notch = new NotchSettings { ControlCenterLayout = new ValueList<string>(ControlCenterTiles.Move(ControlCenterTiles.DefaultOrder, "donotdisturb", 0)) } });
 
-            Assert.Equal(["donotdisturb", "wifi", "bluetooth"], ControlCenterTiles.Resolve(store.Load().Notch.ControlCenterLayout));
+            Assert.Equal(["donotdisturb", "wifi", "bluetooth", "keepawake"], ControlCenterTiles.Resolve(store.Load().Notch.ControlCenterLayout));
         }
         finally
         {

@@ -1,0 +1,32 @@
+{
+  "v": 3,
+  "title": "Koy 0.3 · Grafit Ada",
+  "pages": [{"id": "grafit", "name": "0.3 · Grafit Ada"}],
+  "boards": {
+    "GrafitKaro.dc.html": {"x": 0, "y": 0, "w": 1280, "h": 900, "title": "Çentik · C2 Grafit Ada, karolu (seçildi)", "is_interactive": true},
+    "DockKarolu.dc.html": {"x": 0, "y": 1300, "w": 1280, "h": 900, "title": "Dock · D2 Karolu ada (varsayılan)", "is_interactive": true},
+    "DockTekAda.dc.html": {"x": 1360, "y": 1300, "w": 1280, "h": 900, "title": "Dock · D1 Tek ada (seçenek: Grup karoları kapalı)", "is_interactive": true},
+    "DockAyrik.dc.html": {"x": 2720, "y": 1300, "w": 1280, "h": 900, "title": "Dock · D3 Ayrık adalar (elendi, karşılaştırma için)", "is_interactive": true},
+    "DockTamGenislik.dc.html": {"x": 4080, "y": 1300, "w": 1280, "h": 900, "title": "Dock · Tam genişlik (44 px, tüm durumlar)", "is_interactive": true},
+    "KoyGenel.dc.html": {"x": 0, "y": 2600, "w": 1280, "h": 900, "title": "Koy penceresi · Genel (5 sayfa düzeni + arama)", "is_interactive": true},
+    "KoyCentik.dc.html": {"x": 1360, "y": 2600, "w": 1280, "h": 900, "title": "Koy penceresi · Çentik (canlı mini çentik + seçenek kartları)", "is_interactive": true},
+    "KoyDock.dc.html": {"x": 2720, "y": 2600, "w": 1280, "h": 900, "title": "Koy penceresi · Dock (canlı mini dock + pencere yaklaşınca)", "is_interactive": true},
+    "KoyGorunum.dc.html": {"x": 4080, "y": 2600, "w": 1280, "h": 900, "title": "Koy penceresi · Görünüm (canlı mini masaüstü + Win10 düz)", "is_interactive": true},
+    "KoyEkranlarKisayollar.dc.html": {"x": 5440, "y": 2600, "w": 1280, "h": 900, "title": "Koy penceresi · Ekranlar ve Kısayollar (monitör haritası + kısayollar)", "is_interactive": true}
+  },
+  "order": [
+    "GrafitKaro.dc.html",
+    "DockKarolu.dc.html",
+    "DockTekAda.dc.html",
+    "DockAyrik.dc.html",
+    "DockTamGenislik.dc.html",
+    "KoyGenel.dc.html",
+    "KoyCentik.dc.html",
+    "KoyDock.dc.html",
+    "KoyGorunum.dc.html",
+    "KoyEkranlarKisayollar.dc.html"
+  ],
+  "notes": {
+    "baslik": {"x": 0, "y": -260, "text": "Koy 0.3 · Grafit Ada: çentik, dock ve Koy penceresi", "kind": "title1"}
+  }
+}

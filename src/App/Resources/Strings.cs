@@ -25,6 +25,9 @@ public static class Strings
     public static string WiFi => Get(nameof(WiFi));
     public static string Bluetooth => Get(nameof(Bluetooth));
     public static string DoNotDisturb => Get(nameof(DoNotDisturb));
+    public static string KeepAwake => Get(nameof(KeepAwake));
+    public static string KeepAwakeFocus => Get(nameof(KeepAwakeFocus));
+    public static string KeepAwakeTooltip => Get(nameof(KeepAwakeTooltip));
     public static string On => Get(nameof(On));
     public static string Off => Get(nameof(Off));
     public static string Charging => Get(nameof(Charging));

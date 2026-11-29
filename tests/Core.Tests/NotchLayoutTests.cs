@@ -39,6 +39,22 @@ public class NotchLayoutTests
         Assert.Equal(expected, IdleDisplay.ShowPeekDetails(mode));
     }
 
+    [Theory]
+    [InlineData(32)]
+    [InlineData(NotchLayout.CardHeight)]
+    [InlineData(NotchLayout.ExpandedHeight)]
+    public void Hidden_offset_moves_the_whole_shape_above_the_screen(double height)
+    {
+        // Bildirim kartı gizli çentikte açılınca büyüyen alt kısım ekranın tepesinden sarkmamalı.
+        Assert.True(NotchLayout.HiddenOffset(height) <= -height - 9);
+    }
+
+    [Fact]
+    public void Hidden_offset_without_measured_height_uses_a_safe_default()
+    {
+        Assert.Equal(-150, NotchLayout.HiddenOffset(0));
+    }
+
     [Fact]
     public void Expanded_notch_fits_the_fixed_canvas()
     {

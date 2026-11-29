@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Koy penceresi · Dock</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.win{width:880px;height:730px;border-radius:20px;background:#131214;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 0 0 1px rgba(0,0,0,0.55),0 2px 0 rgba(0,0,0,0.5);display:flex;overflow:hidden}
+.side{width:228px;flex-shrink:0;background:#111012;border-right:1px solid rgba(255,255,255,0.06);padding:16px 12px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box}
+.main{flex:1;min-width:0;padding:18px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:11px;box-sizing:border-box}
+.karo{border-radius:16px;background:#1C1B1E;box-shadow:inset 0 1px 0 rgba(255,255,255,0.10),0 2px 0 rgba(0,0,0,0.5);overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px}
+.row+.row{border-top:1px solid rgba(255,255,255,0.05)}
+.optcard{display:flex;flex-direction:column;gap:5px;padding:7px;border:none;border-radius:13px;cursor:pointer;text-align:left;font:inherit;color:#F5F4F2;transition:transform 160ms cubic-bezier(.22,1,.36,1)}
+.optcard:hover{transform:translateY(-2px)}
+.sw{position:relative;width:40px;height:22px;border-radius:11px;border:none;padding:0;cursor:pointer;flex-shrink:0;transition:background-color 200ms ease}
+.swk{position:absolute;top:2px;width:18px;height:18px;border-radius:9px;background:#F5F4F2;box-shadow:0 1px 0 rgba(0,0,0,0.4)}
+.swk.onAnim{animation:swOn 210ms cubic-bezier(.22,1,.36,1) forwards}
+.swk.offAnim{animation:swOff 210ms cubic-bezier(.22,1,.36,1) forwards}
+@keyframes swOn{0%{left:2px;transform:scaleX(1.12)}65%{left:21px;transform:scaleX(0.96)}100%{left:20px;transform:scaleX(1)}}
+@keyframes swOff{0%{left:20px;transform:scaleX(1.12)}65%{left:1px;transform:scaleX(0.96)}100%{left:2px;transform:scaleX(1)}}
+.advbody{overflow:hidden;transform-origin:top center}
+.advbody.opening{animation:advIn 240ms cubic-bezier(.22,1,.36,1) both}
+.advbody.closing{animation:advOut 180ms cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+@keyframes advIn{0%{opacity:0;transform:translateY(-8px);max-height:0}100%{opacity:1;transform:translateY(0);max-height:460px}}
+@keyframes advOut{0%{opacity:1;transform:translateY(0);max-height:460px}100%{opacity:0;transform:translateY(-8px);max-height:0}}
+.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:#0E0D0F;box-shadow:inset 0 1px 2px rgba(0,0,0,0.65)}
+.segb{height:26px;padding:0 10px;border:none;border-radius:9px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer}
+.navb{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:none;border-radius:12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:left;width:100%}
+.chip{padding:4px 8px;border:none;border-radius:8px;background:#1C1B1E;color:#ACA8A2;font:inherit;font-size:11px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08)}
+.advbtn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:none;background:none;color:#F5F4F2;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.chev{transition:transform 220ms cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){.swk.onAnim,.swk.offAnim,.advbody.opening,.advbody.closing{animation:none!important}.sw,.optcard,.chev{transition-duration:1ms!important}}
+</style>
+</helmet>
+<div style="width: 1280px; height: 900px; box-sizing: border-box; background: #121110; color: #F5F4F2; font-family: 'Segoe UI Variable Text', 'Segoe UI', Inter, system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 28px 40px">
+  <div style="width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.01em">Koy penceresi · Dock</h1>
+      <p style="margin: 0; font-size: 13.5px; color: #ACA8A2">Biçim, Grup karoları (D2/D1), Pencere yaklaşınca, Çalışan göstergesi ve Gelişmiş bölümündeki simge boyutu / tepsi ayarları üstteki mini dock'u canlı günceller.</p>
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #ACA8A2">Hover ve seçimde canlı mini dock</p>
+  </div>
+
+  <div class="win">
+    <aside class="side">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 6px">
+        <div style="display: flex; align-items: center; gap: 9px">
+          <svg width="24" height="24" viewBox="0 0 256 256" aria-hidden="true"><g transform="translate(-23.3 -23.3) scale(1.182)"><path fill="#2563EB" d="M80 24H176C208 24 232 48 232 80V176C232 208 208 232 176 232H80C48 232 24 208 24 176V80C24 48 48 24 80 24Z"></path><path fill="#93C5FD" d="M78 24C86 42 98 56 114 56H142C158 56 170 42 178 24H78Z"></path><rect x="70" y="80" width="36" height="114" rx="18" fill="#FFFFFF"></rect><path fill="#FFFFFF" d="M106 137L150 85C156 78 168 77 175 83C182 89 183 100 176 107L138 143L176 181C183 188 182 199 175 205C168 211 156 210 150 203L106 149Z"></path></g></svg>
+          <span style="font-size: 15px; font-weight: 700">Koy</span>
+        </div>
+        <span style="padding: 2px 7px; border-radius: 8px; background: #1C1B1E; font-size: 10.5px; font-weight: 600; color: #ACA8A2">0.3</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 10px; border-radius: 11px; background: #0E0D0F; box-shadow: inset 0 1px 2px rgba(0,0,0,0.65)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ACA8A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input type="text" value="{{q}}" onInput="{{onSearch}}" placeholder="Ayarlarda ara..." aria-label="Ayarlarda ara" style="flex: 1; min-width: 0; border: none; background: transparent; color: #F5F4F2; font: inherit; font-size: 12px; outline: none">
+          <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{clearSearch}}" aria-label="Temizle" style="border: none; background: none; color: #ACA8A2; cursor: pointer; padding: 0; display: flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+          </sc-if>
+        </div>
+        <div style="display: flex; gap: 4px; flex-wrap: wrap">
+          <sc-for list="{{quickSearches}}" as="qs" hint-placeholder-count="3">
+            <button class="chip" onClick="{{qs.pick}}">{{qs.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <nav aria-label="Koy ayar sayfaları" style="display: flex; flex-direction: column; gap: 4px; flex: 1">
+        <sc-for list="{{navItems}}" as="n" hint-placeholder-count="5">
+          <button class="navb" aria-current="{{n.cur}}" style="background: {{n.bg}}; color: {{n.fg}}; box-shadow: {{n.sh}}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+            <span style="flex: 1">{{n.label}}</span>
+          </button>
+        </sc-for>
+      </nav>
+
+      <div style="padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.06)">
+        <button style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: none; border-radius: 11px; background: #1C1B1E; color: #FB7185; font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; width: 100%; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 0 rgba(0,0,0,0.45)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>
+          Koy'dan çık
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <div>
+            <h2 style="margin: 0; font-size: 18px; font-weight: 700">Arama: "{{q}}"</h2>
+            <p style="margin: 2px 0 0; font-size: 12px; color: #ACA8A2">{{searchCount}} sonuç</p>
+          </div>
+          <button onClick="{{clearSearch}}" style="height: 30px; padding: 0 12px; border: none; border-radius: 10px; background: #2A2729; color: #F5F4F2; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">Geri dön</button>
+        </div>
+        <div class="karo">
+          <sc-for list="{{searchResults}}" as="sr" hint-placeholder-count="4">
+            <div class="row">
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13px; font-weight: 600">{{sr.title}}</span>
+                <span style="font-size: 11.5px; color: #ACA8A2">{{sr.desc}}</span>
+              </div>
+              <span style="padding: 4px 10px; border-radius: 10px; background: #2A2729; color: #93C5FD; font-size: 11px; font-weight: 600; white-space: nowrap">{{sr.page}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showPage}}" hint-placeholder-val="{{ true }}">
+        <!-- Canlı Mini Dock Önizlemesi -->
+        <div style="position: relative; height: 116px; border-radius: 16px; overflow: hidden; background: radial-gradient(120% 110% at 30% 100%, #5A3A22 0%, #2A1E18 48%, #0F0D0C 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); flex-shrink: 0">
+          <div style="position: absolute; top: 10px; left: 16px; right: 16px; bottom: {{pvWinBottom}}px; border-radius: 9px; background: rgba(24,23,27,0.92); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 0 0 1px rgba(0,0,0,0.45); padding: 7px 10px; display: flex; align-items: flex-start; justify-content: space-between">
+            <span style="font-size: 10.5px; color: #ACA8A2">{{pvProxNote}}</span>
+            <span style="font-size: 10.5px; font-weight: 600; color: {{pvBadgeFg}}">{{pvBadge}}</span>
+          </div>
+
+          <sc-if value="{{pvHidden}}" hint-placeholder-val="{{ false }}">
+            <span style="position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); width: 84px; height: 4px; border-radius: 2px; background: #1C1B1E; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 0 1px rgba(0,0,0,0.5)"></span>
+          </sc-if>
+
+          <sc-if value="{{pvDockShown}}" hint-placeholder-val="{{ true }}">
+            <div style="position: absolute; left: {{pvDockLeft}}; right: {{pvDockRight}}; bottom: {{pvDockBottom}}px; transform: {{pvDockTx}}; height: {{pvDockH}}px; padding: 0 8px; border-radius: {{pvDockR}}; background: #131214; box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(0,0,0,0.55), 0 2px 0 rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: {{pvDockJustify}}; gap: 6px; box-sizing: border-box">
+              <span style="width: 20px; height: 20px; border-radius: 10px; background: {{pvGroupBg}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><span style="width: 12px; height: 12px; border-radius: 4px; background: #2563EB"></span></span>
+              <div style="display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 6px; border-radius: 13px; background: {{pvGroupBg}}; box-shadow: {{pvGroupSh}}">
+                <span style="position: relative; width: {{pvIconPx}}px; height: {{pvIconPx}}px; border-radius: 5px; background: #5B8DEF">
+                  <span style="position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); width: {{pvIndIdleW}}px; height: 2px; border-radius: 1px; background: rgba(245,244,242,0.6)"></span>
+                </span>
+                <span style="position: relative; display: flex; align-items: center; gap: 4px; padding: {{pvPillPad}}; border-radius: 9px; background: {{pvPillBg}}">
+                  <span style="width: {{pvIconPx}}px; height: {{pvIconPx}}px; border-radius: 5px; background: #3FB8AF"></span>
+                  <sc-if value="{{pvFull}}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 9.5px; font-weight: 600">Tarayıcı</span>
+                  </sc-if>
+                  <span style="position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); width: {{pvIndActW}}px; height: 2px; border-radius: 1px; background: #F5F4F2"></span>
+                </span>
+                <span style="position: relative; width: {{pvIconPx}}px; height: {{pvIconPx}}px; border-radius: 5px; background: #F59E0B">
+                  <span style="position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); width: {{pvIndIdleW}}px; height: 2px; border-radius: 1px; background: rgba(245,244,242,0.6)"></span>
+                </span>
+                <span style="width: {{pvIconPx}}px; height: {{pvIconPx}}px; border-radius: 5px; background: #34D399"></span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 5px; border-radius: 12px; background: {{pvGroupBg}}; flex-shrink: 0">
+                <sc-if value="{{showTray}}" hint-placeholder-val="{{ true }}">
+                  <span style="width: 12px; height: 12px; border-radius: 6px; background: #2A2729"></span>
+                </sc-if>
+                <span style="width: 12px; height: 12px; border-radius: 4px; background: #2563EB"></span>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+          <div class="karo" style="padding: 9px 11px; display: flex; flex-direction: column; gap: 7px">
+            <span style="font-size: 11.5px; font-weight: 600; color: #ACA8A2">Dock biçimi</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px">
+              <sc-for list="{{formCards}}" as="c" hint-placeholder-count="2">
+                <button class="optcard" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="background: {{c.bg}}; box-shadow: {{c.sh}}">
+                  <div style="height: 28px; border-radius: 7px; background: #0E0D0F; position: relative; overflow: hidden">
+                    <span style="position: absolute; left: {{c.ml}}; right: {{c.mr}}; bottom: {{c.mb}}px; height: 10px; border-radius: {{c.mrad}}; background: #2A2729; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16)"></span>
+                  </div>
+                  <span style="font-size: 11.5px; font-weight: 600">{{c.label}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div class="karo" style="padding: 9px 11px; display: flex; flex-direction: column; gap: 7px">
+            <span style="font-size: 11.5px; font-weight: 600; color: #ACA8A2">Grup karoları</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px">
+              <sc-for list="{{tileCards}}" as="c" hint-placeholder-count="2">
+                <button class="optcard" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="background: {{c.bg}}; box-shadow: {{c.sh}}">
+                  <div style="height: 28px; border-radius: 7px; background: #0E0D0F; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px">
+                    <span style="width: 14px; height: 14px; border-radius: 7px; background: {{c.gbg}}"></span>
+                    <span style="width: 34px; height: 14px; border-radius: 7px; background: {{c.gbg}}"></span>
+                    <span style="width: 14px; height: 14px; border-radius: 7px; background: {{c.gbg}}"></span>
+                  </div>
+                  <span style="font-size: 11.5px; font-weight: 600">{{c.label}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <div class="karo" style="padding: 9px 11px; display: flex; flex-direction: column; gap: 7px">
+          <span style="font-size: 11.5px; font-weight: 600; color: #ACA8A2">Pencere yaklaşınca</span>
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px">
+            <sc-for list="{{proxCards}}" as="c" hint-placeholder-count="5">
+              <button class="optcard" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="background: {{c.bg}}; box-shadow: {{c.sh}}">
+                <div style="height: 28px; border-radius: 7px; background: #0E0D0F; position: relative; overflow: hidden">
+                  <span style="position: absolute; top: 3px; left: 4px; right: 4px; bottom: {{c.wb}}px; border-radius: 3px; background: rgba(255,255,255,0.12)"></span>
+                  <span style="position: absolute; left: {{c.dl}}; right: {{c.dr}}; bottom: {{c.db}}px; height: {{c.dh}}px; border-radius: 3px; background: #60A5FA"></span>
+                </div>
+                <span style="font-size: 10.5px; font-weight: 600; white-space: nowrap">{{c.label}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div class="karo">
+          <div class="row">
+            <span style="font-size: 12.5px; font-weight: 600">Çalışan göstergesi</span>
+            <div style="display: flex; gap: 6px">
+              <sc-for list="{{indCards}}" as="c" hint-placeholder-count="3">
+                <button class="optcard" onClick="{{c.pick}}" onMouseEnter="{{c.enter}}" onMouseLeave="{{c.leave}}" style="flex-direction: row; align-items: center; gap: 7px; padding: 5px 10px; background: {{c.bg}}; box-shadow: {{c.sh}}">
+                  <span style="display: flex; align-items: center; gap: 2px"><span style="width: {{c.w}}px; height: 3px; border-radius: 2px; background: #F5F4F2"></span></span>
+                  <span style="font-size: 11.5px; font-weight: 600">{{c.label}}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <div class="row">
+            <div style="display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 12.5px; font-weight: 600">İkon hizası (tam genişlikte)</span>
+              <span style="font-size: 11px; color: #ACA8A2">Başlat ve sağ alan yerinde kalır</span>
+            </div>
+            <div class="seg">
+              <sc-for list="{{aligns}}" as="o" hint-placeholder-count="3">
+                <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gelişmiş (etkileşimli + yumuşak açılış/kapanış) -->
+        <div class="karo">
+          <button class="advbtn" onClick="{{toggleAdv}}" aria-expanded="{{advExpanded}}">
+            <span style="display: flex; align-items: center; gap: 8px">
+              Gelişmiş · simge boyutu, büyütme, sistem tepsisi, önizleme ve gruplama
+              <span style="font-size: 11px; font-weight: 500; color: #ACA8A2">(etkileşimli)</span>
+            </span>
+            <svg class="chev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ACA8A2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{advRot}}deg)" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+          </button>
+          <sc-if value="{{advMounted}}" hint-placeholder-val="{{ false }}">
+            <div class="advbody {{advCls}}">
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Simge boyutu (önizlemede değişir)</span>
+                <div class="seg">
+                  <sc-for list="{{sizes}}" as="o" hint-placeholder-count="3">
+                    <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Sistem tepsisini dock'ta göster</span>
+                <button class="sw" role="switch" aria-checked="{{swTrayAria}}" onClick="{{toggleTray}}" style="background: {{swTrayBg}}"><span class="swk {{swTrayCls}}" style="left: {{swTrayLeft}}px"></span></button>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Hover büyütme efekti (macOS tarzı)</span>
+                <button class="sw" role="switch" aria-checked="{{swMagAria}}" onClick="{{toggleMag}}" style="background: {{swMagBg}}"><span class="swk {{swMagCls}}" style="left: {{swMagLeft}}px"></span></button>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Pencere önizlemesi & gecikmesi</span>
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <div class="seg">
+                    <sc-for list="{{thumbDelays}}" as="o" hint-placeholder-count="3">
+                      <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+                    </sc-for>
+                  </div>
+                  <button class="sw" role="switch" aria-checked="{{swThumbAria}}" onClick="{{toggleThumb}}" style="background: {{swThumbBg}}"><span class="swk {{swThumbCls}}" style="left: {{swThumbLeft}}px"></span></button>
+                </div>
+              </div>
+              <div class="row">
+                <span style="font-size: 12px; font-weight: 600">Pencereleri grupla</span>
+                <div class="seg">
+                  <sc-for list="{{groupModes}}" as="o" hint-placeholder-count="3">
+                    <button class="segb" onClick="{{o.pick}}" style="background: {{o.bg}}; color: {{o.fg}}; box-shadow: {{o.sh}}">{{o.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      q: '',
+      form: 'float', hoverForm: null,
+      tiles: 'd2', hoverTiles: null,
+      prox: 'reserve', hoverProx: null,
+      ind: 'line', hoverInd: null,
+      align: 'center',
+      advState: 'closed',
+      iconSize: 'md',
+      showTray: true,
+      magnify: false,
+      thumbOn: true,
+      thumbDelay: '400',
+      groupMode: 'always',
+      animSw: null
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.tAdv); }
+  toggleAdv() {
+    clearTimeout(this.tAdv);
+    if (this.state.advState === 'open') {
+      this.setState({ advState: 'closing', animSw: null });
+      this.tAdv = setTimeout(() => this.setState({ advState: 'closed' }), 180);
+    } else {
+      this.setState({ advState: 'open', animSw: null });
+    }
+  }
+  flip(key, id) {
+    const next = {}; next[key] = !this.state[key]; next.animSw = id + ':' + (next[key] ? 'on' : 'off');
+    this.setState(next);
+  }
+  renderVals() {
+    const s = this.state;
+    const efForm = s.hoverForm || s.form;
+    const efTiles = s.hoverTiles || s.tiles;
+    const efProx = s.hoverProx || s.prox;
+    const efInd = s.hoverInd || s.ind;
+    const isHover = !!(s.hoverForm || s.hoverTiles || s.hoverProx || s.hoverInd);
+    const pvFull = efForm === 'full';
+    const isD2 = efTiles === 'd2';
+    const pvHidden = efProx === 'dodge' || efProx === 'hidden';
+    const INDEX = [
+      { title: 'Dock biçimi', desc: 'Yüzen ada veya Tam genişlik', page: 'Dock' },
+      { title: 'Grup karoları (D2 / D1)', desc: 'Kabarık gruplar veya tek ada', page: 'Dock' },
+      { title: 'Pencere yaklaşınca', desc: 'Yer ayır, Aşağı yapış, Çekil, Hep gizli, Hep havada', page: 'Dock' },
+      { title: 'Alt kenardan aç gecikmesi', desc: 'Gizli dock geri çıkış süresi (ms)', page: 'Dock › Gelişmiş' },
+      { title: 'Tema ve malzeme', desc: 'Katı, Buzlu, Cam', page: 'Görünüm' },
+      { title: 'Windows görev çubuğunu gizle', desc: 'Tam genişlikte her zaman gizli', page: 'Genel' }
+    ];
+    const q = (s.q || '').trim();
+    const ql = q.toLowerCase();
+    const searchResults = ql ? INDEX.filter((x) => (x.title + ' ' + x.desc + ' ' + x.page).toLowerCase().indexOf(ql) >= 0) : [];
+    const card = (cur, key, extra, pick, enter, leave) => Object.assign({
+      bg: cur === key ? '#2A2729' : '#161518',
+      sh: cur === key ? 'inset 0 0 0 1.5px #60A5FA, 0 2px 0 rgba(0,0,0,0.45)' : 'inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 0 rgba(0,0,0,0.4)',
+      pick, enter, leave
+    }, extra);
+    const nav = (id, label, d) => {
+      const on = id === 'dock';
+      return { label, d, cur: on ? 'page' : 'false', bg: on ? '#2A2729' : 'transparent', fg: on ? '#F5F4F2' : '#ACA8A2', sh: on ? 'inset 0 1px 0 rgba(255,255,255,0.10), 0 2px 0 rgba(0,0,0,0.45)' : 'none' };
+    };
+    const seg = (cur, key, label, pick) => ({ label, bg: cur === key ? '#2A2729' : 'transparent', fg: cur === key ? '#F5F4F2' : '#ACA8A2', sh: cur === key ? 'inset 0 1px 0 rgba(255,255,255,0.10)' : 'none', pick });
+    const sw = (v, id) => ({
+      aria: v ? 'true' : 'false', bg: v ? '#3B82F6' : '#2A2729', left: v ? 20 : 2,
+      cls: s.animSw === id + ':on' ? 'onAnim' : s.animSw === id + ':off' ? 'offAnim' : ''
+    });
+    const proxNotes = {
+      reserve: 'Yer ayır: büyütülmüş pencere dock üstünde biter',
+      dockdown: 'Aşağı yapış: pencere yaklaşınca dock alt kenara iner',
+      dodge: 'Çekil: pencere yaklaşınca gizlenir, 120×4 px tutamak kalır',
+      hidden: 'Hep gizli: fare alt kenara gelene kadar gizli',
+      float: 'Hep havada: pencere altına girer, dock 10 px havada kalır'
+    };
+    const sTray = sw(s.showTray, 'tray'), sMag = sw(s.magnify, 'mag'), sThumb = sw(s.thumbOn, 'thumb');
+    return {
+      q: s.q, hasQuery: q.length > 0, showPage: q.length === 0, searchResults, searchCount: searchResults.length,
+      onSearch: (e) => this.setState({ q: e.target.value, animSw: null }),
+      clearSearch: () => this.setState({ q: '', animSw: null }),
+      quickSearches: [
+        { label: 'gecikme', pick: () => this.setState({ q: 'gecikme', animSw: null }) },
+        { label: 'görev', pick: () => this.setState({ q: 'görev', animSw: null }) },
+        { label: 'malzeme', pick: () => this.setState({ q: 'malzeme', animSw: null }) }
+      ],
+      navItems: [
+        nav('genel', 'Genel', 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'),
+        nav('centik', 'Çentik', 'M4 5h16a2 2 0 0 1 2 2v2a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V7a2 2 0 0 1 2-2z'),
+        nav('dock', 'Dock', 'M3 16h18a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2z'),
+        nav('gorunum', 'Görünüm', 'M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-.5a2 2 0 0 1 2-2h1.5a4.5 4.5 0 0 0 0-9A10 10 0 0 0 12 2z'),
+        nav('ekran', 'Ekranlar ve Kısayollar', 'M2 4h20v12H2zM8 20h8M12 16v4')
+      ],
+      pvFull, pvHidden, pvDockShown: !pvHidden,
+      showTray: s.showTray,
+      pvIconPx: s.iconSize === 'sm' ? 13 : s.iconSize === 'lg' ? 19 : 16,
+      pvWinBottom: pvHidden ? 12 : efProx === 'float' ? 12 : (pvFull || efProx === 'dockdown' ? 38 : 50),
+      pvProxNote: proxNotes[efProx],
+      pvBadge: isHover ? 'Önizleniyor' : 'Canlı önizleme',
+      pvBadgeFg: isHover ? '#60A5FA' : '#4ADE80',
+      pvDockLeft: pvFull ? '0' : '50%',
+      pvDockRight: pvFull ? '0' : 'auto',
+      pvDockTx: pvFull ? 'none' : 'translateX(-50%)',
+      pvDockBottom: pvFull || efProx === 'dockdown' ? 0 : 8,
+      pvDockH: pvFull ? 34 : 38,
+      pvDockR: pvFull ? '0' : (efProx === 'dockdown' ? '14px 14px 0 0' : '19px'),
+      pvDockJustify: pvFull ? (s.align === 'left' ? 'flex-start' : s.align === 'right' ? 'flex-end' : 'space-between') : 'center',
+      pvGroupBg: isD2 ? '#1C1B1E' : 'transparent',
+      pvGroupSh: isD2 ? 'inset 0 1px 0 rgba(255,255,255,0.10), 0 1px 0 rgba(0,0,0,0.45)' : 'none',
+      pvPillBg: pvFull ? (isD2 ? '#2A2729' : '#1C1B1E') : 'transparent',
+      pvPillPad: pvFull ? '2px 7px 2px 2px' : '0',
+      pvIndIdleW: efInd === 'line' ? 8 : 4,
+      pvIndActW: efInd === 'dot' ? 6 : 14,
+      formCards: [
+        card(s.form, 'float', { label: 'Yüzen ada', ml: '18%', mr: '18%', mb: 5, mrad: '6px' }, () => this.setState({ form: 'float', animSw: null }), () => { if (s.hoverForm !== 'float') this.setState({ hoverForm: 'float', animSw: null }); }, () => { if (s.hoverForm) this.setState({ hoverForm: null, animSw: null }); }),
+        card(s.form, 'full', { label: 'Tam genişlik', ml: '0', mr: '0', mb: 0, mrad: '0' }, () => this.setState({ form: 'full', animSw: null }), () => { if (s.hoverForm !== 'full') this.setState({ hoverForm: 'full', animSw: null }); }, () => { if (s.hoverForm) this.setState({ hoverForm: null, animSw: null }); })
+      ],
+      tileCards: [
+        card(s.tiles, 'd2', { label: 'Açık (D2 · varsayılan)', gbg: '#2A2729' }, () => this.setState({ tiles: 'd2', animSw: null }), () => { if (s.hoverTiles !== 'd2') this.setState({ hoverTiles: 'd2', animSw: null }); }, () => { if (s.hoverTiles) this.setState({ hoverTiles: null, animSw: null }); }),
+        card(s.tiles, 'd1', { label: 'Kapalı (D1 · tek ada)', gbg: 'rgba(255,255,255,0.08)' }, () => this.setState({ tiles: 'd1', animSw: null }), () => { if (s.hoverTiles !== 'd1') this.setState({ hoverTiles: 'd1', animSw: null }); }, () => { if (s.hoverTiles) this.setState({ hoverTiles: null, animSw: null }); })
+      ],
+      proxCards: [
+        card(s.prox, 'reserve', { label: 'Yer ayır', wb: 11, dl: '10%', dr: '10%', db: 2, dh: 6 }, () => this.setState({ prox: 'reserve', animSw: null }), () => { if (s.hoverProx !== 'reserve') this.setState({ hoverProx: 'reserve', animSw: null }); }, () => { if (s.hoverProx) this.setState({ hoverProx: null, animSw: null }); }),
+        card(s.prox, 'dockdown', { label: 'Aşağı yapış', wb: 9, dl: '14%', dr: '14%', db: 0, dh: 6 }, () => this.setState({ prox: 'dockdown', animSw: null }), () => { if (s.hoverProx !== 'dockdown') this.setState({ hoverProx: 'dockdown', animSw: null }); }, () => { if (s.hoverProx) this.setState({ hoverProx: null, animSw: null }); }),
+        card(s.prox, 'dodge', { label: 'Çekil', wb: 5, dl: '32%', dr: '32%', db: 1, dh: 2 }, () => this.setState({ prox: 'dodge', animSw: null }), () => { if (s.hoverProx !== 'dodge') this.setState({ hoverProx: 'dodge', animSw: null }); }, () => { if (s.hoverProx) this.setState({ hoverProx: null, animSw: null }); }),
+        card(s.prox, 'hidden', { label: 'Hep gizli', wb: 4, dl: '36%', dr: '36%', db: 1, dh: 2 }, () => this.setState({ prox: 'hidden', animSw: null }), () => { if (s.hoverProx !== 'hidden') this.setState({ hoverProx: 'hidden', animSw: null }); }, () => { if (s.hoverProx) this.setState({ hoverProx: null, animSw: null }); }),
+        card(s.prox, 'float', { label: 'Hep havada', wb: 3, dl: '16%', dr: '16%', db: 4, dh: 6 }, () => this.setState({ prox: 'float', animSw: null }), () => { if (s.hoverProx !== 'float') this.setState({ hoverProx: 'float', animSw: null }); }, () => { if (s.hoverProx) this.setState({ hoverProx: null, animSw: null }); })
+      ],
+      indCards: [
+        card(s.ind, 'dot', { label: 'Nokta', w: 5 }, () => this.setState({ ind: 'dot', animSw: null }), () => { if (s.hoverInd !== 'dot') this.setState({ hoverInd: 'dot', animSw: null }); }, () => { if (s.hoverInd) this.setState({ hoverInd: null, animSw: null }); }),
+        card(s.ind, 'line', { label: 'Çizgi', w: 14 }, () => this.setState({ ind: 'line', animSw: null }), () => { if (s.hoverInd !== 'line') this.setState({ hoverInd: 'line', animSw: null }); }, () => { if (s.hoverInd) this.setState({ hoverInd: null, animSw: null }); }),
+        card(s.ind, 'multi', { label: 'Pencere başına', w: 10 }, () => this.setState({ ind: 'multi', animSw: null }), () => { if (s.hoverInd !== 'multi') this.setState({ hoverInd: 'multi', animSw: null }); }, () => { if (s.hoverInd) this.setState({ hoverInd: null, animSw: null }); })
+      ],
+      aligns: [
+        seg(s.align, 'left', 'Sol', () => this.setState({ align: 'left', animSw: null })),
+        seg(s.align, 'center', 'Orta', () => this.setState({ align: 'center', animSw: null })),
+        seg(s.align, 'right', 'Sağ', () => this.setState({ align: 'right', animSw: null }))
+      ],
+      sizes: [
+        seg(s.iconSize, 'sm', 'Küçük', () => this.setState({ iconSize: 'sm', animSw: null })),
+        seg(s.iconSize, 'md', 'Normal', () => this.setState({ iconSize: 'md', animSw: null })),
+        seg(s.iconSize, 'lg', 'Büyük', () => this.setState({ iconSize: 'lg', animSw: null }))
+      ],
+      swTrayAria: sTray.aria, swTrayBg: sTray.bg, swTrayLeft: sTray.left, swTrayCls: sTray.cls, toggleTray: () => this.flip('showTray', 'tray'),
+      swMagAria: sMag.aria, swMagBg: sMag.bg, swMagLeft: sMag.left, swMagCls: sMag.cls, toggleMag: () => this.flip('magnify', 'mag'),
+      swThumbAria: sThumb.aria, swThumbBg: sThumb.bg, swThumbLeft: sThumb.left, swThumbCls: sThumb.cls, toggleThumb: () => this.flip('thumbOn', 'thumb'),
+      thumbDelays: [
+        seg(s.thumbDelay, '200', '200 ms', () => this.setState({ thumbDelay: '200', animSw: null })),
+        seg(s.thumbDelay, '400', '400 ms', () => this.setState({ thumbDelay: '400', animSw: null })),
+        seg(s.thumbDelay, '700', '700 ms', () => this.setState({ thumbDelay: '700', animSw: null }))
+      ],
+      groupModes: [
+        seg(s.groupMode, 'always', 'Her zaman', () => this.setState({ groupMode: 'always', animSw: null })),
+        seg(s.groupMode, 'full', 'Dolunca', () => this.setState({ groupMode: 'full', animSw: null })),
+        seg(s.groupMode, 'never', 'Hiç', () => this.setState({ groupMode: 'never', animSw: null }))
+      ],
+      advMounted: s.advState !== 'closed',
+      advCls: s.advState === 'open' ? 'opening' : 'closing',
+      advExpanded: s.advState === 'open' ? 'true' : 'false',
+      advRot: s.advState === 'open' ? 180 : 0,
+      toggleAdv: () => this.toggleAdv()
+    };
+  }
+}
+</script>
+</body>
+</html>

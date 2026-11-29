@@ -705,6 +705,15 @@
   <data name="ShortcutOpenKoyWindow" xml:space="preserve">
     <value>Koy penceresini aç</value>
   </data>
+  <data name="ShortcutColorPicker" xml:space="preserve">
+    <value>Ekrandan renk seç</value>
+  </data>
+  <data name="ColorPickerHint" xml:space="preserve">
+    <value>Tıkla kopyala · Esc iptal</value>
+  </data>
+  <data name="ColorPickerCopied" xml:space="preserve">
+    <value>Kopyalandı</value>
+  </data>
   <data name="CornersHeader" xml:space="preserve">
     <value>Ekran köşeleri</value>
   </data>
@@ -1319,6 +1328,21 @@
   </data>
   <data name="PomodoroLongBreakTitle" xml:space="preserve">
     <value>Uzun mola (dk)</value>
+  </data>
+  <data name="KeepAwake" xml:space="preserve">
+    <value>Uyanık tut</value>
+  </data>
+  <data name="KeepAwakeFocus" xml:space="preserve">
+    <value>Odak sırasında</value>
+  </data>
+  <data name="KeepAwakeTooltip" xml:space="preserve">
+    <value>Uykuyu ve ekranın kapanmasını engelle</value>
+  </data>
+  <data name="KeepAwakeDuringFocusTitle" xml:space="preserve">
+    <value>Odak sırasında uyanık tut</value>
+  </data>
+  <data name="KeepAwakeDuringFocusDesc" xml:space="preserve">
+    <value>Pomodoro odak oturumu sürerken bilgisayar uyumaz, ekran kapanmaz.</value>
   </data>
   <data name="WindowMinimize" xml:space="preserve">
     <value>Küçült</value>
@@ -2816,6 +2840,21 @@
   </data>
   <data name="NotificationsHideBodyDesc" xml:space="preserve">
     <value>Kartta yalnız uygulama adı ve başlık görünür, mesaj metni görünmez.</value>
+  </data>
+  <data name="ScreenshotCardTitle" xml:space="preserve">
+    <value>Ekran görüntüsü kartı</value>
+  </data>
+  <data name="ScreenshotCardDesc" xml:space="preserve">
+    <value>Ekran görüntüsü kaydedince (Win+PrtScn ya da Ekran Alıntısı Aracı) çentikte küçük resim ve Rafa ekle, Aç, Klasörde göster eylemleri çıkar.</value>
+  </data>
+  <data name="ScreenshotCardAddToShelf" xml:space="preserve">
+    <value>Rafa ekle</value>
+  </data>
+  <data name="ScreenshotCardOpen" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="ScreenshotCardShowInFolder" xml:space="preserve">
+    <value>Klasörde göster</value>
   </data>
   <data name="NotificationTimeNow" xml:space="preserve">
     <value>şimdi</value>

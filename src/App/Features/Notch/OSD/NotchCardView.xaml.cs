@@ -26,6 +26,18 @@ public partial class NotchCardView : UserControl
         e.Handled = true;
     }
 
+    private void Secondary_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        (DataContext as OsdIndicatorViewModel)?.RequestSecondaryAction();
+        e.Handled = true;
+    }
+
+    private void Tertiary_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        (DataContext as OsdIndicatorViewModel)?.RequestTertiaryAction();
+        e.Handled = true;
+    }
+
     private void Dismiss_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
         (DataContext as OsdIndicatorViewModel)?.RequestDismiss();
