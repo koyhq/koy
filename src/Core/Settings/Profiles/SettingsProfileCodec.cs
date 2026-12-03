@@ -161,13 +161,17 @@ public static class SettingsProfileCodec
             return Fail(ProfileImportError.NotAProfile);
 
         // Yalnız bildirilen bölümler tolerantlı okumaya girer: bildirilmeyen bir bölümdeki bozukluk profili etkilemez.
-        var scoped = new JsonObject { ["Version"] = AppSettings.CurrentVersion };
+        var scoped = new JsonObject { ["Version"] = ProfileSchemaVersion(settingsObject) };
         foreach (var section in sections)
         {
             var key = section.ToString();
             if (settingsObject[key] is { } sectionNode)
                 scoped[key] = sectionNode.DeepClone();
         }
+
+        // Eski profil ana ayar dosyası gibi güncel şemaya göçer (ör. v5 → v6: 0.3 Grafit bayrakları bir kez açılır); yoksa
+        // profili ya da onu uygulayan kuralı çalıştırmak 0.3 görünümünü sessizce kapatırdı.
+        SettingsMigration.Migrate(scoped);
 
         AppSettings settings;
         int dropped;
@@ -189,6 +193,15 @@ public static class SettingsProfileCodec
 
         return new ProfileImportResult(ProfileImportError.None, new ImportedProfile(name!.Trim(), sections, settings));
     }
+
+    /// <summary>
+    /// Profildeki ayar şemasının sürümü. Profiller bölümlü şemadan (v4) beri var: daha küçük sayı düz anahtar göçünü
+    /// (v3 → v4) tetikleyip bölümleri atmasın diye 4'e çekilir; yoksa ya da ileri sürümse güncel sayılır (göç yok).
+    /// </summary>
+    private static int ProfileSchemaVersion(JsonObject settings) =>
+        settings["Version"] is JsonValue value && value.TryGetValue<int>(out var version) && version < AppSettings.CurrentVersion
+            ? Math.Max(4, version)
+            : AppSettings.CurrentVersion;
 
     /// <summary>
     /// Tolerantlı okumanın hata saymadığı ama uygulanırsa ayarları bozacak değerler. Yalnız bildirilen bölümlere bakılır.
@@ -275,7 +288,8 @@ public static class SettingsProfileCodec
 
     /// <summary>
     /// Seçili ve profilde bildirilmiş bölümleri mevcut ayarların üzerine uygular. Dosyada olmayan bölüm değişmez.
-    /// Dock başlat simgesinin dosya yolu makineye özgüdür: içe aktarmada yerel değer korunur.
+    /// Dock başlat simgesinin dosya yolu ve uygulama başına tepsi tercihleri makineye özgüdür: içe aktarmada yerel değer
+    /// korunur. Dock ve çentiğin açma/kapama anahtarları ile Windows görev çubuğunu gizleme de profilden gelmez.
     /// Girdi değiştirilmez; sonuç yeni bir kayıttır ve profille nesne paylaşmaz: ayar bölümlerinin alanları
     /// yerinde değiştirilebilir (<c>settings.Notch.ControlCenterLayout = ...</c>), paylaşılsa uygulanmış ayardaki
     /// değişiklik profili (ve ikinci kez uygulamayı) bozardı.
@@ -298,14 +312,24 @@ public static class SettingsProfileCodec
                         IconPackFolder = current.Appearance.IconPackFolder,
                     },
                 },
+                // Açma/kapama ve Windows görev çubuğunu gizleme profilden gelmez: profil (kural dahil) onaysız uygulanır ve
+                // dock'u açıp çubuğu gizlemesi ya da kapatması AGENTS #7 / #12'yi çiğnerdi (sayfa sıfırlaması da korur).
+                // Uygulama başına tepsi tercihleri bu makinedeki uygulamalara ait.
                 ProfileSection.Dock => result with
                 {
-                    Dock = profile.Settings.Dock with { StartIconPath = current.Dock.StartIconPath },
+                    Dock = profile.Settings.Dock with
+                    {
+                        StartIconPath = current.Dock.StartIconPath,
+                        Enabled = current.Dock.Enabled,
+                        HideWindowsTaskbar = current.Dock.HideWindowsTaskbar,
+                        TrayAppVisibility = new ValueDictionary<Koy.Core.Tray.TrayIconVisibility>(current.Dock.TrayAppVisibility),
+                    },
                 },
                 ProfileSection.Notch => result with
                 {
                     Notch = profile.Settings.Notch with
                     {
+                        Enabled = current.Notch.Enabled,
                         EnabledPanels = new ValueList<string>(profile.Settings.Notch.EnabledPanels),
                         ControlCenterLayout = new ValueList<string>(profile.Settings.Notch.ControlCenterLayout),
                         LiveBackgroundFilePath = current.Notch.LiveBackgroundFilePath,
