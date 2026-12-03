@@ -426,11 +426,14 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         var targetKeys = new HashSet<string>(targetMonitors.Select(m => m.Id), StringComparer.OrdinalIgnoreCase);
 
         // 1. Hedefte olmayan veya bağlantısı kesilen monitörlerin pencerelerini kapat
+        var removedCardHost = false;
         var toRemove = _windows.Keys.Where(k => !targetKeys.Contains(k)).ToList();
         foreach (var key in toRemove)
         {
             if (_windowStates.Remove(key, out var state))
             {
+                if (DetachPendingCardsFrom(state.ViewModel))
+                    removedCardHost = true;
                 state.VisibilityController.Changed -= OnVisibilityChanged;
                 if (state.Hwnd != 0)
                 {
@@ -446,6 +449,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         }
 
         // 2. Yeni monitörler için pencere oluştur veya mevcutların konumunu güncelle
+        var addedAny = false;
         foreach (var monitor in targetMonitors)
         {
             if (_windowStates.TryGetValue(monitor.Id, out var existingState))
@@ -460,10 +464,62 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             else
             {
                 CreateNotchWindow(monitor);
+                addedAny = true;
             }
         }
 
+        // Kaldırılan monitörde bekleyen ya da yeni gelen monitörde gösterilebilecek kartları yeniden dene.
+        if ((removedCardHost || addedAny) && _windowStates.Count > 0)
+        {
+            TryShowUpdateCard();
+            _ = TryShowScreenshotCardAsync();
+            PumpNotifications();
+        }
+
         UpdateEdgeTimer();
+    }
+
+    private bool DetachPendingCardsFrom(NotchViewModel viewModel)
+    {
+        var affected = false;
+
+        if (ReferenceEquals(_cardWaitViewModel, viewModel))
+        {
+            StopWaitingForCollapse();
+            affected = true;
+        }
+
+        if (ReferenceEquals(_cardOsd, viewModel.Osd))
+        {
+            DetachCardOsd();
+            affected = true;
+        }
+
+        if (ReferenceEquals(_screenshotWaitViewModel, viewModel))
+        {
+            StopScreenshotWait();
+            affected = true;
+        }
+
+        if (ReferenceEquals(_screenshotOsd, viewModel.Osd))
+        {
+            UnhookScreenshotOsd();
+            affected = true;
+        }
+
+        if (ReferenceEquals(_notificationWaitViewModel, viewModel))
+        {
+            StopWaitingForNotchCollapse();
+            affected = true;
+        }
+
+        if (ReferenceEquals(_notificationOsd, viewModel.Osd))
+        {
+            UnhookNotificationOsd();
+            affected = true;
+        }
+
+        return affected;
     }
 
     private static void UpdateNotchBounds(NotchWindow window, VisibilityController visibilityController, DisplayMonitor monitor, double topOffsetDip)
@@ -1187,7 +1243,9 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         if (_stopped || _windowStates.Count == 0)
             return;
 
-        // Çözerken başka bir gösterge ya da çentik açılmış olabilir: yeniden sıraya girer.
+        // Çözerken birincil ekran değişmiş ya da başka bir gösterge/çentik açılmış olabilir: güncel hedefe bak.
+        target = _windowStates.Values.FirstOrDefault(s => s.Monitor.IsPrimary) ?? _windowStates.Values.First();
+        viewModel = target.ViewModel;
         if (viewModel.State == NotchState.Expanded || viewModel.Osd.IsActive)
         {
             _pendingScreenshot = path;
