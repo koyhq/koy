@@ -88,6 +88,7 @@ public class SettingsPropertyEffectsTests
     [InlineData("NotchStyle", true)]
     [InlineData("MusicShowWaveform", true)]
     [InlineData("VoiceTimeoutSeconds", true)]
+    [InlineData("Language", true)]     // takvim, gün adı ve sekme adları kurulumda okunur
     [InlineData("NotchEnabled", false)]
     [InlineData("DockEdge", false)]
     [InlineData("Theme", false)]
@@ -108,6 +109,6 @@ public class SettingsPropertyEffectsTests
         Assert.Equal(58, SettingsPropertyEffects.NotSaved.Count);
         Assert.Equal(21, SettingsPropertyEffects.AppliesTheme.Count);
         Assert.Equal(9, SettingsPropertyEffects.DockExtraNames.Count);
-        Assert.Equal(68, SettingsPropertyEffects.RebuildsNotch.Count);
+        Assert.Equal(69, SettingsPropertyEffects.RebuildsNotch.Count);
     }
 }

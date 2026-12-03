@@ -65,7 +65,9 @@ public static class SettingsPropertyEffects
         "VoiceCustomCommand", "VoiceWorkingDirectory", "VoiceTimeoutSeconds", "SearchRetainPrior", "SearchHistoryMode",
         "SearchSourcesVersion", "ClockHourFormat", "ClockShowSeconds", "ClockShowWeekNumber", "ClockFirstDayOfWeek",
         "ClockCustomDateFormat", "TemperatureUnit", "NetworkSpeedUnit", "ClockShowDate", "ClockSecondTimeZoneId",
-        "WindSpeedUnit"
+        "WindSpeedUnit",
+        // Takvim kültürü, halka kipindeki gün adı ve sekme adları çentik kurulurken okunur: dil değişince yeniden kurulur.
+        "Language"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>Özellik değişimi ayar dosyasına yazılır mı.</summary>
