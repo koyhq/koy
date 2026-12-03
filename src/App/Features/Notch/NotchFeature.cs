@@ -473,12 +473,21 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
             }
         }
 
-        // Kaldırılan monitörde bekleyen ya da yeni gelen monitörde gösterilebilecek kartları yeniden dene.
-        if ((removedCardHost || addedAny) && _windowStates.Count > 0)
+        // Başlangıçta hedef ekran yoksa (ör. çentik yalnız harici ekranda, dizüstü ayrıkken açıldı) bildirim, ekran görüntüsü
+        // kartı ve görev hatırlatıcı kurulmamıştı: ilk çentik penceresi gelince kurulur (üçü de zaten kuruluysa dokunmaz).
+        if (!_stopped && _windowStates.Count > 0)
         {
-            TryShowUpdateCard();
-            _ = TryShowScreenshotCardAsync();
-            PumpNotifications();
+            StartNotifications();
+            StartScreenshots();
+            StartTaskReminders();
+
+            // Kaldırılan monitörde bekleyen ya da yeni gelen monitörde gösterilebilecek kartları yeniden dene.
+            if (removedCardHost || addedAny)
+            {
+                TryShowUpdateCard();
+                _ = TryShowScreenshotCardAsync();
+                PumpNotifications();
+            }
         }
 
         UpdateEdgeTimer();
