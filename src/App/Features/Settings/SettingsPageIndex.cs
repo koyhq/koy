@@ -127,7 +127,7 @@ public sealed class SettingsPageIndex
                 if (string.IsNullOrEmpty(path))
                     continue;
                 var root = path.Split('.')[0];
-                if (SettingsKeyMap.V3ToV4.TryGetValue(root, out var target))
+                if (SettingsKeyMap.TryGetSettingKey(root, out var target))
                     return $"{target.Section}.{target.Name}";
             }
         }

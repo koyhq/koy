@@ -16,6 +16,43 @@ public static class SettingsKeyMap
     /// <summary>Bölüme taşınmayan, kökte kalan anahtarlar.</summary>
     public static IReadOnlySet<string> TopLevel { get; } = new HashSet<string> { "Version" };
 
+    /// <summary>
+    /// v3'ten sonra eklenen, kendi ayar satırı olan ViewModel özelliklerinin ayar anahtarı (v3 tablosu donmuş: buraya).
+    /// Satırın "değişti" noktası, "yalnız değişenler" ve Gelişmiş listesindeki çift satır önleme bununla bulur.
+    /// </summary>
+    public static IReadOnlyDictionary<string, (string Section, string Name)> ViewModelKeys { get; } =
+        new Dictionary<string, (string Section, string Name)>(StringComparer.Ordinal)
+        {
+            ["NotchOpenDelayMs"] = ("Notch", "OpenDelayMs"),
+            ["NotchCloseDelayMs"] = ("Notch", "CloseDelayMs"),
+            ["NotchTabBarStyle"] = ("Notch", "TabBarStyle"),
+            ["NotchGraphiteDesign"] = ("Notch", "GraphiteDesign"),
+            ["ClockHourFormat"] = ("Notch", "ClockHourFormat"),
+            ["ClockShowSeconds"] = ("Notch", "ClockShowSeconds"),
+            ["ClockShowDate"] = ("Notch", "ClockShowDate"),
+            ["ClockShowWeekNumber"] = ("Notch", "ClockShowWeekNumber"),
+            ["ClockFirstDayOfWeek"] = ("Notch", "ClockFirstDayOfWeek"),
+            ["ClockCustomDateFormat"] = ("Notch", "ClockCustomDateFormat"),
+            ["ClockSecondTimeZoneId"] = ("Notch", "ClockSecondTimeZoneId"),
+            ["LiveBackgroundTarget"] = ("Notch", "LiveBackgroundTarget"),
+            ["LiveBackgroundSource"] = ("Notch", "LiveBackgroundSource"),
+            ["LiveBackgroundPreset"] = ("Notch", "LiveBackgroundPreset"),
+            ["LiveBackgroundFilePath"] = ("Notch", "LiveBackgroundFilePath"),
+            ["LiveBackgroundScrimPercent"] = ("Notch", "LiveBackgroundScrimPercent"),
+            ["VisualizerStyle"] = ("Music", "VisualizerStyle"),
+            ["VisualizerColorSource"] = ("Music", "VisualizerColorSource"),
+            ["VisualizerBarCount"] = ("Music", "VisualizerBarCount"),
+            ["DockGraphiteDesign"] = ("Dock", "GraphiteDesign"),
+        };
+
+    /// <summary>ViewModel özellik adından ayar anahtarı: önce v3 tablosu, sonra <see cref="ViewModelKeys"/>.</summary>
+    public static bool TryGetSettingKey(string viewModelProperty, out (string Section, string Name) key) =>
+        V3ToV4.TryGetValue(viewModelProperty, out key) || ViewModelKeys.TryGetValue(viewModelProperty, out key);
+
+    /// <summary>Kendi ayar satırı olan bütün anahtarlar ("Bölüm.Alan"): Gelişmiş listesi bunları göstermez.</summary>
+    public static IEnumerable<string> DedicatedKeys =>
+        V3ToV4.Values.Concat(ViewModelKeys.Values).Select(v => $"{v.Section}.{v.Name}").Distinct(StringComparer.Ordinal);
+
     private static Dictionary<string, (string Section, string Name)> Build()
     {
         var map = new Dictionary<string, (string, string)>();

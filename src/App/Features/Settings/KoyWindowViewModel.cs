@@ -128,7 +128,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
 
     // Kendi arayüzü olan ayarlar Gelişmiş tablosuna girmez: VM özellikleri düz v3 adlarıyla SettingsKeyMap'te.
     private static readonly string[] DedicatedUiKeys =
-        SettingsKeyMap.V3ToV4.Values.Select(v => $"{v.Section}.{v.Name}").ToArray();
+        SettingsKeyMap.DedicatedKeys.ToArray();
 
     private void RebuildAdvancedRows()
     {

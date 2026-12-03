@@ -318,7 +318,7 @@ public partial class KoyWindow : Window, IDisposable
         // Sayfa 9 (Gelişmiş): Özel arayüzü olmayan ayarlar
         if (pageIndex == KoyWindowViewModel.AdvancedPageIndex)
         {
-            var dedicated = Koy.Core.Settings.SettingsKeyMap.V3ToV4.Values.Select(v => $"{v.Section}.{v.Name}").ToHashSet(StringComparer.Ordinal);
+            var dedicated = Koy.Core.Settings.SettingsKeyMap.DedicatedKeys.ToHashSet(StringComparer.Ordinal);
             return changed.Any(k => !dedicated.Contains(k));
         }
 
