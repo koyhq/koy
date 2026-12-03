@@ -582,7 +582,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
 
         var anyNeedsPeek = _windowStates.Values.Any(s =>
             (!s.VisibilityController.IsVisible || s.VisibilityController.IsMouseAtEdge) &&
-            !s.VisibilityController.IsFullscreen &&
+            s.VisibilityController.AllowsEdgeReveal &&
             s.VisibilityController.Mode != VisibilityMode.Fixed);
 
         if (anyNeedsPeek)
@@ -607,7 +607,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
             foreach (var (_, state) in _windowStates)
             {
                 var vc = state.VisibilityController;
-                if (vc.IsFullscreen)
+                if (!vc.AllowsEdgeReveal)
                     continue;
 
                 var near = EdgePollPolicy.IntervalFor(

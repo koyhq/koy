@@ -59,6 +59,12 @@ public sealed class VisibilityController : IDisposable
     }
 
     public bool IsFullscreen { get; private set; }
+
+    /// <summary>
+    /// Fare kenara gelince çentik açılabilir mi (kenar yoklaması bunu sorar). Yalnız tam ekran çentiği gizliyorsa kapalı;
+    /// "Tam ekranda gizle" kapalıyken Akıllı ve Gözetleme kiplerinde tam ekranda da kenardan açılır (yoksa erişilemezdi).
+    /// </summary>
+    public bool AllowsEdgeReveal => !(IsFullscreen && _hideInFullscreen);
     public bool IsWindowOverlapping { get; private set; }
     public bool IsMouseAtEdge { get; private set; }
     public bool IsMouseOver { get; private set; }
