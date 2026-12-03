@@ -145,6 +145,28 @@ internal sealed class TaskReminderService : IDisposable
         }
     }
 
+    /// <summary>Kaldırılan monitörün görünüm modeli bu servise bağlıysa kancaları ve kilitli gösterim durumunu temizler.</summary>
+    public bool DetachFrom(NotchViewModel viewModel)
+    {
+        var affected = false;
+        if (ReferenceEquals(_waitViewModel, viewModel))
+        {
+            StopWaiting();
+            affected = true;
+        }
+
+        if (ReferenceEquals(_osd, viewModel.Osd))
+        {
+            UnhookOsd();
+            affected = true;
+        }
+
+        return affected;
+    }
+
+    /// <summary>Monitör eklendiğinde veya değiştiğinde bekleyen hatırlatmayı yeni hedefe dener.</summary>
+    public void RetryPending() => Pump();
+
     /// <summary>Sıradaki hatırlatmayı gösterir; başka gösterge sürüyorsa ya da çentik açıksa bekler.</summary>
     private void Pump()
     {

@@ -487,6 +487,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
                 TryShowUpdateCard();
                 _ = TryShowScreenshotCardAsync();
                 PumpNotifications();
+                _taskReminders?.RetryPending();
             }
         }
 
@@ -532,6 +533,9 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
             UnhookNotificationOsd();
             affected = true;
         }
+
+        if (_taskReminders?.DetachFrom(viewModel) == true)
+            affected = true;
 
         return affected;
     }
@@ -1624,11 +1628,17 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
     /// </summary>
     public NotchCarryOver StopForReload()
     {
-        _handOff = new NotchCarryOver();
+        var handOff = new NotchCarryOver();
+        _handOff = handOff;
         try
         {
             Stop();
-            return _handOff;
+            return handOff;
+        }
+        catch
+        {
+            handOff.ReleaseUnclaimed(services);
+            throw;
         }
         finally
         {

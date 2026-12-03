@@ -32,9 +32,10 @@ public readonly record struct DockSettingsDiff(
                      // Grafit tam genişlik 44 DIP (bugünkü 48): ayrılan şerit yeniden hesaplanır.
                      || before.Dock.GraphiteDesign != after.Dock.GraphiteDesign;
 
-        // Tam genişlik stili görev çubuğunu ayardan bağımsız gizler: stil değişimi de görev çubuğunu uzlaştırır.
+        // Tam genişlik stili görev çubuğunu ayardan bağımsız gizler ve tepsiyi açık tutar (TaskbarLayout.Effective):
+        // stil geçişinde de hem görev çubuğu hem tepsi barındırıcısı uzlaştırılır.
         var taskbar = WindowsTaskbarPolicy.ShouldHide(before.Dock) != WindowsTaskbarPolicy.ShouldHide(after.Dock);
-        var tray = before.Dock.ShowTray != after.Dock.ShowTray || taskbar;
+        var tray = SystemArea.TaskbarLayout.Effective(before.Dock).ShowTray != SystemArea.TaskbarLayout.Effective(after.Dock).ShowTray || taskbar;
         var power = before.Appearance.BatterySaverReduceMotion != after.Appearance.BatterySaverReduceMotion;
 
         // ViewModel / VisibilityController / EdgeTracker ayarı kurulurken okur: Dock bölümündeki herhangi bir alan

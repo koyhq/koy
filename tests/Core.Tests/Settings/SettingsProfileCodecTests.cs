@@ -315,6 +315,23 @@ public class SettingsProfileCodecTests
     }
 
     [Fact]
+    public void Export_clears_machine_specific_tray_app_visibility()
+    {
+        var source = Source() with
+        {
+            Dock = Source().Dock with
+            {
+                TrayAppVisibility = new() { ["discord.exe"] = Koy.Core.Tray.TrayIconVisibility.Shown },
+            },
+        };
+
+        var json = SettingsProfileCodec.Export(source, "P", [ProfileSection.Dock]);
+
+        var map = JsonNode.Parse(json)!["Settings"]!["Dock"]!["TrayAppVisibility"]!.AsObject();
+        Assert.Empty(map);
+    }
+
+    [Fact]
     public void Apply_keeps_the_local_live_background_file_path()
     {
         var source = Source() with

@@ -1261,18 +1261,21 @@ public sealed partial class KoyWindowViewModel : ObservableObject
         SelectPage(ExtensionsPageIndex);
     }
 
-    // Çentikteki Sözler düğmesi ayarı kendisi yazdı: yalnız gösterilen değer güncellenir (kayıt ve çentik yeniden kurulumu yok).
+    // Çentikteki Sözler düğmesi ayarı kendisi yazdı: yalnız gösterilen değer ve yerel kopya güncellenir (kayıt ve çentik yeniden kurulumu yok).
     private void OnLyricsEnabledSaved(bool enabled)
     {
         _isLoading = true;
         try
         {
             MusicLyricsEnabled = enabled;
+            if (_lastKnown is not null)
+                _lastKnown = _lastKnown with { Music = _lastKnown.Music with { LyricsEnabled = enabled } };
         }
         finally
         {
             _isLoading = false;
         }
+        SettingsSaved?.Invoke();
     }
 
     partial void OnNotchShowNotificationsChanged(bool value) => RefreshNotificationPermission();

@@ -899,7 +899,11 @@ public sealed partial class NotchViewModel : ObservableObject, IDisposable
         return gradient;
     }
 
-    private void OnThemeApplied() => OnMaterialChanged();
+    private void OnThemeApplied()
+    {
+        OnMaterialChanged();
+        OnPropertyChanged(nameof(WaveformBrush));
+    }
 
     private void OnMaterialChanged()
     {

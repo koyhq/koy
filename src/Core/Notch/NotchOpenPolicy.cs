@@ -63,7 +63,7 @@ public static class NotchOpenPolicy
 
         return pointerEvent switch
         {
-            NotchPointerEvent.Leave or NotchPointerEvent.DragLeave when isOpen => new(NotchOpenAction.Close, close),
+            NotchPointerEvent.Leave or NotchPointerEvent.DragLeave when isOpen && !isPinned => new(NotchOpenAction.Close, close),
             NotchPointerEvent.Enter when !isOpen && behavior == NotchOpenBehavior.Hover => new(NotchOpenAction.Open, open),
             NotchPointerEvent.Click when behavior == NotchOpenBehavior.Click =>
                 new(isOpen ? NotchOpenAction.Close : NotchOpenAction.Open, 0),

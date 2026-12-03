@@ -57,7 +57,7 @@ public sealed partial class DockWeatherViewModel : ObservableObject, IDisposable
 
         HasLocation = WeatherLocationPolicy.HasLocation(settings);
         _weather.WeatherChanged += OnWeatherChanged;
-        Apply(_weather.CurrentWeather);
+        Apply(HasLocation ? _weather.CurrentWeather : null);
     }
 
     /// <summary>Dock görünürken hava istenir (önbellek süresi dolmadıysa ağ isteği atılmaz).</summary>
@@ -88,7 +88,7 @@ public sealed partial class DockWeatherViewModel : ObservableObject, IDisposable
 
     private void Apply(WeatherInfo? weather)
     {
-        if (weather is null)
+        if (!HasLocation || weather is null)
         {
             HasWeather = false;
             TemperatureText = string.Empty;
