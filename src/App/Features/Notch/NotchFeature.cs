@@ -338,6 +338,17 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             UpdateNotchBounds(window, visibilityController, monitor, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign));
         };
 
+        // Çözünürlüğü değiştirmeyen ölçek (DPI) değişiminde WM_DISPLAYCHANGE gelmeyebilir:
+        // monitör listesini ve kenar/örtüşme sınırlarını pencerenin güncel DPI'ıyla yenile.
+        window.DpiChanged += (_, e) =>
+        {
+            if (!ReferenceEquals(e.OriginalSource, window))
+                return;
+
+            _monitorService?.NotifyDisplayChanged();
+            UpdateNotchBounds(window, visibilityController, state.Monitor, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign));
+        };
+
         window.DisplayChangeHandler = () =>
         {
             _monitorService?.NotifyDisplayChanged();
@@ -461,15 +472,8 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         var dpiX = source?.CompositionTarget?.TransformToDevice.M11 ?? monitor.DpiScaleX;
         var dpiY = source?.CompositionTarget?.TransformToDevice.M22 ?? monitor.DpiScaleY;
 
-        var monitorBounds = monitor.Bounds;
-        var notchWidth = NotchLayout.ExpandedWidth * dpiX;
-        var notchHeight = 140 * dpiY;
-        var topOffset = WindowPlacementMath.ToPixels(topOffsetDip, monitor.DpiScaleY);
-        var monitorWidth = monitorBounds.Right - monitorBounds.Left;
-        var left = (int)(monitorBounds.Left + (monitorWidth - notchWidth) / 2);
-        var right = (int)(left + notchWidth);
-
-        visibilityController.NotchBounds = new WindowRect(left, monitorBounds.Top + topOffset, right, (int)(monitorBounds.Top + topOffset + notchHeight));
+        visibilityController.NotchBounds = WindowPlacementMath.TopCenter(
+            monitor.Bounds, dpiX, dpiY, NotchLayout.ExpandedWidth, 140, topOffsetDip);
     }
 
     private void OnForegroundWindowChanged(object? sender, WindowInfo info)
