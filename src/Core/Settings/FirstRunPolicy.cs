@@ -17,8 +17,17 @@ public static class FirstRunPolicy
 
     /// <summary>
     /// "Ayarları sıfırla" için varsayılan ayarlar. Kurulum sihirbazı zaten tamamlandığından
-    /// <see cref="AppSettings.FirstRunCompleted"/> korunur; yoksa sıfırlama sihirbazı yeniden açardı.
+    /// <see cref="AppSettings.FirstRunCompleted"/> korunur; yoksa sıfırlama sihirbazı yeniden açardı. Son görülen sürüm
+    /// korunur ("Neler geldi" yeniden çıkmasın). Dock açık/kapalı ve görev çubuğunu gizleme de korunur: dock'u kapalı tutan
+    /// kullanıcıda sıfırlama dock'u açıp Windows görev çubuğunu gizlemesin (AGENTS #7, #12; sayfa sıfırlaması da korur).
     /// </summary>
-    public static AppSettings CreateReset(AppSettings current) =>
-        new() { General = new GeneralSettings { FirstRunCompleted = current.General.FirstRunCompleted } };
+    public static AppSettings CreateReset(AppSettings current) => new()
+    {
+        General = new GeneralSettings
+        {
+            FirstRunCompleted = current.General.FirstRunCompleted,
+            LastSeenVersion = current.General.LastSeenVersion,
+        },
+        Dock = new DockSettings { Enabled = current.Dock.Enabled, HideWindowsTaskbar = current.Dock.HideWindowsTaskbar },
+    };
 }
