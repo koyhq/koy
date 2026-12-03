@@ -42,7 +42,9 @@
             </Grid>
         </Border>
 
-        <Border Style="{StaticResource SettingRowStyle}">
+        <!-- 0.3 çentik her zaman yüzen ada (NotchGraphite.EffectiveStyle): Biçim yalnız klasik çentikte anlamlı. -->
+        <Border Style="{StaticResource SettingRowStyle}"
+                Visibility="{Binding NotchGraphiteDesign, Converter={x:Static local:ComparisonToVisibilityConverter.Instance}, ConverterParameter=False}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>

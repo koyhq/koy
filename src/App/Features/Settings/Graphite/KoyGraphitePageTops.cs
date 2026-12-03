@@ -145,16 +145,26 @@ public sealed class NotchPageTop : KoyGraphitePageTop
             [.. Idle.Select(i => new OptionCardItem(i.Value, i.Key, () => GraphiteThumbs.Idle(KoyGraphitePreview.NotchContent(i.Value))))],
             () => Vm.IdleDisplayMode, v => Vm.IdleDisplayMode = (IdleDisplayMode)v));
 
-        Children.Add(Columns((style, 1), (bg, 1.35)));
+        _style = style;
+        _styleRow = Columns((style, 1), (bg, 1.35));
+        Children.Add(_styleRow);
         Children.Add(Columns((idle, 1)));
         Ready();
     }
+
+    private readonly FrameworkElement _style;
+    private readonly Grid _styleRow;
 
     public MiniNotchPreview Preview => _preview;
 
     protected override void Refresh(bool animate)
     {
-        var style = Shown(0, Vm.NotchStyle);
+        // 0.3 çentik her zaman yüzen ada (NotchGraphite.EffectiveStyle): Biçim seçimi orada etkisiz, kart gizlenir.
+        _style.Visibility = Vm.NotchGraphiteDesign ? Visibility.Collapsed : Visibility.Visible;
+        _styleRow.ColumnDefinitions[0].Width = Vm.NotchGraphiteDesign ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        Groups[1].Margin = new Thickness(Vm.NotchGraphiteDesign ? 0 : 4, 0, 0, 8);
+
+        var style = NotchGraphite.EffectiveStyle(Shown(0, Vm.NotchStyle), Vm.NotchGraphiteDesign);
         var background = Shown(1, Vm.NotchCollapsedBackground);
         var idle = Shown(2, Vm.IdleDisplayMode);
         var (index, value) = Hover();
