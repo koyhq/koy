@@ -145,7 +145,6 @@ public sealed partial class SagAltMenuViewModel : ObservableObject
             return;
         }
 
-        TaskbarService.Restore();
-        Application.Current?.Shutdown();
+        App.RequestExit();
     }
 }

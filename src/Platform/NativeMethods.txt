@@ -268,3 +268,5 @@ SelectObject
 BitBlt
 SetThreadExecutionState
 EXECUTION_STATE
+SetConsoleCtrlHandler
+PHANDLER_ROUTINE

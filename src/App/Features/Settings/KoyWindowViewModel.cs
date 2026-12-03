@@ -2364,7 +2364,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "RelayCommand")]
     public void ExitApp()
     {
-        TaskbarService.Restore();
-        Application.Current?.Shutdown();
+        App.RequestExit();
     }
 }

@@ -55,6 +55,16 @@ public static partial class TaskbarService
     }
 
     /// <summary>
+    /// Uygulama kapanıyor: dock durdurulurken pencere/AppBar olaylarının görev çubuğunu yeniden gizlemesini engeller.
+    /// <see cref="BeginShutdown"/>'dan farklı olarak durum dosyasını korumaz; <see cref="Restore"/> normal temizliği yapar.
+    /// </summary>
+    public static void BeginAppExit()
+    {
+        lock (Gate)
+            ShutdownGuard.BeginAppExit();
+    }
+
+    /// <summary>
     /// Dock'lu monitörlerdeki görev çubuklarını gizler (dock'suz monitörlerinki görünür kalır). Birden çok kez
     /// çağrılabilir (idempotent): zaten gizliyken kayıtlı "önceki durum" korunur, böylece bizim koyduğumuz AUTOHIDE
     /// kullanıcının gerçek durumu sanılıp üzerine yazılmaz. Sıra: durum dosyası → gözcü + RunOnce → ABM_SETSTATE → SW_HIDE;
@@ -67,7 +77,7 @@ public static partial class TaskbarService
         lock (Gate)
         {
             using var stateLock = EnterStateLock();
-            if (ShutdownGuard.IsSuppressed(Environment.TickCount64))
+            if (ShutdownGuard.IsHideSuppressed(Environment.TickCount64))
                 return false;
 
             var primary = ShellTrayLocator.FindExplorerTray();
@@ -207,7 +217,7 @@ public static partial class TaskbarService
         bool anyVisible;
         lock (Gate)
         {
-            if (ShutdownGuard.IsSuppressed(Environment.TickCount64))
+            if (ShutdownGuard.IsHideSuppressed(Environment.TickCount64))
                 return false;
 
             var targets = TaskbarBarSelector.SelectBarsToHide(EnumerateBars(), dockMonitors);
