@@ -36,6 +36,7 @@ public sealed class KoyGraphiteLayout
     private readonly List<Action> _undo = [];
     private readonly List<KoyGraphiteExpander> _expanders = [];
     private readonly List<KoyGraphitePageTop> _tops = [];
+    private readonly List<FrameworkElement> _generalTops = [];
     private readonly HashSet<KoyGraphiteExpander> _openedByFilter = [];
     private KoyGraphiteSidebar? _sidebar;
     private KoyGraphiteSearchView? _search;
@@ -59,8 +60,11 @@ public sealed class KoyGraphiteLayout
     /// <summary>Sayfa üstündeki önizleme ve seçenek kartları ("Yalnız değişenler" açıkken gizlenir).</summary>
     public void SetPageTopsVisible(bool visible)
     {
+        var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         foreach (var top in _tops)
-            top.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            top.Visibility = visibility;
+        foreach (var generalTop in _generalTops)
+            generalTop.Visibility = visibility;
     }
 
     public KoyGraphiteSidebar? Sidebar => _sidebar;
@@ -271,8 +275,12 @@ public sealed class KoyGraphiteLayout
         var at = after is null ? 0 : panel.Children.IndexOf(after) + 1;
         panel.Children.Insert(at, card);
         panel.Children.Insert(at + 1, quick);
+        _generalTops.Add(card);
+        _generalTops.Add(quick);
         _undo.Add(() =>
         {
+            _generalTops.Remove(quick);
+            _generalTops.Remove(card);
             panel.Children.Remove(quick);
             panel.Children.Remove(card);
         });
@@ -338,6 +346,8 @@ public sealed class KoyGraphiteLayout
 
         var local = perfPanel.ReadLocalValue(UIElement.VisibilityProperty);
         perfPanel.Visibility = Visibility.Collapsed;
+        // Pil tasarrufu satırı Genel'deki hızlı kartta gösterildiği için panel gizli olsa da arama erişebilir.
+        _shownElsewhere.Add(perfPanel);
         _undo.Add(() => Restore(perfPanel, UIElement.VisibilityProperty, local));
     }
 

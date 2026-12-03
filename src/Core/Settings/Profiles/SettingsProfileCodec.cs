@@ -64,11 +64,11 @@ public static class SettingsProfileCodec
         if (!chosen.All(Enum.IsDefined))
             throw new ArgumentException("Bilinmeyen bölüm.", nameof(sections));
 
-        // Dock başlat simgesinin yolu bu makineye özgü: paylaşılan dosyaya yazılmaz (içe aktarmada yerel değer korunur).
+        // Dock başlat simgesinin yolu ve makinedeki tepsi uygulamaları bu makineye özgü: paylaşılan dosyaya yazılmaz (içe aktarmada yerel değer korunur).
         var shareable = current with
         {
             Appearance = current.Appearance with { AppIconOverrides = new(), IconPackFolder = "" },
-            Dock = current.Dock with { StartIconPath = "" },
+            Dock = current.Dock with { StartIconPath = "", TrayAppVisibility = new() },
             // Canlı arka plan dosyasının yolu da bu makineye özgü.
             Notch = current.Notch with { LiveBackgroundFilePath = "" },
         };

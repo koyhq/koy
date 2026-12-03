@@ -97,6 +97,7 @@ public partial class KoyWindow : Window, IDisposable
         while (node is not null && !ReferenceEquals(node, page))
         {
             if (node is FrameworkElement { Visibility: Visibility.Collapsed } fe
+                && !SettingsRowState.GetIsFilteredOut(fe)
                 && !fe.Name.StartsWith("SubTab", StringComparison.Ordinal)
                 && _graphite?.IsExpanderBody(fe) != true
                 && _graphite?.IsShownElsewhere(fe) != true)
