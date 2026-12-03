@@ -49,6 +49,8 @@ public class NotchOptionsTests
             NotchOpenPolicy.Decide(NotchOpenBehavior.Hover, NotchPointerEvent.Click, isOpen: true, openDelayMs: 0, closeDelayMs: 300, isPinned: false));
         Assert.Equal(new NotchOpenDecision(NotchOpenAction.Close, 0),
             NotchOpenPolicy.Decide(NotchOpenBehavior.Hover, NotchPointerEvent.Click, isOpen: true, openDelayMs: 0, closeDelayMs: 300, isPinned: true));
+        Assert.Equal(new NotchOpenDecision(NotchOpenAction.None, 0),
+            NotchOpenPolicy.Decide(NotchOpenBehavior.Hover, NotchPointerEvent.Leave, isOpen: true, openDelayMs: 0, closeDelayMs: 300, isPinned: true));
     }
 
     [Theory]
