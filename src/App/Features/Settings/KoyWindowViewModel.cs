@@ -1216,13 +1216,14 @@ public sealed partial class KoyWindowViewModel : ObservableObject
         Displays = new DisplaysViewModel(_store);
         Weather = new WeatherLocationViewModel(_store);
         CalendarAccounts = new CalendarAccountsViewModel();
-        UpdateStatus.Changed += OnUpdateStatusChanged;
-        OnUpdateStatusChanged();
         ThemeManager.UserStyleApplied += RefreshUserStyle;
         SettingsSaveFailed = SettingsStore.IsSaveFailing;
         SettingsStore.SaveFailed += OnStoreSaveFailed;
         SettingsStore.SaveRecovered += OnStoreSaveRecovered;
         LoadFromSettings();
+        // Yüklemeden sonra: önce olursa ve bir özellik kaydı tetiklerse yüklenmemiş başlangıç değerleri diske yazılır.
+        UpdateStatus.Changed += OnUpdateStatusChanged;
+        OnUpdateStatusChanged();
         NotchFeature.NotificationAccessChanged += OnNotificationAccessChanged;
         RefreshNotificationPermission();
     }

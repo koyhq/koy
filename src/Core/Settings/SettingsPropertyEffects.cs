@@ -22,7 +22,12 @@ public static class SettingsPropertyEffects
         "MemoryUsageMb", "MemoryUsageText", "MemoryPct", "MemoryLevel", "IsResetConfirming", "UninstallAvailability",
         "CanUninstall", "UninstallRowDescription", "UserStyleStatusText", "StartIconFileName", "IconPackFolderName",
         "IsUninstallConfirming", "KeepSettingsOnUninstall", "UninstallError", "IsCheckingUpdates", "LastCheckText",
-        "AboutStatusText", "CheckButtonText", "CanCheckUpdates", "DownloadProgressText"
+        "AboutStatusText", "CheckButtonText", "CanCheckUpdates", "DownloadProgressText",
+        // Güncelleme, "Neler geldi" ve izin durumu: kurucuda yüklemeden önce ya da arka plandan değişebilir; kaydı
+        // tetiklerse yüklenmemiş değerler diske yazılırdı.
+        "HasAvailableUpdate", "AvailableVersionText", "IsUpdateOverlayOpen", "IsDownloadingUpdate", "DownloadProgress",
+        "UpdateErrorText", "UpdateModalTitleText", "UpdateModalIntroText", "IsWhatsNewOverlayOpen", "WhatsNewTitleText",
+        "NotificationsPermissionMissing"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>Değişince tema, vurgu, yazı ve ölçek kaynaklarının yeniden uygulandığı özellikler (çentik ve dock yeniden kurulmaz).</summary>
