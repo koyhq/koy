@@ -125,6 +125,16 @@ public class WindowPlacementMathTests
         Assert.Equal(14, onSide.Top - Side.Bounds.Top);
     }
 
+    [Fact]
+    public void TopCenter_with_live_dpi_scales_bounds_and_top_offset()
+    {
+        var at100 = WindowPlacementMath.TopCenter(Main.Bounds, 1.0, 1.0, 620, 140, 10);
+        var at150 = WindowPlacementMath.TopCenter(Main.Bounds, 1.5, 1.5, 620, 140, 10);
+
+        Assert.Equal(new WindowRect(650, 10, 1270, 150), at100);
+        Assert.Equal(new WindowRect(495, 15, 1425, 225), at150);
+    }
+
     [Theory]
     [InlineData(DockEdge.Bottom, 0, 1032, 1920, 48)]
     [InlineData(DockEdge.Top, 0, 0, 1920, 48)]

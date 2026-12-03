@@ -71,7 +71,12 @@ public partial class NotchWindow : Window
     {
         InitializeComponent();
         Loaded += (_, _) => PlaceAtTopCenter(_targetMonitor);
-        DpiChanged += (_, _) => PlaceAtTopCenter(_targetMonitor);
+        // Image.DpiChanged aynı yönlendirilmiş olayı kabarcıkla buraya taşır; yalnız pencerenin kendi DPI değişiminde yerleş.
+        DpiChanged += (_, e) =>
+        {
+            if (ReferenceEquals(e.OriginalSource, this))
+                PlaceAtTopCenter(_targetMonitor);
+        };
         DataContextChanged += OnDataContextChanged;
     }
 

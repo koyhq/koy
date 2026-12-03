@@ -18,12 +18,19 @@ public static class WindowPlacementMath
     /// Üst kenardan <paramref name="topOffsetDip"/> aşağıda yatay ortalı pencere (yüzen ada). Ofset hedef monitörün
     /// kendi dikey ölçeğiyle piksele çevrilir; pencere boyutu değişmez, yalnız Top kayar.
     /// </summary>
-    public static WindowRect TopCenter(DisplayMonitor monitor, double widthDip, double heightDip, double topOffsetDip)
+    public static WindowRect TopCenter(DisplayMonitor monitor, double widthDip, double heightDip, double topOffsetDip) =>
+        TopCenter(monitor.Bounds, monitor.DpiScaleX, monitor.DpiScaleY, widthDip, heightDip, topOffsetDip);
+
+    /// <summary>
+    /// Verilen monitör sınırları ve canlı DPI ölçeğiyle üst ortada piksel dikdörtgeni hesaplar.
+    /// Çözünürlüğü değiştirmeyen ölçek (DPI) değişimlerinde pencerenin güncel DPI'ıyla kullanılmak içindir.
+    /// </summary>
+    public static WindowRect TopCenter(WindowRect monitorBounds, double dpiScaleX, double dpiScaleY, double widthDip, double heightDip, double topOffsetDip = 0)
     {
-        var width = ToPixels(widthDip, monitor.DpiScaleX);
-        var height = ToPixels(heightDip, monitor.DpiScaleY);
-        var left = monitor.Bounds.Left + (monitor.Bounds.Width - width) / 2;
-        var top = monitor.Bounds.Top + ToPixels(Math.Max(0, topOffsetDip), monitor.DpiScaleY);
+        var width = ToPixels(widthDip, dpiScaleX);
+        var height = ToPixels(heightDip, dpiScaleY);
+        var left = monitorBounds.Left + (monitorBounds.Width - width) / 2;
+        var top = monitorBounds.Top + ToPixels(Math.Max(0, topOffsetDip), dpiScaleY);
         return new WindowRect(left, top, left + width, top + height);
     }
 
