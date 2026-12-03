@@ -711,14 +711,26 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(DockIsFullWidth));
         OnPropertyChanged(nameof(DockTaskbarAutoHide));
+        OnPropertyChanged(nameof(DockScope));
         if (_isLoading)
             return;
 
         DockProximity = DockProximityMapping.Effective(value, DockProximity);
     }
 
+    partial void OnDockEdgeChanged(DockEdge value) => OnPropertyChanged(nameof(DockScope));
+
+    partial void OnDockGraphiteDesignChanged(bool value) => OnPropertyChanged(nameof(DockScope));
+
     /// <summary>Seçili dock stili tam genişlik (ayar satırları buna göre gizlenir; Core: DockSettingsMatrix).</summary>
     public bool DockIsFullWidth => DockStyle == DockStyleMode.FullWidth;
+
+    /// <summary>
+    /// Ayar satırlarının görünürlüğü için seçili stil, kenar ve 0.3 dock bayrağı (<see cref="DockScopeVisibilityConverter"/>,
+    /// Core: <see cref="DockSettingsMatrix.IsApplicable(string, DockSettings)"/>): Grafit'in kendi çizdiği ve sistem alanı
+    /// olmayan tam genişlikte etkisiz satırlar da gizlenir.
+    /// </summary>
+    public DockSettings DockScope => new() { Style = DockStyle, Edge = DockEdge, GraphiteDesign = DockGraphiteDesign };
 
     [ObservableProperty]
     private bool _dockHideInFullscreen = true;

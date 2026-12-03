@@ -610,12 +610,13 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// Tam genişlik ve yatay kenarda (sistem alanı olan) Windows 11 görev çubuğu ayarları; yoksa kullanıcının ayarı. Yalnız
+    /// Tam genişlikte (klasik, dikey ya da 0.3 Grafit şerit) sabitlenmiş ayarlar (<see cref="TaskbarLayout.Effective"/>: ayarlar
+    /// sayfasında gizlenen satırlar sızmaz); kapsülde kullanıcının ayarı. Yalnız
     /// <c>Dock</c> bölümü kopyalanır, öteki bölümler (sabit sırası, klasörler) aynı nesneyi paylaşır.
     /// </summary>
-    private AppSettings EffectiveSettings(AppSettings settings) =>
-        Status is not null && settings.Dock.Style == DockStyleMode.FullWidth && settings.Dock.Edge is not (DockEdge.Left or DockEdge.Right)
-            ? settings with { Dock = TaskbarLayout.ApplyWindowsStyle(settings.Dock) }
+    private static AppSettings EffectiveSettings(AppSettings settings) =>
+        settings.Dock.Style == DockStyleMode.FullWidth
+            ? settings with { Dock = TaskbarLayout.Effective(settings.Dock) }
             : settings;
 
     /// <summary>Ayar nesnesini değiştirir (yerinde ayar uygulaması): sabit sırası/klasör yazımları ile okuyucular aynı nesneyi görür.</summary>
@@ -693,7 +694,7 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         _releasePower = releasePower;
         Weather = weather;
         Status = status;
-        // Tam genişlikte (yatay) Windows 11 görev çubuğu: Windows'ta olmayan ya da farklı davranan ayarlar sabitlenir (TaskbarLayout).
+        // Tam genişlikte Windows'ta olmayan ya da farklı davranan ayarlar sabitlenir (TaskbarLayout.Effective).
         settings = EffectiveSettings(settings);
         _settings = settings;
         _appIcons = new DockAppIcons(settings);

@@ -45,11 +45,11 @@
         </Border>
 
         <!-- SİMGELER -->
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IconSize}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IconSize}">
             <TextBlock Text="{Binding [DockSizeHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IconSize}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IconSize}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -76,7 +76,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=HoverMagnify}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=HoverMagnify}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -93,7 +93,7 @@
 
         </StackPanel>
         <!-- Simge aralığı: 0..16 px -->
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IconSpacingDip}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IconSpacingDip}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -115,7 +115,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IndicatorStyle}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IndicatorStyle}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -143,7 +143,7 @@
 
         </StackPanel>
         <!-- Gösterge rengi: vurgu / nötr / özel (#RRGGBB; geçersizse vurgu rengi kullanılır) -->
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IndicatorColor}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IndicatorColor}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <StackPanel>
                     <Grid>
@@ -180,7 +180,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IndicatorOnePerWindow}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IndicatorOnePerWindow}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -214,7 +214,7 @@
             </Grid>
         </Border>
 
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=BadgeStyle}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=BadgeStyle}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Border.Visibility>
                     <Binding Path="DockShowBadges" Converter="{x:Static local:ComparisonToVisibilityConverter.Instance}" ConverterParameter="True" />
@@ -241,7 +241,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=BadgeCorner}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=BadgeCorner}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Border.Visibility>
                     <Binding Path="DockShowBadges" Converter="{x:Static local:ComparisonToVisibilityConverter.Instance}" ConverterParameter="True" />
@@ -274,7 +274,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=BadgeColor}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=BadgeColor}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Border.Visibility>
                     <Binding Path="DockShowBadges" Converter="{x:Static local:ComparisonToVisibilityConverter.Instance}" ConverterParameter="True" />

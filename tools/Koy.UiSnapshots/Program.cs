@@ -1258,15 +1258,20 @@ public static class Program
     /// </summary>
     private static void RenderSettingsPages(string outDir, string prefix, string theme)
     {
-        foreach (var (label, style) in new[] { ("kapsul", DockStyleMode.FloatingCapsule), ("tam", DockStyleMode.FullWidth) })
+        // "tam": 0.3 Grafit şerit (varsayılan; Windows sistem alanı yok), "tam-klasik": Windows 11 görev çubuğu gibi çubuk.
+        foreach (var (label, style, graphite) in new[]
+                 {
+                     ("kapsul", DockStyleMode.FloatingCapsule, true), ("tam", DockStyleMode.FullWidth, true), ("tam-klasik", DockStyleMode.FullWidth, false),
+                 })
         {
             var temp = Path.Combine(Path.GetTempPath(), "koy-uisnap-ayar-" + Guid.NewGuid().ToString("N") + ".json");
             var store = new SettingsStore(temp);
             store.Save(new AppSettings
             {
                 General = new GeneralSettings { FirstRunCompleted = true },
-                Appearance = new AppearanceSettings { Material = Material },
-                Dock = new DockSettings { Style = style }
+                // Alt sekmelerin bütün satırları görünsün diye bugünkü pencere (Grafit pencerede alt sekmeler kapalı "Gelişmiş"te).
+                Appearance = new AppearanceSettings { Material = Material, GraphiteWindow = false },
+                Dock = new DockSettings { Style = style, GraphiteDesign = graphite }
             });
             try
             {

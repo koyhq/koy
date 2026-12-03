@@ -6,6 +6,7 @@ using Koy.Core.Display;
 using Koy.Core.Power;
 using Koy.Core.Dock;
 using Koy.Core.Dock.Items;
+using Koy.Core.Dock.SystemArea;
 using Koy.Core.Settings;
 using Koy.Core.Shell;
 using Koy.Core.StartMenu;
@@ -262,7 +263,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
                 continue;
 
             var dpiScale = DpiScaleFor(state.Monitor, settings.Dock.Edge);
-            _appBarService.Reregister(state.Hwnd, state.Window.ReservedHeight, dpiScale, settings.Dock.Edge, settings.Dock.EdgeOffsetDip);
+            _appBarService.Reregister(state.Hwnd, state.Window.ReservedHeight, dpiScale, settings.Dock.Edge, EffectiveDock.EdgeOffsetDip);
         }
     }
 
@@ -290,7 +291,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
         }
 
         var dpiScale = DpiScaleFor(state.Monitor, settings.Dock.Edge);
-        _appBarService.Reassert(state.Hwnd, state.Window.ReservedHeight, dpiScale, onlyIfNeeded, settings.Dock.Edge, settings.Dock.EdgeOffsetDip);
+        _appBarService.Reassert(state.Hwnd, state.Window.ReservedHeight, dpiScale, onlyIfNeeded, settings.Dock.Edge, EffectiveDock.EdgeOffsetDip);
     }
 
     /// <summary>
@@ -457,7 +458,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
             return;
 
         var shouldHost = !_trayReleasedByUser
-            && TrayHostPolicy.ShouldHost(HidesWindowsTaskbar, settings.Dock.ShowTray, _windowStates.Count);
+            && TrayHostPolicy.ShouldHost(HidesWindowsTaskbar, EffectiveDock.ShowTray, _windowStates.Count);
 
         var now = DateTime.UtcNow;
         var action = _trayRecovery.Decide(shouldHost, _trayService is not null, _trayService is { IsRunning: true }, now);
@@ -570,7 +571,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
             if (_appBarService is not null)
             {
                 var dpiScale = DpiScaleFor(state.Monitor, settings.Dock.Edge);
-                _appBarService.Register(hwnd, window.ReservedHeight, dpiScale, settings.Dock.Edge, settings.Dock.EdgeOffsetDip);
+                _appBarService.Register(hwnd, window.ReservedHeight, dpiScale, settings.Dock.Edge, EffectiveDock.EdgeOffsetDip);
             }
 
             UpdateDockBounds(window, state.VisibilityController);
@@ -583,7 +584,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
             if (_appBarService is not null && state.Hwnd != 0 && (e.NewSize.Height > 0 || e.NewSize.Width > 0))
             {
                 var dpiScale = DpiScaleFor(state.Monitor, settings.Dock.Edge);
-                _appBarService.UpdatePosition(state.Hwnd, window.ReservedHeight, dpiScale, settings.Dock.Edge, settings.Dock.EdgeOffsetDip);
+                _appBarService.UpdatePosition(state.Hwnd, window.ReservedHeight, dpiScale, settings.Dock.Edge, EffectiveDock.EdgeOffsetDip);
             }
         };
 
@@ -597,7 +598,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
         {
             UpdateDockBounds(window, state.VisibilityController);
             if (_appBarService is not null && state.Hwnd != 0 && (window.ActualHeight > 0 || window.ActualWidth > 0))
-                _appBarService.UpdatePosition(state.Hwnd, window.ReservedHeight, DpiScaleFor(state.Monitor, settings.Dock.Edge), settings.Dock.Edge, settings.Dock.EdgeOffsetDip);
+                _appBarService.UpdatePosition(state.Hwnd, window.ReservedHeight, DpiScaleFor(state.Monitor, settings.Dock.Edge), settings.Dock.Edge, EffectiveDock.EdgeOffsetDip);
         };
 
         window.DisplayChangeHandler = () =>
@@ -633,11 +634,13 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
     private FocusAssistService? _dockFocus;
     private int _statusUsers;
 
+    /// <summary>Çalışma anındaki dock ayarı: tam genişlikte gizli satırlar sabitlenir (kenar uzaklığı 0, tepsi dock'ta).</summary>
+    private DockSettings EffectiveDock => TaskbarLayout.Effective(settings.Dock);
+
     private DockStatusViewModel? CreateStatus()
     {
         // Grafit tam genişlikte saat, pil, ağ ve pencere öğeleri yok (ilke 1: saat, pil, ağ çentikte); hiç kurulmaz.
-        if (settings.Dock.Style != DockStyleMode.FullWidth || settings.Dock.Edge is DockEdge.Left or DockEdge.Right || _shellActionService is null
-            || DockGraphite.Applies(settings.Dock))
+        if (!DockSettingsMatrix.HasWindowsSystemArea(settings.Dock) || _shellActionService is null)
             return null;
 
         _statusUsers++;
@@ -654,8 +657,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
     private DockWeatherViewModel? CreateWeather()
     {
         // Grafit tam genişlikte saat, pil, ağ ve pencere öğeleri yok (ilke 1: saat, pil, ağ çentikte); hiç kurulmaz.
-        if (settings.Dock.Style != DockStyleMode.FullWidth || settings.Dock.Edge is DockEdge.Left or DockEdge.Right || _shellActionService is null
-            || DockGraphite.Applies(settings.Dock))
+        if (!DockSettingsMatrix.HasWindowsSystemArea(settings.Dock) || _shellActionService is null)
             return null;
 
         _weatherUsers++;
@@ -802,8 +804,8 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
 
                 var dpiScale = DpiScaleFor(state.Monitor, settings.Dock.Edge);
                 var height = state.Window.ReservedHeight;
-                _appBarService.Register(state.Hwnd, height, dpiScale, settings.Dock.Edge, settings.Dock.EdgeOffsetDip);   // kayıtlıysa dokunmaz
-                _appBarService.UpdatePosition(state.Hwnd, height, dpiScale, settings.Dock.Edge, settings.Dock.EdgeOffsetDip);
+                _appBarService.Register(state.Hwnd, height, dpiScale, settings.Dock.Edge, EffectiveDock.EdgeOffsetDip);   // kayıtlıysa dokunmaz
+                _appBarService.UpdatePosition(state.Hwnd, height, dpiScale, settings.Dock.Edge, EffectiveDock.EdgeOffsetDip);
             }
         }
         else if (_appBarService is not null)

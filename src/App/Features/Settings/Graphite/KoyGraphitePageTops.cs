@@ -185,7 +185,7 @@ public sealed class NotchPageTop : KoyGraphitePageTop
     }
 }
 
-/// <summary>Dock: mini dock + Dock biçimi, Grup karoları (0.3 dock açıkken), Pencere yaklaşınca (kapsülde), Çalışan göstergesi.</summary>
+/// <summary>Dock: mini dock + Dock biçimi, Grup karoları (0.3 dock açıkken), Pencere yaklaşınca (kapsülde), Çalışan göstergesi (bugünkü dock'ta).</summary>
 public sealed class DockPageTop : KoyGraphitePageTop
 {
     private static readonly (DockProximityMode Value, string Key, string Note)[] Proximity =
@@ -203,11 +203,12 @@ public sealed class DockPageTop : KoyGraphitePageTop
     private readonly MiniDockPreview _preview = new();
     private readonly FrameworkElement _tiles;
     private readonly FrameworkElement _proximity;
+    private readonly FrameworkElement _indicator;
     private readonly Grid _styleRow;
 
     public DockPageTop(KoyWindowViewModel vm)
         : base(vm, nameof(KoyWindowViewModel.DockStyle), nameof(KoyWindowViewModel.DockGraphiteDesign), nameof(KoyWindowViewModel.DockGraphiteTiles),
-            nameof(KoyWindowViewModel.DockProximity), nameof(KoyWindowViewModel.DockIndicatorStyle))
+            nameof(KoyWindowViewModel.DockProximity), nameof(KoyWindowViewModel.DockIndicatorStyle), nameof(KoyWindowViewModel.DockEdge))
     {
         Children.Add(_preview);
         var style = Add(new KoyOptionCardGroup("DockStyleTitle",
@@ -228,6 +229,7 @@ public sealed class DockPageTop : KoyGraphitePageTop
 
         _tiles = tiles;
         _proximity = proximity;
+        _indicator = indicator;
         _styleRow = Columns((style, 1), (tiles, 1));
         Children.Add(_styleRow);
         Children.Add(Columns((proximity, 1)));
@@ -248,6 +250,9 @@ public sealed class DockPageTop : KoyGraphitePageTop
         _styleRow.ColumnDefinitions[1].Width = Vm.DockGraphiteDesign ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         Groups[0].Margin = new Thickness(0, 0, Vm.DockGraphiteDesign ? 4 : 0, 8);
         _proximity.Visibility = Vm.DockStyle == DockStyleMode.FullWidth ? Visibility.Collapsed : Visibility.Visible;
+        // Grafit kendi göstergesini çizer (nokta → çizgi); seçim yalnız bugünkü dock'ta etkili.
+        _indicator.Visibility = DockSettingsMatrix.IsApplicable(nameof(Koy.Core.Settings.DockSettings.IndicatorStyle), Vm.DockScope)
+            ? Visibility.Visible : Visibility.Collapsed;
 
         var scene = KoyGraphitePreview.DockScene(style, proximity);
         var (index, value) = Hover();

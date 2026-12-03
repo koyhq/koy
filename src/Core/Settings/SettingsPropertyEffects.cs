@@ -27,7 +27,10 @@ public static class SettingsPropertyEffects
         // tetiklerse yüklenmemiş değerler diske yazılırdı.
         "HasAvailableUpdate", "AvailableVersionText", "IsUpdateOverlayOpen", "IsDownloadingUpdate", "DownloadProgress",
         "UpdateErrorText", "UpdateModalTitleText", "UpdateModalIntroText", "IsWhatsNewOverlayOpen", "WhatsNewTitleText",
-        "NotificationsPermissionMissing"
+        "NotificationsPermissionMissing",
+        // Dock ayarlarından türetilen salt okunur özellikler: adları "Dock" önekli olduğundan kayıt ve dock yeniden kurulumu
+        // tetiklerdi (stil değişiminde dock bir yerine dört kez kuruluyordu). Asıl değişim kendi özelliğinden gelir.
+        "DockIsFullWidth", "DockTaskbarAutoHide", "DockScope"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>Değişince tema, vurgu, yazı ve ölçek kaynaklarının yeniden uygulandığı özellikler (çentik ve dock yeniden kurulmaz).</summary>
