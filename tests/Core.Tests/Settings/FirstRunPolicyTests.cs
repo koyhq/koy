@@ -54,4 +54,24 @@ public class FirstRunPolicyTests
 
         Assert.False(reset.General.FirstRunCompleted);
     }
+
+    [Fact]
+    public void CreateReset_never_turns_the_dock_on_or_hides_the_taskbar()
+    {
+        // Dock'u kapalı tutan kullanıcıda tam sıfırlama dock'u açıp Windows görev çubuğunu gizlemesin (AGENTS #7, #12);
+        // "Neler geldi" de yeniden çıkmasın. Sayfa sıfırlaması aynı alanları korur.
+        var current = new AppSettings
+        {
+            General = new GeneralSettings { FirstRunCompleted = true, LastSeenVersion = "0.3.0", Language = "en" },
+            Dock = new DockSettings { Enabled = false, HideWindowsTaskbar = false, Edge = Koy.Core.Dock.DockEdge.Top },
+        };
+
+        var reset = FirstRunPolicy.CreateReset(current);
+
+        Assert.False(reset.Dock.Enabled);
+        Assert.False(reset.Dock.HideWindowsTaskbar);
+        Assert.Equal(new DockSettings().Edge, reset.Dock.Edge);
+        Assert.Equal("0.3.0", reset.General.LastSeenVersion);
+        Assert.Equal(new GeneralSettings().Language, reset.General.Language);
+    }
 }

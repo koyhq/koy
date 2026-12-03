@@ -96,7 +96,8 @@ public static class SettingsPageReset
                     }
                 },
                 nameof(AppSettings.Appearance) => result with { Appearance = new AppearanceSettings() },
-                nameof(AppSettings.Notch) => result with { Notch = new NotchSettings() },
+                // Çentik açık/kapalı da korunur: sıfırlama kapalı tutulan çentiği açmasın (açma/kapama sayfanın kendi anahtarı).
+                nameof(AppSettings.Notch) => result with { Notch = new NotchSettings { Enabled = current.Notch.Enabled } },
                 nameof(AppSettings.Music) => result with { Music = new MusicSettings() },
                 nameof(AppSettings.Focus) => result with { Focus = new FocusSettings() },
                 nameof(AppSettings.Search) => result with { Search = new SearchSettings() },

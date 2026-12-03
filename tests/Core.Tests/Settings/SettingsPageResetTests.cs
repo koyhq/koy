@@ -59,6 +59,19 @@ public class SettingsPageResetTests
         Assert.Throws<ArgumentException>(() => SettingsPageReset.Reset(new AppSettings(), [section]));
 
     [Fact]
+    public void Notch_reset_keeps_the_notch_on_or_off_like_the_dock_reset()
+    {
+        // "Varsayılana döndür" kapalı tutulan çentiği açmasın; açma/kapama sayfanın üstündeki kendi anahtarında.
+        var current = Customized();
+        current.Notch.Enabled = false;
+
+        var reset = SettingsPageReset.Reset(current, ["Notch"]);
+
+        Assert.False(reset.Notch.Enabled);
+        Assert.Equal(new NotchSettings { Enabled = false }, reset.Notch);
+    }
+
+    [Fact]
     public void Dock_reset_keeps_enabled_and_taskbar_switches_so_the_taskbar_is_untouched()
     {
         var current = Customized();

@@ -705,17 +705,14 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private bool _dockTaskbarShowDesktopCorner = true;
 
-    // Tam genişlikte Aşağı yapış / Çekil sunulmaz: seçiliyse geçerli karşılığına (Yer ayır / Hep gizli) çekilir.
-    // Kapsüle dönünce yeni seçim yapılır; ayar dosyası yüklenirken değer bozulmaz.
+    // Tam genişlikte Aşağı yapış / Çekil / Hep havada sunulmaz; çalışma anı geçerli karşılığını kullanır (DockProximityMapping)
+    // ve satır yalnız "otomatik gizle" anahtarını gösterir. Kapsüldeki seçim yazılı kalır: kapsüle dönünce aynen geri gelir
+    // (eskiden eşlenmiş değer kalıcı yazılıyordu; "Çekil" → tam genişlik → kapsül "Hep gizli" bırakıp dock'u gizliyordu).
     partial void OnDockStyleChanged(DockStyleMode value)
     {
         OnPropertyChanged(nameof(DockIsFullWidth));
         OnPropertyChanged(nameof(DockTaskbarAutoHide));
         OnPropertyChanged(nameof(DockScope));
-        if (_isLoading)
-            return;
-
-        DockProximity = DockProximityMapping.Effective(value, DockProximity);
     }
 
     partial void OnDockEdgeChanged(DockEdge value) => OnPropertyChanged(nameof(DockScope));
@@ -1368,8 +1365,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             DockGroupingMode = s.Dock.GroupingMode;
             DockLabelMode = s.Dock.LabelMode;
             DockWindowMonitorScope = s.Dock.WindowMonitorScope;
-            // Tam genişlikte seçilemeyen mod ayar ekranında geçerli karşılığıyla görünür (çalışma anındaki eşlemeyle aynı).
-            DockProximity = DockProximityMapping.Effective(DockStyle, DockProximity);
 
             NotchHideInFullscreen = s.Notch.HideInFullscreen;
             NotchEdgeLine = s.Notch.EdgeLine;

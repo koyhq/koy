@@ -190,7 +190,9 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
 
     private void UpdateCoverPalette(byte[]? bytes)
     {
-        var needPalette = _cardStyle != MusicCardStyle.Neutral || _extractCoverPalette;
+        // Görselleştirici "Albüm kapağı" renginde de palet gerekir: yoksa kart Düz ve kapalı zemin albüm rengi değilken renk çıkmazdı.
+        var needPalette = _cardStyle != MusicCardStyle.Neutral || _extractCoverPalette
+            || VisualizerColorSource == NotchVisualizerColorSource.Artwork;
         if (!needPalette || bytes is null || bytes.Length == 0)
         {
             _paletteGeneration++;
