@@ -1224,6 +1224,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
         SettingsStore.SaveRecovered += OnStoreSaveRecovered;
         LoadFromSettings();
         NotchFeature.NotificationAccessChanged += OnNotificationAccessChanged;
+        NotchFeature.LyricsEnabledSaved += OnLyricsEnabledSaved;
         RefreshNotificationPermission();
     }
 
@@ -1248,6 +1249,20 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     {
         Extensions.ShowCategory(category);
         SelectPage(ExtensionsPageIndex);
+    }
+
+    // Çentikteki Sözler düğmesi ayarı kendisi yazdı: yalnız gösterilen değer güncellenir (kayıt ve çentik yeniden kurulumu yok).
+    private void OnLyricsEnabledSaved(bool enabled)
+    {
+        _isLoading = true;
+        try
+        {
+            MusicLyricsEnabled = enabled;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     partial void OnNotchShowNotificationsChanged(bool value) => RefreshNotificationPermission();

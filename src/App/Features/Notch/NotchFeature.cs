@@ -640,12 +640,19 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
     }
 
     // Karttaki düğme ayarı değiştirir: paylaşılan ayar nesnesi (diğer ekranların çentikleri de okur) ve diskteki dosya.
+    /// <summary>
+    /// Çentikteki Sözler düğmesi ayarı doğrudan yazdı. Açık Koy penceresi değeri buradan alır: almazsa bir sonraki
+    /// ilgisiz kayıt (pencere bütün bölümleri yazar) eski değeri geri yazardı.
+    /// </summary>
+    public static event Action<bool>? LyricsEnabledSaved;
+
     private void SaveLyricsEnabled(bool enabled)
     {
         settings.Music.LyricsEnabled = enabled;
         var store = new SettingsStore(SettingsStore.DefaultPath);
         var current = store.Load();
         store.Save(current with { Music = current.Music with { LyricsEnabled = enabled } });
+        LyricsEnabledSaved?.Invoke(enabled);
     }
 
     private void SaveVinylMode(bool vinyl)
