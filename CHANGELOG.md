@@ -8,53 +8,24 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 ---
 
 ## [0.3.1](https://github.com/koyhq/koy/compare/v0.3.0...v0.3.1) (2026-12-03)
+Highlights:
+- **Taskbar exit safety & 0.3 full-width dock:** fixed Windows' "Automatically hide the taskbar" setting staying enabled after Koy exits (exit-order race and console/process termination). The 0.3 Graphite full-width dock now uses Windows 11's 48 DIP height, shows the right-side system area by default, stays always visible when switching from a Dodge capsule, and opens the notch Music view when clicking the Now Playing pill.
+- **Notch reliability & state preservation:** rebuilding the notch after settings or language changes preserves active timers, Keep Awake, and clipboard history. In Hover mode, clicking an empty area inside the open notch no longer closes it unless pinned; DPI scale changes refresh notch bounds, and monitor changes cleanly rebind pending cards and reminders.
+- **Settings & profiles hardening:** opening the Koy window while an update is available no longer overwrites settings, slider drags no longer trigger repeated rebuilds, 0.3 settings match only the options active for the chosen style, and resets/profiles protect notch/dock toggles and taskbar hiding.
 
 
 ### Fixed
 
-* **dock:** always restore Windows taskbar auto-hide state on app and console exit ([d32d96a](https://github.com/koyhq/koy/commit/d32d96a91ee30fca8988c5567cd4b581da755618))
-* **dock:** always restore Windows taskbar auto-hide state on app and console exit ([e913324](https://github.com/koyhq/koy/commit/e913324e34ebdfeda29be5df22f9a44e8a86d650))
-* **dock:** apply temperature unit and weather location to the dock weather item ([ed5c327](https://github.com/koyhq/koy/commit/ed5c32724ec53887e2385d1dd81aaf86c421944d))
-* **dock:** clicking the Now Playing pill opens the notch music view ([0485d28](https://github.com/koyhq/koy/commit/0485d281a5e479718b6db7f615c9d1c1c8a8ca3c))
-* **dock:** keep full-width dock always visible when capsule proximity is Dodge ([930ab88](https://github.com/koyhq/koy/commit/930ab886b129d95c236d03acbf6b6cd33e2627c7))
-* **dock:** live test feedback (Now Playing click, full-width height & system area, Dodge mapping) ([babccb0](https://github.com/koyhq/koy/commit/babccb09c6d674ac5b67fbac6c36582f4d8e6137))
-* **dock:** match dock settings rows to what the 0.3 dock actually applies ([b5d3750](https://github.com/koyhq/koy/commit/b5d3750bf8b5af3d5bcec072eb61101b9c1fa755))
-* **dock:** match dock settings rows to what the 0.3 dock actually applies ([0e792a1](https://github.com/koyhq/koy/commit/0e792a1e3d511f1c436e201882862a82d05acedc))
-* **dock:** preserve session-ending taskbar state on logoff/shutdown and close tray host before restore ([97a2366](https://github.com/koyhq/koy/commit/97a23669eefd7ceb38138b01ec141ec0ae7c6a8c))
-* **dock:** use 48 DIP height and show system area in 0.3 full-width dock ([ceb11b7](https://github.com/koyhq/koy/commit/ceb11b7a2febc1a8e93bf763422fc0fc8917b5b7))
-* **dock:** use EffectiveDock in feature hooks, reconcile tray on style switch and refresh dock weather cleanly ([b05d133](https://github.com/koyhq/koy/commit/b05d1338c480f4d2a121a0e544b5ea86ce068c98))
-* **music:** make the visualizer colour choices take effect ([35d3940](https://github.com/koyhq/koy/commit/35d3940b9325ed3866d713285585c7c91be59376))
-* **notch:** edge line in the notch colour matches the 0.3 island ([38ed1bd](https://github.com/koyhq/koy/commit/38ed1bd40f64d792b197830ed95aba5e4aff629d))
-* **notch:** ignore empty-area clicks while open in Hover mode unless pinned ([c843c82](https://github.com/koyhq/koy/commit/c843c823eeea03e403604c7fdde6e6fb7934a6aa))
-* **notch:** ignore empty-area clicks while open in Hover mode unless pinned ([f3a160c](https://github.com/koyhq/koy/commit/f3a160c06cf98134e43dd9b1b2c239a44af36eb4))
-* **notch:** keep focus timers, keep-awake and clipboard history across notch rebuilds ([e9d7095](https://github.com/koyhq/koy/commit/e9d70957a724a9c29f1042d023601e3e45bce720))
-* **notch:** keep focus timers, keep-awake and clipboard history across notch rebuilds ([a8b206e](https://github.com/koyhq/koy/commit/a8b206edfac6a6e0e8ac3e8cce949c623180ab69))
-* **notch:** open from the screen edge in fullscreen when Hide in fullscreen is off ([8358231](https://github.com/koyhq/koy/commit/8358231a7851f08a9806501c9c4b215c60b1292c))
-* **notch:** rebind pending cards when a notch monitor disconnects ([71a1702](https://github.com/koyhq/koy/commit/71a17028b17f687febd597be51fe351be289b8f5))
-* **notch:** rebuild the notch when the interface language changes ([0f38c67](https://github.com/koyhq/koy/commit/0f38c6750cb72a9579d265e683c4df3b556c2837))
-* **notch:** refresh bounds on DPI change and rebind cards on monitor change ([be39894](https://github.com/koyhq/koy/commit/be398948d52a24b62607c21da2e91759328e233c))
-* **notch:** refresh notch bounds and monitor scale on DPI change ([064dcc8](https://github.com/koyhq/koy/commit/064dcc82633c8b5642e3f411b2255a2334fbdc21))
-* **notch:** start notification, screenshot and reminder cards when the first notch monitor appears ([be603d0](https://github.com/koyhq/koy/commit/be603d0b86a39ad655f1d5b1d4361e04e1706758))
-* **notch:** unstick task reminders on monitor disconnect, refresh waveform brush and align pin policy ([54e675a](https://github.com/koyhq/koy/commit/54e675ac3d5a913693d54fee4809c5e28ee4babe))
-* resolve 11 post-merge audit findings across notch, dock and settings ([ec60633](https://github.com/koyhq/koy/commit/ec606337aef2e4cb919e8ea7b8f191c0aa2cb0e0))
-* **settings:** 0.3 window resets and filters the whole page, not just its first section ([7e88ff3](https://github.com/koyhq/koy/commit/7e88ff302f6bdd3c836cb241fc8948dfc097d5a7))
-* **settings:** changed marks for settings added after the v3 key table ([af0bff6](https://github.com/koyhq/koy/commit/af0bff6b330dc00c7939643316e7f5fe2956e64c))
-* **settings:** deep links open the 0.3 window's Advanced section on the right tab ([7b12090](https://github.com/koyhq/koy/commit/7b12090054013fdb81357f38bc53dd77b589f7ee))
-* **settings:** fix search with changed filter, add remaining key mappings, sync Lyrics and scrub profile export ([a40c1f1](https://github.com/koyhq/koy/commit/a40c1f13d8b7e9f25db5d81e02c11a49595b1742))
-* **settings:** hide notch Style choice while the 0.3 notch is on ([162d66c](https://github.com/koyhq/koy/commit/162d66c08f35e5ff203d51b6bd4cdd58766bf5c3))
-* **settings:** hide notch Style choice while the 0.3 notch is on ([01fecc2](https://github.com/koyhq/koy/commit/01fecc294b6bfaac1543012977feac720c3238ec))
-* **settings:** keep the capsule's proximity choice when switching dock style ([fc43235](https://github.com/koyhq/koy/commit/fc4323558b77527a10bc71959fa42c6e658224a6))
-* **settings:** profiles keep dock/notch on-off and taskbar hiding, and migrate old schemas ([a17d48e](https://github.com/koyhq/koy/commit/a17d48ebb6493e93fe702fb929ffd30991406e2b))
-* **settings:** profiles keep dock/notch on-off and taskbar hiding, and migrate old schemas ([d2b7be5](https://github.com/koyhq/koy/commit/d2b7be5cb2cc2c3713e7aed0b5aebbc87313f151))
-* **settings:** remaining notch and dock settings audit findings ([4cfb6eb](https://github.com/koyhq/koy/commit/4cfb6eb1b01e018f6f7aede638206ad8891fd0c5))
-* **settings:** resets keep the notch/dock on-off and the taskbar choice ([8b63074](https://github.com/koyhq/koy/commit/8b63074386fcfa15b514319696b3ba7521403dad))
-* **settings:** search skips rows that are hidden for the selected dock ([0938f92](https://github.com/koyhq/koy/commit/0938f924e1f9cc4e8b2daeac9bdc32a57e7d386e))
-* **settings:** search visibility, changed marks, 0.3 edge line and Lyrics sync ([3b0509e](https://github.com/koyhq/koy/commit/3b0509e388ff141ec34cb4305b8f0cc0ba9fc00e))
-* **settings:** small notch and dock settings fixes from the settings audit ([90087e6](https://github.com/koyhq/koy/commit/90087e6420ac7f1ec63df487dd399fd0493043c0))
-* **settings:** stop Koy window from overwriting settings when an update is available ([b44df66](https://github.com/koyhq/koy/commit/b44df66d0062a68a5d8b0022245fc615e8933c84))
-* **settings:** stop Koy window from overwriting settings when an update is available ([85c6e39](https://github.com/koyhq/koy/commit/85c6e39dc47515c381bb35db6b640fe348d740c1))
-* **settings:** stop rebuilding the dock and notch on every slider step ([177cca6](https://github.com/koyhq/koy/commit/177cca6db5e735193eb039b02f994fbd7f16a1b4))
-* **settings:** the open Koy window picks up the notch's Lyrics toggle ([84aa315](https://github.com/koyhq/koy/commit/84aa31527d91c1bd2828735344e85e059ce77454))
+* **dock:** always restore Windows' "Automatically hide the taskbar" state on app, console, and process exit ([d32d96a](https://github.com/koyhq/koy/commit/d32d96a91ee30fca8988c5567cd4b581da755618))
+* **dock:** use 48 DIP height and show the right-side system area by default in the 0.3 full-width dock, keep full-width always visible when capsule proximity is Dodge, and open the notch Music view when clicking the Now Playing pill ([babccb0](https://github.com/koyhq/koy/commit/babccb09c6d674ac5b67fbac6c36582f4d8e6137))
+* **dock:** match dock settings rows to what the 0.3 dock actually applies, apply temperature unit and location to dock weather, reconcile tray on style switch, and use effective dock settings across feature hooks ([b5d3750](https://github.com/koyhq/koy/commit/b5d3750bf8b5af3d5bcec072eb61101b9c1fa755), [ed5c327](https://github.com/koyhq/koy/commit/ed5c32724ec53887e2385d1dd81aaf86c421944d), [b05d133](https://github.com/koyhq/koy/commit/b05d1338c480f4d2a121a0e544b5ea86ce068c98))
+* **notch:** preserve Pomodoro/timers, Keep Awake, and clipboard history across notch rebuilds, and rebuild on interface language change ([e9d7095](https://github.com/koyhq/koy/commit/e9d70957a724a9c29f1042d023601e3e45bce720), [0f38c67](https://github.com/koyhq/koy/commit/0f38c6750cb72a9579d265e683c4df3b556c2837))
+* **notch:** ignore empty-area clicks while open in Hover mode unless pinned ([c843c82](https://github.com/koyhq/koy/commit/c843c823eeea03e403604c7fdde6e6fb7934a6aa), [54e675a](https://github.com/koyhq/koy/commit/54e675ac3d5a913693d54fee4809c5e28ee4babe))
+* **notch:** refresh notch bounds on scale-only DPI changes, rebind pending notification/screenshot/update/reminder cards on monitor connect or disconnect, and open from the screen edge in fullscreen when Hide in fullscreen is off ([be39894](https://github.com/koyhq/koy/commit/be398948d52a24b62607c21da2e91759328e233c), [be603d0](https://github.com/koyhq/koy/commit/be603d0b86a39ad655f1d5b1d4361e04e1706758), [8358231](https://github.com/koyhq/koy/commit/8358231a7851f08a9806501c9c4b215c60b1292c), [54e675a](https://github.com/koyhq/koy/commit/54e675ac3d5a913693d54fee4809c5e28ee4babe))
+* **music & notch:** make visualizer color choices take effect, match the 0.3 island color for the edge line, and keep the Lyrics toggle synced with an open Koy window ([35d3940](https://github.com/koyhq/koy/commit/35d3940b9325ed3866d713285585c7c91be59376), [38ed1bd](https://github.com/koyhq/koy/commit/38ed1bd40f64d792b197830ed95aba5e4aff629d), [84aa315](https://github.com/koyhq/koy/commit/84aa31527d91c1bd2828735344e85e059ce77454), [a40c1f1](https://github.com/koyhq/koy/commit/a40c1f13d8b7e9f25db5d81e02c11a49595b1742))
+* **settings:** stop the Koy window from overwriting settings when an update is available, and stop rebuilding the notch and dock on every slider step ([b44df66](https://github.com/koyhq/koy/commit/b44df66d0062a68a5d8b0022245fc615e8933c84), [177cca6](https://github.com/koyhq/koy/commit/177cca6db5e735193eb039b02f994fbd7f16a1b4))
+* **settings:** hide the unused notch Style choice in 0.3 mode, preserve the capsule's proximity choice across dock style switches, keep notch/dock toggles and taskbar hiding safe across resets and profiles, and migrate old profile schemas ([162d66c](https://github.com/koyhq/koy/commit/162d66c08f35e5ff203d51b6bd4cdd58766bf5c3), [fc43235](https://github.com/koyhq/koy/commit/fc4323558b77527a10bc71959fa42c6e658224a6), [8b63074](https://github.com/koyhq/koy/commit/8b63074386fcfa15b514319696b3ba7521403dad), [a17d48e](https://github.com/koyhq/koy/commit/a17d48ebb6493e93fe702fb929ffd30991406e2b), [a40c1f1](https://github.com/koyhq/koy/commit/a40c1f13d8b7e9f25db5d81e02c11a49595b1742))
+* **settings:** make 0.3 search, changed-setting filter and badges, page resets, and deep links cover every visible section and tab accurately ([3b0509e](https://github.com/koyhq/koy/commit/3b0509e388ff141ec34cb4305b8f0cc0ba9fc00e), [7e88ff3](https://github.com/koyhq/koy/commit/7e88ff302f6bdd3c836cb241fc8948dfc097d5a7), [7b12090](https://github.com/koyhq/koy/commit/7b12090054013fdb81357f38bc53dd77b589f7ee), [a40c1f1](https://github.com/koyhq/koy/commit/a40c1f13d8b7e9f25db5d81e02c11a49595b1742))
 
 ## [0.3.0](https://github.com/koyhq/koy/compare/v0.2.20...v0.3.0) (2026-11-29)
 Highlights:
