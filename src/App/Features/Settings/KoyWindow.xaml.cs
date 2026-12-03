@@ -635,6 +635,9 @@ public partial class KoyWindow : Window, IDisposable
             win.ViewModel.SelectSubTab(pageIndex, subTabIndex);
         win.ApplyChangedMarks();
         win.ContentScrollViewer?.ScrollToTop();
+        // 0.3 pencerede alt sekmeler kapalı Gelişmiş bölümünde: derin bağlantı bölümü açıp sekmeye kaydırır.
+        if (subTabIndex >= 0)
+            win.Graphite?.RevealSubTabs(pageIndex);
 
         if (win.WindowState == WindowState.Minimized)
         {

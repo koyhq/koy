@@ -487,6 +487,23 @@ public sealed class KoyGraphiteLayout
         UpdateSections();
     }
 
+    /// <summary>
+    /// Belirli bir alt sekmeye derin bağlantı (Ana sayfadaki "Kart ayarları", "Konum seç"): alt sekmeler kapalı Gelişmiş
+    /// bölümünde durduğundan bölüm animasyonsuz açılır ve sekme çubuğu görünür alana getirilir; yoksa kullanıcı yalnız
+    /// önizleme ve kartları görürdü.
+    /// </summary>
+    public void RevealSubTabs(int classicIndex)
+    {
+        var host = _host.PagesHost;
+        if (classicIndex < 0 || classicIndex >= host.Children.Count || host.Children[classicIndex] is not FrameworkElement page
+            || page.FindName("SubTabBar") is not FrameworkElement bar)
+            return;
+
+        KoyGraphiteExpander.RevealAncestors(bar, Expanders);
+        UpdateSections();
+        _host.Window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => bar.BringIntoView());
+    }
+
     // ---- Durum ----
 
     /// <summary>Sayfa değişince: menü işareti, bölüm görünürlüğü; Genel'de bellek göstergesi tazelenir, ek bölüme gidildiyse oraya kaydırılır.</summary>

@@ -66,6 +66,13 @@ internal static class KoyGraphiteSnapshots
                 Shot(PageNames[i]);
             }
 
+            // Ana sayfadaki "Kart ayarları" / "Konum seç" derin bağlantısı: Gelişmiş açılır, Paneller ve servisler seçili.
+            vm.SelectPage(KoyWindowPageIndex.Notch);
+            vm.SelectSubTab(KoyWindowPageIndex.Notch, KoyWindowViewModel.NotchPanelsSubTab);
+            g.RevealSubTabs(KoyWindowPageIndex.Notch);
+            root.UpdateLayout();
+            render(root, 880, 1300, Name("centik-derin-baglanti"));
+
             // Gelişmiş bölümleri açık (bugünkü alt sekmeler içinde).
             foreach (var (page, name) in new[] { (KoyWindowPageIndex.General, "genel"), (KoyWindowPageIndex.Notch, "centik"), (KoyWindowPageIndex.Dock, "dock"), (KoyWindowPageIndex.Appearance, "gorunum") })
             {
