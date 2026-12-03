@@ -324,7 +324,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             ViewModel = viewModel,
             VisibilityController = visibilityController,
             Controller = controller,
-            Line = settings.Notch.EdgeLine ? new NotchLineWindow(monitor, settings.Notch.EdgeLineColor, settings.Notch.EdgeLineThickness, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign)) : null
+            Line = settings.Notch.EdgeLine ? new NotchLineWindow(monitor, settings.Notch.EdgeLineColor, settings.Notch.EdgeLineThickness, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign), graphite: settings.Notch.GraphiteDesign) : null
         };
 
         stateRef = state;
