@@ -94,7 +94,7 @@
             </Grid>
         </Border>
 
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=LengthPercent}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=LengthPercent}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -116,7 +116,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=EdgeOffsetDip}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=EdgeOffsetDip}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -138,7 +138,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=InnerPaddingDip}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=InnerPaddingDip}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -160,7 +160,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IconAlignment}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=IconAlignment}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -184,7 +184,10 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=@FullWidth}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=@FullWidth}">
+            <!-- Ara, Görev görünümü, pencere öğeleri, saniyeler ve masaüstü köşesi yalnız Windows 11 sistem alanlı çubukta çizilir
+                 (0.3 Grafit şeritte ve dikeyde yok: DockSettingsMatrix.HasWindowsSystemArea). -->
+            <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=TaskbarSearch}">
             <TextBlock Text="{Binding [DockTaskbarItemsHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource SettingRowStyle}">
             <Grid>
@@ -239,6 +242,7 @@
                           Style="{StaticResource ToggleSwitchStyle}" />
             </Grid>
         </Border>
+            </StackPanel>
             <TextBlock Text="{Binding [DockTaskbarBehaviorsHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource SettingRowStyle}">
             <Grid>
@@ -267,7 +271,7 @@
                           Style="{StaticResource ToggleSwitchStyle}" />
             </Grid>
         </Border>
-            <Border Style="{StaticResource SettingRowStyle}">
+            <Border Style="{StaticResource SettingRowStyle}" Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=TaskbarClockSeconds}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -280,7 +284,7 @@
                           Style="{StaticResource ToggleSwitchStyle}" />
             </Grid>
         </Border>
-            <Border Style="{StaticResource SettingRowStyle}">
+            <Border Style="{StaticResource SettingRowStyle}" Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=TaskbarShowDesktopCorner}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -294,7 +298,7 @@
             </Grid>
         </Border>
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=Proximity}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=Proximity}">
             <TextBlock Text="{Binding [DockProximityTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
             <RadioButton Style="{StaticResource DockOptionCardStyle}" GroupName="DockProximity"
                      IsChecked="{Binding DockProximity, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=ReserveSpace}">
@@ -382,7 +386,7 @@
             </Grid>
         </Border>
 
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=EdgeReveal}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=EdgeReveal}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -399,7 +403,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=RevealTrigger}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=RevealTrigger}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -423,7 +427,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=RevealDelayMs}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=RevealDelayMs}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Border.Visibility>
                     <Binding Path="DockRevealTrigger" Converter="{x:Static local:ComparisonToVisibilityConverter.Instance}" ConverterParameter="EdgeHold" />
@@ -453,7 +457,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=HiddenEdgeLine}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=HiddenEdgeLine}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -472,7 +476,7 @@
         </StackPanel>
         <TextBlock Text="{Binding [DockWindowBehaviorHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=LeftClickAction}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=LeftClickAction}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -525,7 +529,7 @@
             </Grid>
         </Border>
 
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=GroupingMode}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=GroupingMode}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -552,7 +556,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=LabelMode}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=LabelMode}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>

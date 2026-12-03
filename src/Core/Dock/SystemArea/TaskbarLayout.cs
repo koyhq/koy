@@ -187,6 +187,35 @@ public static class TaskbarLayout
         // "Görev çubuğu düğmelerini birleştir ve etiketleri gizle": yalnız "Her zaman" uygulanır, seçenek gösterilmez.
         GroupingMode = DockGroupingMode.Always,
         LeftClickAction = DockLeftClickAction.MinimizeIfActive,
-        IconAlignment = EffectiveAlignment(dock.IconAlignment) == TaskbarAlignment.Left ? DockIconAlignment.Left : DockIconAlignment.Center
+        IconAlignment = EffectiveAlignment(dock.IconAlignment) == TaskbarAlignment.Left ? DockIconAlignment.Left : DockIconAlignment.Center,
+        StartIconPath = "",
+        IndicatorCustomColor = "",
+        // Windows çubuğu ekran kenarına yapışık; iç boşluk yok.
+        EdgeOffsetDip = 0,
+        InnerPaddingDip = PinnedDefaults.InnerPaddingDip,
+        // Windows görev çubuğu tam genişlikte hep gizli: tepsi simgeleri dock'ta kalmalı (kapatılırsa erişim kaybolurdu).
+        ShowTray = true,
+        SmallTray = PinnedDefaults.SmallTray,
+        // Otomatik gizlemede Windows gibi: kenara gelince çıkar, ince çizgi yok.
+        EdgeReveal = PinnedDefaults.EdgeReveal,
+        RevealTrigger = PinnedDefaults.RevealTrigger,
+        RevealDelayMs = PinnedDefaults.RevealDelayMs,
+        HiddenEdgeLine = PinnedDefaults.HiddenEdgeLine,
+        DodgeDelayMs = PinnedDefaults.DodgeDelayMs,
+        // Rozet Windows'taki gibi sağ üstte, vurgu renginde sayı.
+        BadgeColor = PinnedDefaults.BadgeColor,
+        BadgeCustomColor = "",
+        BadgeCorner = PinnedDefaults.BadgeCorner,
+        BadgeStyle = PinnedDefaults.BadgeStyle,
     };
+
+    private static readonly DockSettings PinnedDefaults = new();
+
+    /// <summary>
+    /// Dock'un çalışma anında uygulanan ayarları. Tam genişlikte (klasik yatay, dikey ya da 0.3 Grafit şerit) ayarlar
+    /// sayfasında gizlenen her "yalnız kapsül" ayar <see cref="ApplyWindowsStyle"/> ile sabitlenir: gizli bir satırın değeri
+    /// sızarsa kullanıcı onu ne görür ne düzeltebilir. Kapsülde kullanıcının ayarı aynen döner.
+    /// </summary>
+    public static DockSettings Effective(DockSettings dock) =>
+        dock.Style == DockStyleMode.FullWidth ? ApplyWindowsStyle(dock) : dock;
 }

@@ -52,6 +52,9 @@ public class SettingsPropertyEffectsTests
     [InlineData("SettingsSearchQuery", false)]
     [InlineData("MemoryUsageText", false)]
     [InlineData("DownloadProgressText", false)]
+    [InlineData("DockIsFullWidth", false)]     // türetilmiş: "Dock" öneki dock'u yeniden kurdurmasın
+    [InlineData("DockTaskbarAutoHide", false)]
+    [InlineData("DockScope", false)]
     [InlineData("Theme", true)]
     [InlineData("NotchVisibility", true)]
     [InlineData("DockEdge", true)]
@@ -102,7 +105,7 @@ public class SettingsPropertyEffectsTests
     [Fact]
     public void Set_sizes_match_the_previous_hand_written_lists()
     {
-        Assert.Equal(55, SettingsPropertyEffects.NotSaved.Count);
+        Assert.Equal(58, SettingsPropertyEffects.NotSaved.Count);
         Assert.Equal(21, SettingsPropertyEffects.AppliesTheme.Count);
         Assert.Equal(9, SettingsPropertyEffects.DockExtraNames.Count);
         Assert.Equal(68, SettingsPropertyEffects.RebuildsNotch.Count);

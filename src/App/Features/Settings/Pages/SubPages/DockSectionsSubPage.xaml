@@ -12,7 +12,7 @@
         <!-- BÖLÜMLER -->
         <TextBlock Text="{Binding [SectionsHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=ShowStartButton}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=ShowStartButton}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -29,7 +29,7 @@
 
         </StackPanel>
         <!-- Başlat simgesi: düğme gizliyken seçenek sunulmaz. Özel görsel satırı yalnız "Özel" seçiliyken. -->
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=StartIcon}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=StartIcon}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Border.Visibility>
                     <Binding Path="DockShowStartButton" Converter="{x:Static local:ComparisonToVisibilityConverter.Instance}" ConverterParameter="True" />
@@ -75,7 +75,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=ShowFolders}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=ShowFolders}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -91,7 +91,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=ShowRecents}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=ShowRecents}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -107,7 +107,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=ShowTray}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=ShowTray}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -124,7 +124,7 @@
             </Border>
 
         </StackPanel>
-        <StackPanel Visibility="{Binding DockIsFullWidth, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=SmallTray}">
+        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=SmallTray}">
             <Border Style="{StaticResource SettingRowStyle}">
                 <Grid>
                     <Grid.ColumnDefinitions>

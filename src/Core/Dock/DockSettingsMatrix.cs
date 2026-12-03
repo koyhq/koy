@@ -103,4 +103,41 @@ public static class DockSettingsMatrix
         DockSettingScope.Never => false,
         _ => style != DockStyleMode.FullWidth
     };
+
+    // 0.3 Grafit dock kendi göstergesini (nokta → çizgi), kabarık etiketini ve rozet yerini çizer; bunlar orada etkisiz.
+    private static readonly HashSet<string> GraphiteReplaces = new(StringComparer.Ordinal)
+    {
+        nameof(DockSettings.IndicatorStyle), nameof(DockSettings.IndicatorColor), nameof(DockSettings.IndicatorCustomColor),
+        nameof(DockSettings.IndicatorOnePerWindow), nameof(DockSettings.LabelMode),
+        nameof(DockSettings.BadgeCorner), nameof(DockSettings.BadgeColor), nameof(DockSettings.BadgeCustomColor),
+    };
+
+    // Windows 11 sistem alanı ve sol bölüm öğeleri: yalnız klasik yatay tam genişlik çubukta çizilir.
+    private static readonly HashSet<string> WindowsTaskbarItems = new(StringComparer.Ordinal)
+    {
+        nameof(DockSettings.TaskbarSearch), nameof(DockSettings.TaskbarShowTaskView), nameof(DockSettings.TaskbarShowWidgets),
+        nameof(DockSettings.TaskbarClockSeconds), nameof(DockSettings.TaskbarShowDesktopCorner),
+    };
+
+    /// <summary>
+    /// Windows 11 sistem alanlı görev çubuğu çizilir mi (Ara, Görev görünümü, pencere öğeleri, saat, masaüstü köşesi): yalnız
+    /// klasik tam genişlikte, yatay kenarda. 0.3 Grafit şeritte saat, pil ve ağ çentikte (ilke 1); dikeyde sistem alanı yok.
+    /// </summary>
+    public static bool HasWindowsSystemArea(DockSettings dock) =>
+        dock.Style == DockStyleMode.FullWidth && dock.Edge is not (DockEdge.Left or DockEdge.Right) && !DockGraphite.Applies(dock);
+
+    /// <summary>
+    /// Ayar bu dock'ta (stil, kenar ve 0.3 tasarımıyla birlikte) geçerli mi. Ayarlar sayfası yalnız geçerli satırları gösterir;
+    /// stile göre karar <see cref="IsApplicable(string, DockStyleMode)"/>, üstüne Grafit'in yerine çizdikleri ve sistem alanı.
+    /// </summary>
+    public static bool IsApplicable(string setting, DockSettings dock)
+    {
+        if (!IsApplicable(setting, dock.Style))
+            return false;
+        if (DockGraphite.Applies(dock) && GraphiteReplaces.Contains(setting))
+            return false;
+        if (dock.Style == DockStyleMode.FullWidth && WindowsTaskbarItems.Contains(setting) && !HasWindowsSystemArea(dock))
+            return false;
+        return true;
+    }
 }
