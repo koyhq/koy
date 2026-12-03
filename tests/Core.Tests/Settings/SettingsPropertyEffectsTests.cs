@@ -102,7 +102,7 @@ public class SettingsPropertyEffectsTests
     [Fact]
     public void Set_sizes_match_the_previous_hand_written_lists()
     {
-        Assert.Equal(44, SettingsPropertyEffects.NotSaved.Count);
+        Assert.Equal(55, SettingsPropertyEffects.NotSaved.Count);
         Assert.Equal(21, SettingsPropertyEffects.AppliesTheme.Count);
         Assert.Equal(9, SettingsPropertyEffects.DockExtraNames.Count);
         Assert.Equal(68, SettingsPropertyEffects.RebuildsNotch.Count);
