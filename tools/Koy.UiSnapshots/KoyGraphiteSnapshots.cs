@@ -82,9 +82,10 @@ internal static class KoyGraphiteSnapshots
             notch.SimulateHover(2, IdleDisplayMode.RingClockDay);
             Shot("centik-uzerine-halka");
             notch.SimulateHover(2, null);
-            notch.SimulateHover(0, NotchStyleMode.Pinned);
-            Shot("centik-uzerine-yapisik");
-            notch.SimulateHover(0, null);
+            // Biçim kartı 0.3 çentikte gizli (hep yüzen ada); kapalı arka plan kartı denenir.
+            notch.SimulateHover(1, NotchCollapsedBackground.Ambient);
+            Shot("centik-uzerine-ambiyans");
+            notch.SimulateHover(1, null);
 
             vm.SelectPage(KoyWindowPageIndex.Dock);
             var dock = (DockPageTop)g.Tops.First(t => t is DockPageTop);
