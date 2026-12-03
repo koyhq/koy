@@ -51,4 +51,22 @@ public class SettingsKeyCoverageTests
         var targets = SettingsKeyMap.V3ToV4.Values.GroupBy(t => $"{t.Section}.{t.Name}").Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         Assert.Empty(targets);
     }
+
+    [Fact]
+    public void Every_view_model_key_points_at_a_real_setting_and_does_not_shadow_v3()
+    {
+        foreach (var (vmName, (section, name)) in SettingsKeyMap.ViewModelKeys)
+        {
+            var sectionProp = typeof(AppSettings).GetProperty(section);
+            Assert.True(sectionProp is not null, $"{vmName}: bölüm yok ({section})");
+            Assert.True(sectionProp!.PropertyType.GetProperty(name) is not null, $"{vmName}: alan yok ({section}.{name})");
+            Assert.False(SettingsKeyMap.V3ToV4.ContainsKey(vmName), $"{vmName} zaten v3 tablosunda");
+        }
+
+        // Değişti noktası artık çıkıyor; Gelişmiş listesi bu alanları ikinci kez göstermez.
+        Assert.True(SettingsKeyMap.TryGetSettingKey("NotchOpenDelayMs", out var key));
+        Assert.Equal(("Notch", "OpenDelayMs"), key);
+        Assert.Contains("Music.VisualizerBarCount", SettingsKeyMap.DedicatedKeys);
+        Assert.Contains("Dock.ShowTray", SettingsKeyMap.DedicatedKeys);
+    }
 }

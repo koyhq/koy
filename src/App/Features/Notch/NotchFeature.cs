@@ -329,7 +329,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
             ViewModel = viewModel,
             VisibilityController = visibilityController,
             Controller = controller,
-            Line = settings.Notch.EdgeLine ? new NotchLineWindow(monitor, settings.Notch.EdgeLineColor, settings.Notch.EdgeLineThickness, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign)) : null
+            Line = settings.Notch.EdgeLine ? new NotchLineWindow(monitor, settings.Notch.EdgeLineColor, settings.Notch.EdgeLineThickness, NotchGraphite.TopOffset(settings.Notch.Style, settings.Notch.GraphiteDesign), graphite: settings.Notch.GraphiteDesign) : null
         };
 
         stateRef = state;
@@ -705,12 +705,19 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
     }
 
     // Karttaki düğme ayarı değiştirir: paylaşılan ayar nesnesi (diğer ekranların çentikleri de okur) ve diskteki dosya.
+    /// <summary>
+    /// Çentikteki Sözler düğmesi ayarı doğrudan yazdı. Açık Koy penceresi değeri buradan alır: almazsa bir sonraki
+    /// ilgisiz kayıt (pencere bütün bölümleri yazar) eski değeri geri yazardı.
+    /// </summary>
+    public static event Action<bool>? LyricsEnabledSaved;
+
     private void SaveLyricsEnabled(bool enabled)
     {
         settings.Music.LyricsEnabled = enabled;
         var store = new SettingsStore(SettingsStore.DefaultPath);
         var current = store.Load();
         store.Save(current with { Music = current.Music with { LyricsEnabled = enabled } });
+        LyricsEnabledSaved?.Invoke(enabled);
     }
 
     private void SaveVinylMode(bool vinyl)

@@ -82,6 +82,33 @@ public partial class KoyWindow : Window, IDisposable
         }
     }
 
+    /// <summary>
+    /// Arama sonucuna gidilince satır görünür olur mu. Satırdan sayfaya kadar gizli bir ata varsa hayır; yalnız aramanın
+    /// kendisinin açtığı kaplar sayılmaz: alt sekmeler (SubTab0..n, sekme seçilince görünür) ve 0.3 Gelişmiş gövdeleri;
+    /// ayarı hızlı kartta gösterildiği için gizlenen çift satırlar da erişilebilir sayılır.
+    /// </summary>
+    private bool IsReachable(SettingsRow row)
+    {
+        if (row.PageIndex < 0 || row.PageIndex >= PagesHost.Children.Count)
+            return false;
+
+        var page = PagesHost.Children[row.PageIndex];
+        DependencyObject? node = row.Element;
+        while (node is not null && !ReferenceEquals(node, page))
+        {
+            if (node is FrameworkElement { Visibility: Visibility.Collapsed } fe
+                && !fe.Name.StartsWith("SubTab", StringComparison.Ordinal)
+                && _graphite?.IsExpanderBody(fe) != true
+                && _graphite?.IsShownElsewhere(fe) != true)
+                return false;
+
+            node = LogicalTreeHelper.GetParent(node)
+                ?? (node is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D ? System.Windows.Media.VisualTreeHelper.GetParent(node) : null);
+        }
+
+        return true;
+    }
+
     private void RunSearch()
     {
         var query = ViewModel.SettingsSearchQuery;
@@ -91,7 +118,9 @@ public partial class KoyWindow : Window, IDisposable
             return;
         }
 
-        var rows = Index.Rows;
+        // Seçili dock'ta geçersiz (DockSettingsMatrix) ya da başka nedenle gizlenmiş satırlar aranmaz: sonuca gidilince
+        // görünmeyen bir satıra inilirdi. 0.3'te Genel'deki çift satırlar sayılır (ayar hızlı kartta görünür).
+        var rows = Index.Rows.Where(IsReachable).ToList();
         var byKey = rows.ToDictionary(r => r.Entry.Key);
         ViewModel.SettingsSearchResults = Koy.Core.Settings.SettingsSearch.Search(rows.Select(r => r.Entry), query, limit: 12)
             .Select(h => new SettingsSearchResult(h.Entry.Title, h.Entry.Page, byKey[h.Entry.Key]))
@@ -289,7 +318,7 @@ public partial class KoyWindow : Window, IDisposable
         // Sayfa 9 (Gelişmiş): Özel arayüzü olmayan ayarlar
         if (pageIndex == KoyWindowViewModel.AdvancedPageIndex)
         {
-            var dedicated = Koy.Core.Settings.SettingsKeyMap.V3ToV4.Values.Select(v => $"{v.Section}.{v.Name}").ToHashSet(StringComparer.Ordinal);
+            var dedicated = Koy.Core.Settings.SettingsKeyMap.DedicatedKeys.ToHashSet(StringComparer.Ordinal);
             return changed.Any(k => !dedicated.Contains(k));
         }
 

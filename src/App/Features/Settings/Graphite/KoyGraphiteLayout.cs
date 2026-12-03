@@ -283,9 +283,17 @@ public sealed class KoyGraphiteLayout
                 continue;
             var local = el.ReadLocalValue(UIElement.VisibilityProperty);
             el.Visibility = Visibility.Collapsed;
+            _shownElsewhere.Add(el);
             _undo.Add(() => Restore(el, UIElement.VisibilityProperty, local));
         }
+        _undo.Add(_shownElsewhere.Clear);
     }
+
+    // Genel'de çift olduğu için gizlenen satırlar: ayar sayfanın üstündeki hızlı kartta duruyor (arama yine Genel'e götürür).
+    private readonly HashSet<FrameworkElement> _shownElsewhere = [];
+
+    /// <summary>Öğe, ayarı sayfada başka yerde (hızlı kart) gösterildiği için mi gizli (arama erişilebilir sayar).</summary>
+    public bool IsShownElsewhere(FrameworkElement element) => _shownElsewhere.Contains(element);
 
     // Performans bölümü Genel'in altında ikinci sayfa gibi durmaz: Pil tasarrufu hızlı kartta, Hava yenileme + bilgi kutusu Gelişmiş'te.
     private void ApplyPerformanceLayout(Panel perfPanel, FrameworkElement perfPage)
@@ -468,6 +476,9 @@ public sealed class KoyGraphiteLayout
         var name = Strings.Get(NavKey(page));
         return advanced ? name + " › " + Strings.Get("NavAdvanced") : name;
     }
+
+    /// <summary>Öğe bir Gelişmiş bölümünün gövdesi mi (arama, kapalı gövdedeki satırı erişilebilir sayar).</summary>
+    public bool IsExpanderBody(DependencyObject element) => KoyGraphiteExpander.IsBody(element, _expanders);
 
     /// <summary>Arama sonucuna gidilirken satırın içinde durduğu Gelişmiş bölümlerini animasyonsuz açar.</summary>
     public void Reveal(FrameworkElement row)
