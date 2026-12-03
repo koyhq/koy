@@ -287,9 +287,26 @@ public sealed class NotchController : IDisposable
         if (State == NotchState.Expanded && IsHeld)
             return;
 
+        // "Üzerine gelince" kipinde açık çentiğin boş alanına tıklamak çentiği kapatmaz (yalnız iğneliyken kapatır).
+        if (State == NotchState.Expanded && !NotchOpenPolicy.ClickShouldCloseExpanded(OpenOnHover, IsPinned))
+            return;
+
         _autoPeekTimer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         _mouseLeaveTimer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         SetState(NotchStateTransitions.Transition(State, NotchTrigger.Click));
+    }
+
+    /// <summary>Açık ya da ipucu durumundaki çentiği doğrudan kapatır (Esc, kısayol, arama kapanışı).</summary>
+    public void Collapse()
+    {
+        if (State == NotchState.Expanded && IsHeld)
+            return;
+
+        _autoPeekTimer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _mouseLeaveTimer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _hoverOpenTimer?.Dispose();
+        _hoverOpenTimer = null;
+        SetState(NotchState.Collapsed);
     }
 
     public void OnTrackChanged()

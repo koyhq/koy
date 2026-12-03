@@ -666,7 +666,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
         var controller = state.Controller;
         if (controller.State == NotchState.Expanded)
         {
-            controller.OnClick();
+            controller.Collapse();
             state.Window.ReleaseKeyboardFocus();
         }
         else

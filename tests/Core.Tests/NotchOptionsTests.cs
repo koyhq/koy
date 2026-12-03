@@ -42,6 +42,15 @@ public class NotchOptionsTests
         Assert.Equal(new NotchOpenDecision(NotchOpenAction.Open, 0), decision);
     }
 
+    [Fact]
+    public void Hover_mode_click_on_open_notch_closes_only_when_pinned()
+    {
+        Assert.Equal(new NotchOpenDecision(NotchOpenAction.None, 0),
+            NotchOpenPolicy.Decide(NotchOpenBehavior.Hover, NotchPointerEvent.Click, isOpen: true, openDelayMs: 0, closeDelayMs: 300, isPinned: false));
+        Assert.Equal(new NotchOpenDecision(NotchOpenAction.Close, 0),
+            NotchOpenPolicy.Decide(NotchOpenBehavior.Hover, NotchPointerEvent.Click, isOpen: true, openDelayMs: 0, closeDelayMs: 300, isPinned: true));
+    }
+
     [Theory]
     [InlineData(-5, 0)]
     [InlineData(0, 0)]

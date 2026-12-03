@@ -110,7 +110,7 @@ public partial class NotchWindow : Window
 
         if (e.Key == Key.Escape)
         {
-            viewModel.Controller.OnClick();
+            viewModel.Controller.Collapse();
             ReleaseKeyboardFocus();
             e.Handled = true;
         }
