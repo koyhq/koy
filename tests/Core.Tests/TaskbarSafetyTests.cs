@@ -232,7 +232,21 @@ public class TaskbarSafetyTests
         guard.Begin(10_000);
 
         Assert.True(guard.IsSuppressed(10_500));
+        Assert.True(guard.IsHideSuppressed(10_500));
         Assert.True(guard.IsSuppressed(10_999));
         Assert.False(guard.IsSuppressed(11_000));
+        Assert.False(guard.IsHideSuppressed(11_000));
+    }
+
+    [Fact]
+    public void ShutdownGuard_AppExitGizlemeyiKaliciBastirirAmaKeepPendingAcmaz()
+    {
+        var guard = new TaskbarShutdownGuard(suppressMs: 1_000);
+        guard.BeginAppExit();
+
+        Assert.True(guard.IsHideSuppressed(0));
+        Assert.True(guard.IsHideSuppressed(100_000));
+        // Oturum kapanışı değil: Restore durum dosyasını silebilmeli.
+        Assert.False(guard.IsSuppressed(0));
     }
 }

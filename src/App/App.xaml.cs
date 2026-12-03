@@ -107,6 +107,7 @@ public partial class App : Application, IDisposable
     private TrayIconManager? _trayIconManager;
     private ShortcutController? _shortcuts;
     private HotCornerController? _hotCorners;
+    private ConsoleCloseGuard? _consoleCloseGuard;
     private readonly SharedServices _services = new();
 
     private static readonly TimeSpan PauseDuration = TimeSpan.FromHours(1);
@@ -472,6 +473,46 @@ public partial class App : Application, IDisposable
             CrashLog.Write("Unobserved Task", args.Exception);
             args.SetObserved();
         };
+
+        // Süreç WPF OnExit'e uğramadan kapanırsa (Ctrl+C, terminal kapatma, harici sinyal) görev çubuğu geri gelsin.
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            TaskbarService.BeginAppExit();
+            SafeCloseTrayHost();
+            SafeRestoreTaskbar();
+        };
+
+        Console.CancelKeyPress += (_, args) =>
+        {
+            args.Cancel = true;
+            TaskbarService.BeginAppExit();
+            if (!Dispatcher.HasShutdownStarted)
+            {
+                Dispatcher.BeginInvoke(() => Shutdown());
+            }
+            else
+            {
+                SafeCloseTrayHost();
+                SafeRestoreTaskbar();
+            }
+        };
+
+        _consoleCloseGuard = new ConsoleCloseGuard(() =>
+        {
+            TaskbarService.BeginAppExit();
+            SafeCloseTrayHost();
+            SafeRestoreTaskbar();
+        });
+    }
+
+    /// <summary>
+    /// Uygulamayı temiz kapatır: önce yeni görev çubuğu gizlemeleri kesilir, ardından WPF <see cref="Application.Shutdown()"/>
+    /// ile <see cref="OnExit"/> dock'u/tepsiyi durdurup görev çubuğunu kesin geri yükler.
+    /// </summary>
+    public static void RequestExit()
+    {
+        TaskbarService.BeginAppExit();
+        Current?.Shutdown();
     }
 
     public void UpdateNotchState(bool enabled)
@@ -652,6 +693,9 @@ public partial class App : Application, IDisposable
 
     protected override void OnExit(ExitEventArgs e)
     {
+        TaskbarService.BeginAppExit();
+        _consoleCloseGuard?.Dispose();
+        _consoleCloseGuard = null;
         AutoUpdater.Stop();
         // Sıra önemli: özellikler servisleri hâlâ kullanırken servisler atılmamalı.
         Dispose();
