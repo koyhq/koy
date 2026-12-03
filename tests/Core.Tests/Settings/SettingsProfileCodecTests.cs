@@ -227,6 +227,75 @@ public class SettingsProfileCodecTests
     }
 
     [Fact]
+    public void Apply_never_turns_the_dock_or_notch_on_or_off_or_touches_the_windows_taskbar()
+    {
+        // Profil (elle ya da bağlam kuralıyla) onaysız uygulanır: dock'u açıp Windows görev çubuğunu gizlemesi ya da dock'u
+        // kapatması AGENTS #7 / #12'yi çiğnerdi. Sayfa sıfırlaması aynı anahtarları korur (SettingsPageReset).
+        var source = new AppSettings
+        {
+            Dock = new DockSettings { Enabled = true, HideWindowsTaskbar = true, Style = DockStyleMode.FullWidth },
+            Notch = new NotchSettings { Enabled = false },
+        };
+        var profile = Profile(SettingsProfileCodec.Export(source, "P", [ProfileSection.Dock, ProfileSection.Notch]));
+        var current = new AppSettings
+        {
+            Dock = new DockSettings { Enabled = false, HideWindowsTaskbar = false },
+            Notch = new NotchSettings { Enabled = true },
+        };
+
+        var applied = SettingsProfileCodec.Apply(current, profile, [ProfileSection.Dock, ProfileSection.Notch]);
+
+        Assert.Equal(DockStyleMode.FullWidth, applied.Dock.Style);   // bölümün geri kalanı uygulanır
+        Assert.False(applied.Dock.Enabled);
+        Assert.False(applied.Dock.HideWindowsTaskbar);
+        Assert.True(applied.Notch.Enabled);
+    }
+
+    [Fact]
+    public void Apply_keeps_the_local_per_app_tray_choices()
+    {
+        // Uygulama başına tepsi tercihleri bu makinedeki uygulamalara ait (simge eşlemeleri gibi).
+        var source = new AppSettings { Dock = new DockSettings { TrayAppVisibility = new() { ["a.exe"] = Koy.Core.Tray.TrayIconVisibility.Hidden } } };
+        var profile = Profile(SettingsProfileCodec.Export(source, "P", [ProfileSection.Dock]));
+        var current = new AppSettings { Dock = new DockSettings { TrayAppVisibility = new() { ["b.exe"] = Koy.Core.Tray.TrayIconVisibility.Shown } } };
+
+        var applied = SettingsProfileCodec.Apply(current, profile, [ProfileSection.Dock]);
+
+        Assert.Equal(current.Dock.TrayAppVisibility, applied.Dock.TrayAppVisibility);
+    }
+
+    [Fact]
+    public void Read_migrates_a_profile_saved_before_v6()
+    {
+        // 0.3 öncesi profillerde Grafit bayrakları eski varsayılan false yazılı: ana ayar dosyası gibi bir kez göç eder,
+        // yoksa profili (ya da onu uygulayan kuralı) çalıştırmak 0.3 görünümünü sessizce kapatırdı.
+        var old = new AppSettings
+        {
+            Appearance = new AppearanceSettings { GraphiteWindow = false },
+            Dock = new DockSettings { GraphiteDesign = false },
+            Notch = new NotchSettings { GraphiteDesign = false },
+        };
+        var node = JsonNode.Parse(SettingsProfileCodec.Export(old, "Eski", [ProfileSection.Appearance, ProfileSection.Dock, ProfileSection.Notch]))!;
+        node["Settings"]!["Version"] = 5;
+
+        var profile = Profile(node.ToJsonString());
+
+        Assert.True(profile.Settings.Appearance.GraphiteWindow);
+        Assert.True(profile.Settings.Dock.GraphiteDesign);
+        Assert.True(profile.Settings.Notch.GraphiteDesign);
+    }
+
+    [Fact]
+    public void Read_keeps_an_explicit_choice_in_a_current_profile()
+    {
+        var current = new AppSettings { Dock = new DockSettings { GraphiteDesign = false } };
+
+        var profile = Profile(SettingsProfileCodec.Export(current, "Yeni", [ProfileSection.Dock]));
+
+        Assert.False(profile.Settings.Dock.GraphiteDesign);
+    }
+
+    [Fact]
     public void Export_clears_live_background_file_path_but_keeps_other_live_background_choices()
     {
         var source = Source() with
