@@ -49,7 +49,7 @@ using Koy.Platform.Weather;
 
 namespace Koy.App.Features.Notch;
 
-public sealed class NotchFeature(AppSettings settings, SharedServices services) : IFeature, IDisposable
+public sealed class NotchFeature(AppSettings settings, SharedServices services, NotchCarryOver? carryOver = null) : IFeature, IDisposable
 {
     public void Dispose() => Stop();
     private sealed class NotchWindowState : IDisposable
@@ -135,11 +135,16 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
         // Platform servisleri başlatılır (paylaşılan tekil servisler)
         _mediaService = services.AcquireMediaService();
 
-        _focusTimers = new FocusTimers(PomodoroConfig.FromMinutes(
-            settings.Focus.PomodoroWorkMinutes, settings.Focus.PomodoroShortBreakMinutes, settings.Focus.PomodoroLongBreakMinutes));
+        // Ayar yüzünden yeniden kuruluyorsa süren Pomodoro / sayaç / kronometre ve elle açılmış "Uyanık tut" eski örnekten
+        // devralınır (NotchCarryOver); yeni süreler sonraki oturumdan geçerli olur.
+        var pomodoro = PomodoroConfig.FromMinutes(
+            settings.Focus.PomodoroWorkMinutes, settings.Focus.PomodoroShortBreakMinutes, settings.Focus.PomodoroLongBreakMinutes);
+        _focusTimers = carryOver?.TakeTimers() is { } carriedTimers ? Reconfigured(carriedTimers, pomodoro) : new FocusTimers(pomodoro);
 
         // Uyanık tut: tek örnek, bütün monitörlerin Kontrol sayfaları paylaşır. Odak çalışırken ayar açıksa kendiliğinden devreye girer.
-        _keepAwake = new KeepAwakeController(new ExecutionStateService(), settings.Focus.KeepAwakeDuringFocus);
+        _keepAwake = carryOver?.TakeKeepAwake() ?? new KeepAwakeController(new ExecutionStateService(), settings.Focus.KeepAwakeDuringFocus);
+        _keepAwake.SetAutoDuringFocus(settings.Focus.KeepAwakeDuringFocus);
+        _keepAwake.SetFocusRunning(_focusTimers.IsRunning(FocusKind.Focus));
         _focusTimers.Changed += OnFocusTimersChangedForKeepAwake;
 
         _powerService = services.AcquirePowerService();
@@ -1520,6 +1525,33 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
             keepAwake.SetFocusRunning(timers.IsRunning(FocusKind.Focus));
     }
 
+    private static FocusTimers Reconfigured(FocusTimers timers, PomodoroConfig config)
+    {
+        timers.Reconfigure(config);
+        return timers;
+    }
+
+    // Yeniden kurulumda dolu: Stop atmak yerine buraya bırakır (zamanlayıcılar, uyanık tut, pano geçmişi payı).
+    private NotchCarryOver? _handOff;
+
+    /// <summary>
+    /// Ayar değişince yeniden kurulum için durdurur: görünümden bağımsız durumu atmak yerine yeni örneğe verilecek şekilde
+    /// döndürür (<see cref="NotchCarryOver"/>). Çağıran, yeni örnek başladıktan sonra <see cref="NotchCarryOver.ReleaseUnclaimed"/> çağırır.
+    /// </summary>
+    public NotchCarryOver StopForReload()
+    {
+        _handOff = new NotchCarryOver();
+        try
+        {
+            Stop();
+            return _handOff;
+        }
+        finally
+        {
+            _handOff = null;
+        }
+    }
+
     public void Stop()
     {
         _stopped = true;
@@ -1610,18 +1642,28 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services) 
 
         if (_focusTimers is not null)
             _focusTimers.Changed -= OnFocusTimersChangedForKeepAwake;
-        _focusTimers?.Dispose();
+        if (_handOff is not null)
+            _handOff.Timers = _focusTimers;
+        else
+            _focusTimers?.Dispose();
         _focusTimers = null;
 
-        // Uyku engeli bırakılır (ES_CONTINUOUS); pencereler yukarıda söküldü, arayüz artık dinlemiyor.
-        _keepAwake?.Dispose();
+        // Uyku engeli bırakılır (ES_CONTINUOUS); pencereler yukarıda söküldü, arayüz artık dinlemiyor. Yeniden kurulumda devredilir.
+        if (_handOff is not null)
+            _handOff.KeepAwake = _keepAwake;
+        else
+            _keepAwake?.Dispose();
         _keepAwake = null;
 
-        // Pencereler yukarıda Dispose edildi (olay abonelikleri kalktı); pano dinleyicisi şimdi bırakılır.
+        // Pencereler yukarıda Dispose edildi (olay abonelikleri kalktı); pano dinleyicisi şimdi bırakılır. Yeniden kurulumda pay
+        // yeni örnek kendi payını alana kadar tutulur: son kullanıcı bırakınca servis sabitlenmemiş geçmişi atardı.
         if (_clipboardHistory is not null)
         {
             _clipboardHistory = null;
-            services.ReleaseClipboardHistory();
+            if (_handOff is not null)
+                _handOff.HoldsClipboardHistory = true;
+            else
+                services.ReleaseClipboardHistory();
         }
 
         if (_privacyMonitor is not null)

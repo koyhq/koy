@@ -129,6 +129,23 @@ public sealed class Pomodoro : IDisposable
         StateChanged?.Invoke(this, State);
     }
 
+    /// <summary>
+    /// Süreleri değiştirir (ayarlar). Duruyorsa yeni süre hemen görünür; çalışan ya da duraklatılmış oturum kesilmez, yeni
+    /// süre sonraki oturumdan geçerli olur. Çentik bir ayar yüzünden yeniden kurulduğunda zamanlayıcı bu yolla taşınır.
+    /// </summary>
+    public void Reconfigure(PomodoroConfig config)
+    {
+        if (config == Config)
+            return;
+
+        Config = config;
+        if (State != PomodoroState.Stopped)
+            return;
+
+        Remaining = GetDurationForMode(Mode);
+        Ticked?.Invoke(this, Remaining);
+    }
+
     public void Reset()
     {
         State = PomodoroState.Stopped;

@@ -225,4 +225,16 @@ public sealed class FocusTimersTests
     [InlineData(-1, 0)]
     public void WholeMinutes_RoundsDown(int seconds, int expected) =>
         Assert.Equal(expected, new FocusReading(FocusKind.Focus, TimeSpan.FromSeconds(seconds), true).WholeMinutes);
+
+    [Fact]
+    public void Reconfigure_updates_the_pomodoro_without_touching_the_other_timers()
+    {
+        using var timers = new FocusTimers(PomodoroConfig.FromMinutes(25, 5, 15));
+        timers.Toggle(FocusKind.Stopwatch);
+
+        timers.Reconfigure(PomodoroConfig.FromMinutes(40, 5, 15));
+
+        Assert.Equal(TimeSpan.FromMinutes(40), timers.Pomodoro.Remaining);
+        Assert.True(timers.IsRunning(FocusKind.Stopwatch));
+    }
 }
