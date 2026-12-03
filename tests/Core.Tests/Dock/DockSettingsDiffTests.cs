@@ -1,3 +1,4 @@
+using Koy.Core.Units;
 using Koy.Core.Appearance;
 using Koy.Core.Display;
 using Koy.Core.Dock;
@@ -253,4 +254,21 @@ public class DockSettingsDiffTests
 
         Assert.False(d.ReconcileTaskbar);
     }
+
+    [Fact]
+    public void Temperature_unit_and_weather_location_rebuild_the_dock_weather_item()
+    {
+        // Tam genişlik dock'un hava öğesi birimi ve konumu kurulurken okur: değişince yeniden kurulmazsa eski değer kalırdı.
+        var before = new AppSettings();
+
+        Assert.True(DockSettingsDiff.Compare(before, before with { General = before.General with { TemperatureUnit = TemperatureUnit.Fahrenheit } }).RebuildViewModels);
+        Assert.True(DockSettingsDiff.Compare(before, before with { Weather = before.Weather with { Latitude = 41.0, Longitude = 29.0 } }).RebuildViewModels);
+        Assert.True(DockSettingsDiff.Compare(before, before with { General = before.General with { Language = "en" } }).IsEmpty);
+    }
+
+    [Theory]
+    [InlineData("TemperatureUnit")]
+    [InlineData("WeatherRefreshInterval")]
+    public void Weather_settings_reach_the_running_dock(string property) =>
+        Assert.True(SettingsPropertyEffects.RebuildsDock(property));
 }
