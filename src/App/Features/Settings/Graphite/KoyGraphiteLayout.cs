@@ -56,6 +56,13 @@ public sealed class KoyGraphiteLayout
     /// <summary>Çentik, Dock ve Görünüm sayfalarının üst bölümü (anlık görüntü ve ölçüm için).</summary>
     public IReadOnlyList<KoyGraphitePageTop> Tops => _tops;
 
+    /// <summary>Sayfa üstündeki önizleme ve seçenek kartları ("Yalnız değişenler" açıkken gizlenir).</summary>
+    public void SetPageTopsVisible(bool visible)
+    {
+        foreach (var top in _tops)
+            top.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     public KoyGraphiteSidebar? Sidebar => _sidebar;
 
     public void Apply()
@@ -485,6 +492,23 @@ public sealed class KoyGraphiteLayout
     {
         KoyGraphiteExpander.RevealAncestors(row, Expanders);
         UpdateSections();
+    }
+
+    /// <summary>
+    /// Belirli bir alt sekmeye derin bağlantı (Ana sayfadaki "Kart ayarları", "Konum seç"): alt sekmeler kapalı Gelişmiş
+    /// bölümünde durduğundan bölüm animasyonsuz açılır ve sekme çubuğu görünür alana getirilir; yoksa kullanıcı yalnız
+    /// önizleme ve kartları görürdü.
+    /// </summary>
+    public void RevealSubTabs(int classicIndex)
+    {
+        var host = _host.PagesHost;
+        if (classicIndex < 0 || classicIndex >= host.Children.Count || host.Children[classicIndex] is not FrameworkElement page
+            || page.FindName("SubTabBar") is not FrameworkElement bar)
+            return;
+
+        KoyGraphiteExpander.RevealAncestors(bar, Expanders);
+        UpdateSections();
+        _host.Window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => bar.BringIntoView());
     }
 
     // ---- Durum ----

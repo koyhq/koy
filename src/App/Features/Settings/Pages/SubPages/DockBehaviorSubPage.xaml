@@ -105,9 +105,9 @@
                         <TextBlock Text="{Binding [DockLengthTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Slider Width="140" Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
-                                Value="{Binding DockLengthPercent}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding DockLengthPercent, StringFormat='{}{0}%'}"
+                        <Slider x:Name="LengthSlider" Width="140" Minimum="10" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True"
+                                Value="{Binding DockLengthPercent, Delay=350}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Value, ElementName=LengthSlider, StringFormat='{}{0}%'}"
                                    Foreground="{DynamicResource KoyTextSecondary}"
                                    FontSize="{DynamicResource KoyFontCaption}"
                                    Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
@@ -127,9 +127,9 @@
                         <TextBlock Text="{Binding [DockEdgeOffsetTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Slider Width="140" Minimum="0" Maximum="96" TickFrequency="2" IsSnapToTickEnabled="True"
-                                Value="{Binding DockEdgeOffsetDip}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding DockEdgeOffsetDip, StringFormat='{}{0:0} px'}"
+                        <Slider x:Name="EdgeOffsetSlider" Width="140" Minimum="0" Maximum="96" TickFrequency="2" IsSnapToTickEnabled="True"
+                                Value="{Binding DockEdgeOffsetDip, Delay=350}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Value, ElementName=EdgeOffsetSlider, StringFormat='{}{0:0} px'}"
                                    Foreground="{DynamicResource KoyTextSecondary}"
                                    FontSize="{DynamicResource KoyFontCaption}"
                                    Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
@@ -149,9 +149,9 @@
                         <TextBlock Text="{Binding [DockInnerPaddingTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Slider Width="140" Minimum="0" Maximum="24" TickFrequency="2" IsSnapToTickEnabled="True"
-                                Value="{Binding DockInnerPaddingDip}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding DockInnerPaddingDip, StringFormat='{}{0:0} px'}"
+                        <Slider x:Name="InnerPaddingSlider" Width="140" Minimum="0" Maximum="24" TickFrequency="2" IsSnapToTickEnabled="True"
+                                Value="{Binding DockInnerPaddingDip, Delay=350}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Value, ElementName=InnerPaddingSlider, StringFormat='{}{0:0} px'}"
                                    Foreground="{DynamicResource KoyTextSecondary}"
                                    FontSize="{DynamicResource KoyFontCaption}"
                                    Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>

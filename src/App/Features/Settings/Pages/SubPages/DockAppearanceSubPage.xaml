@@ -104,9 +104,9 @@
                         <TextBlock Text="{Binding [DockIconSpacingTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Slider Width="140" Minimum="0" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True"
-                                Value="{Binding DockIconSpacingDip}" VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding DockIconSpacingDip, StringFormat='{}{0:0} px'}"
+                        <Slider x:Name="IconSpacingSlider" Width="140" Minimum="0" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True"
+                                Value="{Binding DockIconSpacingDip, Delay=350}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Value, ElementName=IconSpacingSlider, StringFormat='{}{0:0} px'}"
                                    Foreground="{DynamicResource KoyTextSecondary}"
                                    FontSize="{DynamicResource KoyFontCaption}"
                                    Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>

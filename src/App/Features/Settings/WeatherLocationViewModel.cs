@@ -215,7 +215,14 @@ public sealed partial class WeatherLocationViewModel : ObservableObject
     }
 
     // Çentik koordinatı ayarı kurulurken okur; değişince yeni ayarla yeniden kurulur.
-    private static void ApplyToRunningNotch() => (Application.Current as App)?.ReloadNotch();
+    // Konum çentikte ve tam genişlik dock'un hava öğesinde okunur: ikisine de uygulanır (dock yalnız gerçekten değiştiyse kurar).
+    private static void ApplyToRunningNotch()
+    {
+        if (Application.Current is not App app)
+            return;
+        app.ReloadNotch();
+        app.ReloadDock();
+    }
 
     partial void OnIsBusyChanged(bool value) => OnPropertyChanged(nameof(NoResults));
 

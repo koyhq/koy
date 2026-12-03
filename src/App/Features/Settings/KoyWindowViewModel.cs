@@ -1989,7 +1989,17 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     /// <summary>Sayfa dizinine göre sıfırlanacak hedefler; eşleme Core'da (<see cref="SettingsPageReset.TargetsFor"/>).</summary>
     public static IReadOnlyList<string> ResetSectionsFor(int pageIndex) => SettingsPageReset.TargetsFor(pageIndex);
 
-    public bool CanResetPage => ResetSectionsFor(SelectedPageIndex).Count > 0;
+    /// <summary>
+    /// Seçili sayfanın sıfırladıkları. 0.3 penceresinde sayfa birden çok eski bölümü birleştirir ve kenar menüsü yalnız
+    /// birincil dizine gider: hedefler o sayfadaki bütün bölümlerden toplanır (Core: <see cref="SettingsPageReset.TargetsForGraphitePage"/>).
+    /// </summary>
+    private IReadOnlyList<string> SelectedPageResetTargets => KoyWindowGraphiteDesign
+        ? SettingsPageReset.TargetsForGraphitePage(SelectedPageIndex)
+        : ResetSectionsFor(SelectedPageIndex);
+
+    public bool CanResetPage => SelectedPageResetTargets.Count > 0;
+
+    partial void OnKoyWindowGraphiteDesignChanged(bool value) => OnPropertyChanged(nameof(CanResetPage));
 
     [ObservableProperty]
     private bool _isPageResetConfirming;
@@ -2027,7 +2037,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     private void ConfirmPageReset()
     {
         IsPageResetConfirming = false;
-        var sections = ResetSectionsFor(SelectedPageIndex);
+        var sections = SelectedPageResetTargets;
         if (sections.Count == 0)
             return;
 

@@ -163,4 +163,23 @@ public class SettingsPageResetTests
             Assert.NotNull(prop.GetValue(reset));
         }
     }
+
+    [Fact]
+    public void Graphite_page_reset_covers_every_section_shown_on_that_page()
+    {
+        // 0.3 penceresi eski sayfaları birleştirir; kenar menüsü yalnız birincil dizine gider. Sıfırlama birincilde kalsaydı
+        // Ekranlar ve kısayollar'da Kısayollar/Köşeler/Dikte, Genel'de Performans alanları hiç sıfırlanamazdı.
+        Assert.Equal(
+            [nameof(AppSettings.Shortcuts), nameof(AppSettings.HotCorners), nameof(AppSettings.Voice)],
+            SettingsPageReset.TargetsForGraphitePage(Koy.Core.Appearance.KoyWindowPageIndex.Displays));
+        Assert.Equal(
+            [nameof(AppSettings.General), "Appearance.BatterySaverReduceMotion", "Weather.RefreshInterval"],
+            SettingsPageReset.TargetsForGraphitePage(Koy.Core.Appearance.KoyWindowPageIndex.General));
+        // Aynı 0.3 sayfasının ikincil bölümünden sorulsa da aynı küme.
+        Assert.Equal(
+            SettingsPageReset.TargetsForGraphitePage(Koy.Core.Appearance.KoyWindowPageIndex.Displays),
+            SettingsPageReset.TargetsForGraphitePage(Koy.Core.Appearance.KoyWindowPageIndex.Dictation));
+        Assert.Equal([nameof(AppSettings.Dock)], SettingsPageReset.TargetsForGraphitePage(Koy.Core.Appearance.KoyWindowPageIndex.Dock));
+        Assert.Empty(SettingsPageReset.TargetsForGraphitePage(Koy.Core.Appearance.KoyWindowPageIndex.About));
+    }
 }

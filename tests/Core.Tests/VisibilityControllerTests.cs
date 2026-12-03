@@ -327,4 +327,29 @@ public class VisibilityControllerTests
         Assert.False(controller.IsWindowOverlapping);
         Assert.True(controller.IsVisible);
     }
+
+    [Theory]
+    [InlineData(true, true, false)]    // tam ekranda gizli: kenar açılması da yok (oyun/video konforu)
+    [InlineData(true, false, true)]    // "Tam ekranda gizle" kapalı: Akıllı/Gözetleme kipinde kenardan açılabilmeli
+    [InlineData(false, true, true)]
+    public void Edge_reveal_is_blocked_only_when_fullscreen_hides_the_notch(bool fullscreen, bool hideInFullscreen, bool allowed)
+    {
+        using var controller = new VisibilityController(VisibilityMode.Smart) { HideInFullscreen = hideInFullscreen };
+        controller.SetFullscreen(fullscreen);
+
+        Assert.Equal(allowed, controller.AllowsEdgeReveal);
+    }
+
+    [Fact]
+    public void Smart_mode_in_fullscreen_without_hiding_opens_from_the_edge()
+    {
+        using var controller = new VisibilityController(VisibilityMode.Smart) { HideInFullscreen = false };
+        controller.SetFullscreen(true);
+        controller.SetWindowOverlapping(true);
+        Assert.False(controller.IsVisible);
+
+        controller.SetMouseAtEdge(true);
+
+        Assert.True(controller.IsVisible);
+    }
 }
