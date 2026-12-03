@@ -67,7 +67,7 @@ Unutma:
 | App | `src/App/Features/Notch/NotchFeature.cs` | Tek denetleyiciyi kurar (bütün monitörler paylaşır), `FocusTimers.Changed` ile besler, `Stop`'ta bırakır |
 | App | `src/App/Features/ControlCenter/` | `ControlCenterViewModel` (`ToggleKeepAwake`, `KeepAwakeStatus`), `ControlCenterPanel.xaml` (`TileKeepAwake`), simge `IconCoffee` |
 
-Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`), bu yüzden elle açık "Uyanık tut" yeniden kurulumda kapanır. Zamanlayıcı ya da yoklama yok.
+Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`); `App.ReloadNotch` görünümden bağımsız durumu (`FocusTimers`, `KeepAwakeController`, pano geçmişi payı) `NotchFeature.StopForReload` → `NotchCarryOver` ile yeni örneğe devreder, yeni Pomodoro süreleri `FocusTimers.Reconfigure` ile sonraki oturumdan geçerli olur. Yeni böyle bir durum eklenirse devre katılır. Zamanlayıcı ya da yoklama yok.
 
 ## Çentik kartı ve Windows bildirimleri
 | Katman | Dosya | Ne yapılır |

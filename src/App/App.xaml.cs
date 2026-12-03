@@ -580,19 +580,28 @@ public partial class App : Application, IDisposable
         if (IsPaused)
             return;
 
+        // Görünümden bağımsız durum (Pomodoro, sayaç, kronometre, uyanık tut, pano geçmişi) yeni örneğe devredilir.
+        NotchCarryOver? carry = null;
         var existingNotch = _features.OfType<NotchFeature>().FirstOrDefault();
         if (existingNotch is not null)
         {
-            existingNotch.Stop();
+            carry = existingNotch.StopForReload();
             _features.Remove(existingNotch);
         }
 
-        var settings = new SettingsStore(SettingsStore.DefaultPath).Load();
-        if (settings.Notch.Enabled)
+        try
         {
-            var notch = new NotchFeature(settings, _services);
-            _features.Add(notch);
-            notch.Start();
+            var settings = new SettingsStore(SettingsStore.DefaultPath).Load();
+            if (settings.Notch.Enabled)
+            {
+                var notch = new NotchFeature(settings, _services, carry);
+                _features.Add(notch);
+                notch.Start();
+            }
+        }
+        finally
+        {
+            carry?.ReleaseUnclaimed(_services);
         }
     }
 

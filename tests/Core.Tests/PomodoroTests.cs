@@ -86,4 +86,52 @@ public sealed class PomodoroTests
         Assert.Equal(PomodoroMode.LongBreak, pomodoro.Mode);
         Assert.Equal(TimeSpan.FromSeconds(5), pomodoro.Remaining);
     }
+
+    [Fact]
+    public void Reconfigure_while_stopped_takes_the_new_duration()
+    {
+        // Ayarlardan süre değişti, zamanlayıcı başlamamış: yeni süre hemen görünür.
+        using var pomodoro = new Pomodoro(PomodoroConfig.FromMinutes(25, 5, 15));
+
+        pomodoro.Reconfigure(PomodoroConfig.FromMinutes(50, 10, 20));
+
+        Assert.Equal(PomodoroState.Stopped, pomodoro.State);
+        Assert.Equal(TimeSpan.FromMinutes(50), pomodoro.Remaining);
+        Assert.Equal(TimeSpan.FromMinutes(50), pomodoro.Config.WorkDuration);
+    }
+
+    [Fact]
+    public void Reconfigure_keeps_a_running_session_and_applies_to_the_next_one()
+    {
+        // Çentik bir ayar yüzünden yeniden kurulsa da süren oturum kesilmez; yeni süre sonraki oturumdan geçerli.
+        var config = new PomodoroConfig(TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(4));
+        using var pomodoro = new Pomodoro(config);
+        pomodoro.Start();
+        pomodoro.OnTimerTick();
+
+        pomodoro.Reconfigure(config with { ShortBreakDuration = TimeSpan.FromSeconds(7) });
+
+        Assert.Equal(PomodoroState.Running, pomodoro.State);
+        Assert.Equal(TimeSpan.FromSeconds(2), pomodoro.Remaining);
+
+        pomodoro.OnTimerTick();
+        pomodoro.OnTimerTick();
+        Assert.Equal(PomodoroMode.ShortBreak, pomodoro.Mode);
+        Assert.Equal(TimeSpan.FromSeconds(7), pomodoro.Remaining);
+    }
+
+    [Fact]
+    public void Reconfigure_with_the_same_config_changes_nothing()
+    {
+        using var pomodoro = new Pomodoro(PomodoroConfig.FromMinutes(25, 5, 15));
+        pomodoro.Start();
+        pomodoro.OnTimerTick();
+        var raised = 0;
+        pomodoro.Ticked += (_, _) => raised++;
+
+        pomodoro.Reconfigure(PomodoroConfig.FromMinutes(25, 5, 15));
+
+        Assert.Equal(TimeSpan.FromMinutes(25) - TimeSpan.FromSeconds(1), pomodoro.Remaining);
+        Assert.Equal(0, raised);
+    }
 }

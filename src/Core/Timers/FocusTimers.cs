@@ -130,6 +130,13 @@ public sealed class FocusTimers : IDisposable
         }
     }
 
+    /// <summary>Pomodoro sürelerini değiştirir (bkz. <see cref="Timers.Pomodoro.Reconfigure"/>); sayaç ve kronometreye dokunmaz.</summary>
+    public void Reconfigure(PomodoroConfig config)
+    {
+        Pomodoro.Reconfigure(config);
+        RaiseChanged();
+    }
+
     public void Reset(FocusKind kind)
     {
         switch (kind)
