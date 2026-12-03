@@ -73,8 +73,18 @@ internal static class DockGraphiteSnapshots
             Appearance = new AppearanceSettings { Material = Program.Material },
         };
 
+        var status = fullWidth
+            ? new DockStatusViewModel(new DockBarSnapshots.SnapshotNetwork(), new FakeAudio(), new FakePower(100, ac: true),
+                new DockFolderSnapshots.FakeShellActionService(), new DockBarSnapshots.SnapshotFocus(false))
+            : null;
+        var tray = fullWidth
+            ? (Koy.Core.Tray.ITrayService)new DockBarSnapshots.SnapshotTray(true)
+            : new DockBarSnapshots.FakeTray();
+        if (fullWidth)
+            settings.Dock.NewTrayIconVisibility = Koy.Core.Tray.TrayIconVisibility.Shown;
+
         var vm = new DockViewModel(settings, DockFolderSnapshots.SharedController, new DockFolderSnapshots.FakeShellActionService(),
-            trayService: new DockBarSnapshots.FakeTray());
+            status: status, trayService: tray);
         DockBarSnapshots.Pump();
         vm.Items.Clear();
         foreach (var entry in DockBarSnapshots.BuildEntries(appCount))

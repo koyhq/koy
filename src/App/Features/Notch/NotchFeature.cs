@@ -763,6 +763,12 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
         PickStateForShortcut()?.ViewModel.ExpandToShelf();
     }
 
+    /// <summary>Dock müzik kapsülünden: çentiği doğrudan Müzik sayfasında açar.</summary>
+    public void OpenMusic()
+    {
+        PickStateForShortcut()?.ViewModel.ExpandToMusic();
+    }
+
     /// <summary>Kısayol: komut kutusunu açar; kutuda metin varsa çalıştırır, boşsa kapatır; çalışırken iptal eder.</summary>
     public void ToggleVoiceCommand()
     {

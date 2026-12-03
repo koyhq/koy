@@ -114,8 +114,8 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
     public bool ShowPlaces => _owner.ShowFolders || _owner.ShowRecents;
     public bool ShowTray => _owner.ShowFullTray || _owner.ShowSmallTray;
 
-    /// <summary>Tepsi okunun yuvarlak düğmesi: yüzende 30, tam genişlikte 26 DIP.</summary>
-    public double TraySize => _owner.IsFullWidthMode ? 26 : 30;
+    /// <summary>Tepsi okunun yuvarlak düğmesi: yüzende 30, tam genişlikte 28 DIP.</summary>
+    public double TraySize => _owner.IsFullWidthMode ? 28 : 30;
     public CornerRadius TrayCorner => new(TraySize / 2);
 
     /// <summary>Yuvalar arası boşluk: yüzen 6, tam genişlik 4 (her yanda yarısı).</summary>
@@ -148,9 +148,9 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
         var c = _owner.CapsuleCornerRadius;
         IslandCorner = full ? new CornerRadius(0) : new CornerRadius(c.TopLeft > 0 ? r : 0, c.TopRight > 0 ? r : 0, c.BottomRight > 0 ? r : 0, c.BottomLeft > 0 ? r : 0);
         TileCorner = new CornerRadius(TileThickness / 2);
-        SlotSize = full ? 30 : Math.Min(_owner.ItemSize, TileThickness - 8);
+        SlotSize = full ? 34 : Math.Min(_owner.ItemSize, TileThickness - 8);
         IconPixels = full ? 24 : Math.Min(_owner.IconSize, SlotSize - 6);
-        StartIconSize = full ? 22 : UsesTiles ? Math.Round(TileThickness * 0.6) : Math.Min(32, SlotSize - 6);
+        StartIconSize = full ? 24 : UsesTiles ? Math.Round(TileThickness * 0.6) : Math.Min(32, SlotSize - 6);
         OnPropertyChanged(nameof(SlotMargin));
         OnPropertyChanged(nameof(IndicatorMargin));
         OnPropertyChanged(nameof(ShowsActiveName));

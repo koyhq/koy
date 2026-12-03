@@ -81,6 +81,9 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
     /// <summary>Dock pencere sayısı değişti (açıldı, ekran eklendi/çıkarıldı, durdu).</summary>
     public event Action? WindowCountChanged;
 
+    /// <summary>Tam genişlik dock'taki müzik kapsülüne tıklandı; çentik açıksa Müzik sayfasında açılır.</summary>
+    public event Action? OpenNotchMusicRequested;
+
     public void Start()
     {
         if (_windows.Count > 0)
@@ -622,7 +625,8 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
             startMenu: _startMenu, acquirePower: services.AcquirePowerService, releasePower: services.ReleasePowerService,
             weather: CreateWeather())
         {
-            ReduceMotion = _reduceMotion
+            ReduceMotion = _reduceMotion,
+            OpenNotchMusicRequested = () => OpenNotchMusicRequested?.Invoke()
         };
         viewModel.SetMonitorBounds(monitorBounds);
         return viewModel;
@@ -639,8 +643,8 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
 
     private DockStatusViewModel? CreateStatus()
     {
-        // Grafit tam genişlikte saat, pil, ağ ve pencere öğeleri yok (ilke 1: saat, pil, ağ çentikte); hiç kurulmaz.
-        if (!DockSettingsMatrix.HasWindowsSystemArea(settings.Dock) || _shellActionService is null)
+        // Yatay tam genişlikte (hem 0.3 Grafit hem klasik) sağ sistem alanı (Wi-Fi, ses, pil, saat, zil) kurulur; dikey/kapsülde kurulmaz.
+        if (!DockSettingsMatrix.HasSystemArea(settings.Dock) || _shellActionService is null)
             return null;
 
         _statusUsers++;

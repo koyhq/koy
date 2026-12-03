@@ -961,6 +961,14 @@ public sealed partial class NotchViewModel : ObservableObject, IDisposable
         _controller.Expand(NotchPanel.Shelf);
     }
 
+    /// <summary>Çentiği doğrudan Müzik sayfasında (Ana › Müzik) açar; gizliyse görünür kılar.</summary>
+    public void ExpandToMusic()
+    {
+        _visibility.OnMediaActivity();
+        Home.Page = NotchHomePage.Music;
+        _controller.Expand(NotchPanel.Home);
+    }
+
     [RelayCommand]
     private void NextPanel() => _controller.NextPanel();
 

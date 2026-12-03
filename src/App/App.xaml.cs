@@ -239,6 +239,7 @@ public partial class App : Application, IDisposable
     {
         var dock = new DockFeature(settings, _services);
         dock.WindowCountChanged += () => CrashLog.Guard("Bildirim alanı simgesi", RefreshNotificationAreaIcon);
+        dock.OpenNotchMusicRequested += () => CrashLog.Guard("Çentik müzik aç", () => _features.OfType<NotchFeature>().FirstOrDefault()?.OpenMusic());
         return dock;
     }
 
