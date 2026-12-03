@@ -20,7 +20,7 @@ public class DockProximityMappingTests
     [InlineData(DockProximityMode.ReserveSpace, true, DockProximityMode.ReserveSpace)]
     [InlineData(DockProximityMode.AlwaysHidden, true, DockProximityMode.AlwaysHidden)]
     [InlineData(DockProximityMode.DockDown, false, DockProximityMode.ReserveSpace)]
-    [InlineData(DockProximityMode.Dodge, false, DockProximityMode.AlwaysHidden)]
+    [InlineData(DockProximityMode.Dodge, false, DockProximityMode.ReserveSpace)]
     [InlineData(DockProximityMode.AlwaysFloating, false, DockProximityMode.ReserveSpace)]
     public void FullWidth_offers_only_always_show_and_auto_hide(
         DockProximityMode mode, bool available, DockProximityMode effective)

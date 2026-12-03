@@ -12,9 +12,9 @@ public static class DockProximityMapping
         style != DockStyleMode.FullWidth || mode is DockProximityMode.ReserveSpace or DockProximityMode.AlwaysHidden;
 
     /// <summary>
-    /// Stile göre uygulanacak mod. Tam genişlikte: Aşağı yapış → Yer ayır (çubuk hep görünür, yer ayrılır);
-    /// Çekil → Hep gizli (otomatik gizle: fare alt kenara gelince çıkar);
-    /// Hep havada → Yer ayır (havada yüzmek tam genişlikte anlamsız, çubuk hep görünür). Kapsülde değişmez.
+    /// Stile göre uygulanacak mod. Tam genişlikte yalnız "Yer ayır" (hep görünür) ve "Hep gizli" (otomatik gizle) vardır:
+    /// Aşağı yapış, Çekil ve Hep havada tam genişlikte varsayılan olarak "Yer ayır" olur ki tam genişlik kendiliğinden
+    /// otomatik gizleme modunda açılmasın. Otomatik gizleme yalnız kullanıcı açıkça Hep gizli seçtiğinde çalışır. Kapsülde değişmez.
     /// </summary>
     public static DockProximityMode Effective(DockStyleMode style, DockProximityMode mode)
     {
@@ -24,7 +24,7 @@ public static class DockProximityMapping
         return mode switch
         {
             DockProximityMode.DockDown => DockProximityMode.ReserveSpace,
-            DockProximityMode.Dodge => DockProximityMode.AlwaysHidden,
+            DockProximityMode.Dodge => DockProximityMode.ReserveSpace,
             DockProximityMode.AlwaysFloating => DockProximityMode.ReserveSpace,
             _ => mode
         };
