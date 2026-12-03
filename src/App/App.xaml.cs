@@ -143,8 +143,8 @@ public partial class App : Application, IDisposable
             TaskbarService.BeginShutdown();
             // Durum dosyası korunur (BeginShutdown'dan sonra Restore bunu kendisi yapar): kapanan Gezgin AUTOHIDE'ı
             // kalıcı yazmazsa sonraki oturumun geri yüklemesi yine bilir.
-            SafeRestoreTaskbar();
             SafeCloseTrayHost();
+            SafeRestoreTaskbar();
         };
         StartupService.ReconcileInstalled();
 
@@ -446,8 +446,9 @@ public partial class App : Application, IDisposable
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
             CrashLog.Write(args.IsTerminating ? "AppDomain Unhandled (süreç sonlanıyor)" : "AppDomain Unhandled", args.ExceptionObject);
-            SafeRestoreTaskbar();
+            TaskbarService.BeginAppExit();
             SafeCloseTrayHost();
+            SafeRestoreTaskbar();
         };
 
         // Arayüz iş parçacığı hatasında Koy açık kalır (tek bozuk olay işleyicisi kullanıcının ayarlarını ve
@@ -463,8 +464,9 @@ public partial class App : Application, IDisposable
                 args.Handled = true;
                 return;
             }
-            SafeRestoreTaskbar();
+            TaskbarService.BeginAppExit();
             SafeCloseTrayHost();
+            SafeRestoreTaskbar();
         };
 
         // Gözlenmeyen Task hataları: süreci düşürmez, ama izi kalsın.
@@ -497,9 +499,12 @@ public partial class App : Application, IDisposable
             }
         };
 
-        _consoleCloseGuard = new ConsoleCloseGuard(() =>
+        _consoleCloseGuard = new ConsoleCloseGuard(isSessionEnding =>
         {
-            TaskbarService.BeginAppExit();
+            if (isSessionEnding)
+                TaskbarService.BeginShutdown();
+            else
+                TaskbarService.BeginAppExit();
             SafeCloseTrayHost();
             SafeRestoreTaskbar();
         });

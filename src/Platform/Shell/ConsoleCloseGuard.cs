@@ -18,11 +18,12 @@ public sealed class ConsoleCloseGuard : IDisposable
     private const uint CtrlShutdownEvent = 6;
 
     private readonly PHANDLER_ROUTINE _handler;
-    private readonly Action _onClosing;
+    private readonly Action<bool> _onClosing;
     private int _triggered;
     private bool _registered;
 
-    public ConsoleCloseGuard(Action onClosing)
+    /// <param name="onClosing">Parametre <c>true</c> ise oturum kapanıyor (LOGOFF/SHUTDOWN); <c>false</c> ise konsol/süreç kapanıyor.</param>
+    public ConsoleCloseGuard(Action<bool> onClosing)
     {
         _onClosing = onClosing;
         // Delegate alanda tutulur: GC toplarsa Win32 çağrısı çöker.
@@ -42,9 +43,10 @@ public sealed class ConsoleCloseGuard : IDisposable
         if (ctrlType is CtrlCEvent or CtrlBreakEvent or CtrlCloseEvent or CtrlLogoffEvent or CtrlShutdownEvent
             && Interlocked.Exchange(ref _triggered, 1) == 0)
         {
+            var isSessionEnding = ctrlType is CtrlLogoffEvent or CtrlShutdownEvent;
             try
             {
-                _onClosing();
+                _onClosing(isSessionEnding);
             }
             catch
             {
