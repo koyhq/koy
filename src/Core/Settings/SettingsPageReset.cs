@@ -54,6 +54,17 @@ public static class SettingsPageReset
         _ => [],
     };
 
+    /// <summary>
+    /// 0.3 penceresinde sayfanın sıfırladıkları: sayfada alt alta duran bütün eski bölümlerin hedefleri
+    /// (<see cref="Appearance.KoyWindowGraphite.Sections"/>; ör. Ekranlar ve kısayollar = Kısayollar + Köşeler + Dikte,
+    /// Genel = Genel + Performans). Aynı 0.3 sayfasındaki hangi dizinden sorulursa sorulsun aynı küme döner.
+    /// </summary>
+    public static IReadOnlyList<string> TargetsForGraphitePage(int pageIndex) =>
+        Appearance.KoyWindowGraphite.Sections(Appearance.KoyWindowGraphite.PageOf(pageIndex))
+            .SelectMany(TargetsFor)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
     /// <summary>Verilen bölümleri (ve "Bölüm.Alan" hedeflerini) varsayılana döndürür. Bilinmeyen ya da sıfırlanamaz ad hata verir.</summary>
     public static AppSettings Reset(AppSettings current, IEnumerable<string> sections)
     {

@@ -56,6 +56,13 @@ public sealed class KoyGraphiteLayout
     /// <summary>Çentik, Dock ve Görünüm sayfalarının üst bölümü (anlık görüntü ve ölçüm için).</summary>
     public IReadOnlyList<KoyGraphitePageTop> Tops => _tops;
 
+    /// <summary>Sayfa üstündeki önizleme ve seçenek kartları ("Yalnız değişenler" açıkken gizlenir).</summary>
+    public void SetPageTopsVisible(bool visible)
+    {
+        foreach (var top in _tops)
+            top.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     public KoyGraphiteSidebar? Sidebar => _sidebar;
 
     public void Apply()

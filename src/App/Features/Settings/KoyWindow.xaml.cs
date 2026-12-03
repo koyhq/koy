@@ -426,7 +426,17 @@ public partial class KoyWindow : Window, IDisposable
         var only = onlyOverride ?? ViewModel.ShowChangedOnly;
         var selectedPage = ViewModel.SelectedPageIndex;
         var changed = changedOverride ?? ViewModel.ChangedSettingKeys().ToHashSet(StringComparer.Ordinal);
-        var hasChangedOnSelected = HasChangedSettingsOnPage(selectedPage, changed);
+        // 0.3 penceresinde sayfa birden çok eski bölümü alt alta gösterir (ör. Ekranlar + Kısayollar + Dikte): değişen
+        // ayar herhangi birindeyse sayfa "değişen yok" demez. Gelişmiş listesi (geliştirici kipi) sayılmaz.
+        var hasChangedOnSelected = _graphite is null
+            ? HasChangedSettingsOnPage(selectedPage, changed)
+            : Koy.Core.Appearance.KoyWindowGraphite.Sections(Koy.Core.Appearance.KoyWindowGraphite.PageOf(selectedPage))
+                .Where(i => i != KoyWindowViewModel.AdvancedPageIndex)
+                .Any(i => HasChangedSettingsOnPage(i, changed));
+
+        // "Yalnız değişenler" açıkken 0.3 sayfasının önizlemesi ve seçenek kartları gizlenir: süzgeç yalnız ayar satırlarını
+        // süzer, kartlar boş durum yazısının üstüne binerdi. Aynı ayarların satırları Gelişmiş'te süzgeçle görünür.
+        _graphite?.SetPageTopsVisible(!only);
 
         if (EmptyChangedState is not null)
         {
