@@ -43,12 +43,20 @@ public static class NotchOpenPolicy
         behavior != NotchOpenBehavior.DragOver || elapsedMs >= ClampDelay(openDelayMs);
 
     /// <summary>
+    /// Açık çentiğin boş alanına tıklamak çentiği kapatmalı mı: "Tıklayınca" kipinde her zaman, "Üzerine gelince"
+    /// kipinde ise yalnız çentik iğneliyken (<paramref name="isPinned"/>) kapatır (yanlışlıkla boşluğa tıklayınca
+    /// açık çentik kapanmasın).
+    /// </summary>
+    public static bool ClickShouldCloseExpanded(bool openOnHover, bool isPinned) => !openOnHover || isPinned;
+
+    /// <summary>
     /// Kipe özgü olan yalnız çentiği neyin açtığıdır: üzerine gelmek, tıklamak ya da sürüklemek. Açılma gecikmesi
     /// kipin kendi tetikleyicisine uygulanır (yanlış tetiklemeyi önler); tıklamada gecikme yoktur, kullanıcı bilerek tıkladı.
     /// Her kipte ortak olanlar bugünkü davranıştır: imleç (ya da sürüklenen öğe) çıkınca açık çentik kapanma gecikmesiyle
-    /// kapanır; dosya ya da metin sürüklenince çentik, Raf'a bırakılabilsin diye açılır.
+    /// kapanır; dosya ya da metin sürüklenince çentik, Raf'a bırakılabilsin diye açılır. "Üzerine gelince" kipinde açık
+    /// çentiğin boş alanına tıklamak yalnız çentik iğneliyken kapatır.
     /// </summary>
-    public static NotchOpenDecision Decide(NotchOpenBehavior behavior, NotchPointerEvent pointerEvent, bool isOpen, int openDelayMs, int closeDelayMs)
+    public static NotchOpenDecision Decide(NotchOpenBehavior behavior, NotchPointerEvent pointerEvent, bool isOpen, int openDelayMs, int closeDelayMs, bool isPinned = false)
     {
         var open = ClampDelay(openDelayMs);
         var close = ClampDelay(closeDelayMs);
@@ -59,6 +67,8 @@ public static class NotchOpenPolicy
             NotchPointerEvent.Enter when !isOpen && behavior == NotchOpenBehavior.Hover => new(NotchOpenAction.Open, open),
             NotchPointerEvent.Click when behavior == NotchOpenBehavior.Click =>
                 new(isOpen ? NotchOpenAction.Close : NotchOpenAction.Open, 0),
+            NotchPointerEvent.Click when behavior == NotchOpenBehavior.Hover && isOpen && isPinned =>
+                new(NotchOpenAction.Close, 0),
             NotchPointerEvent.DragEnter when !isOpen =>
                 new(NotchOpenAction.Open, behavior == NotchOpenBehavior.DragOver ? open : 0),
             _ => new(NotchOpenAction.None, 0),

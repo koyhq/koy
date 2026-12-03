@@ -950,7 +950,7 @@ public sealed partial class NotchViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(IsSearchOpen));
         _controller.ReleaseHold();
         if (!_controller.IsPinned)
-            _controller.OnClick();
+            _controller.Collapse();
         UpdateActivePanels();
 
         SearchClosed?.Invoke(restoreFocus ? _windowBeforeSearch : 0);

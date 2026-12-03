@@ -515,4 +515,37 @@ public class NotchControllerTests
         controller.OnClick();
         Assert.Equal(NotchState.Expanded, controller.State);
     }
+
+    [Fact]
+    public void HoverMode_ClickOnExpandedEmptyArea_KeepsNotchOpenUnlessPinned()
+    {
+        using var controller = new NotchController { OpenOnHover = true };
+        controller.OnMouseEnter();
+        Assert.Equal(NotchState.Expanded, controller.State);
+
+        // İğnesizken boş alana tıklamak çentiği kapatmamalı.
+        controller.OnClick();
+        Assert.Equal(NotchState.Expanded, controller.State);
+
+        // İğneliyken boş alana tıklamak çentiği kapatır ve iğneyi kaldırır.
+        controller.SetPinned(true);
+        controller.OnClick();
+        Assert.Equal(NotchState.Collapsed, controller.State);
+        Assert.False(controller.IsPinned);
+    }
+
+    [Fact]
+    public void Collapse_ClosesExpandedNotchInHoverMode_UnlessHeld()
+    {
+        using var controller = new NotchController { OpenOnHover = true };
+        controller.OnMouseEnter();
+        controller.HoldOpen();
+
+        controller.Collapse();
+        Assert.Equal(NotchState.Expanded, controller.State);
+
+        controller.ReleaseHold();
+        controller.Collapse();
+        Assert.Equal(NotchState.Collapsed, controller.State);
+    }
 }
