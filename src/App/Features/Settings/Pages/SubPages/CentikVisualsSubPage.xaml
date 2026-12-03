@@ -369,9 +369,9 @@
                     <TextBlock Text="{Binding [VisualizerBarCountTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Slider Width="140" Minimum="3" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True"
-                            Value="{Binding VisualizerBarCount}" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding VisualizerBarCount, StringFormat='{}{0}'}"
+                    <Slider x:Name="BarCountSlider" Width="140" Minimum="3" Maximum="16" TickFrequency="1" IsSnapToTickEnabled="True"
+                            Value="{Binding VisualizerBarCount, Delay=350}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Value, ElementName=BarCountSlider, StringFormat='{}{0}'}"
                                Foreground="{DynamicResource KoyTextSecondary}"
                                FontSize="{DynamicResource KoyFontCaption}"
                                Width="32" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0"/>
