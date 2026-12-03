@@ -167,10 +167,13 @@ public sealed partial class NotchViewModel : ObservableObject, IDisposable
     /// <summary>Müzik çalarken dalga simgesi gösterilsin mi.</summary>
     public bool ShowMusicWaveform => Settings.Music.ShowWaveform;
 
-    /// <summary>Dalga simgesinin rengi (VisualizerColorSource Artwork ise albüm rengi, aksi halde yeşil gösterge rengi).</summary>
+    /// <summary>
+    /// Dalga simgesinin rengi: "Albüm kapağı" seçiliyse kapak rengi, "Tema vurgusu"nda kullanıcının vurgu rengi (KoyAccent).
+    /// Eskiden var olmayan bir kaynağa bakıyordu ve vurgu seçimi hiç uygulanmıyordu (hep sabit yeşil).
+    /// </summary>
     public Brush WaveformBrush => (Settings.Music.VisualizerColorSource == NotchVisualizerColorSource.Artwork && _music.SpectrumBrush is not null)
         ? _music.SpectrumBrush
-        : (Brush?)System.Windows.Application.Current?.TryFindResource("KoyNotchAccentMusic") ?? new SolidColorBrush(Color.FromRgb(0x4A, 0xDE, 0x80));
+        : (Brush?)System.Windows.Application.Current?.TryFindResource("KoyAccent") ?? new SolidColorBrush(Color.FromRgb(0x3B, 0x82, 0xF6));
 
     /// <summary>Açık çentiğin üstündeki sekmeler; ayarlarda açık paneller, ayardaki sırayla.</summary>
     public ObservableCollection<NotchTabViewModel> Tabs { get; } = [];
