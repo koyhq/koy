@@ -236,6 +236,10 @@ public sealed class KoyGraphiteExpander : Border
         }
     }
 
+    /// <summary>Öğe bir Gelişmiş bölümünün gövdesi mi (kapalıyken gizli; arama sonucu onu açar, satır erişilebilir sayılır).</summary>
+    public static bool IsBody(DependencyObject element, IEnumerable<KoyGraphiteExpander> all) =>
+        all.Any(e => ReferenceEquals(e._body, element));
+
     /// <summary>Öğe bir Gelişmiş bölümünün içinde mi (arama rozeti için).</summary>
     public static bool IsInside(DependencyObject element, IEnumerable<KoyGraphiteExpander> all) =>
         all.Any(e => e._body is { } body && body is not UserControl && IsDescendant(body, element));
