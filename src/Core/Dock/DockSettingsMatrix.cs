@@ -112,19 +112,31 @@ public static class DockSettingsMatrix
         nameof(DockSettings.BadgeCorner), nameof(DockSettings.BadgeColor), nameof(DockSettings.BadgeCustomColor),
     };
 
-    // Windows 11 sistem alanı ve sol bölüm öğeleri: yalnız klasik yatay tam genişlik çubukta çizilir.
-    private static readonly HashSet<string> WindowsTaskbarItems = new(StringComparer.Ordinal)
+    // Klasik Windows 11 görev çubuğunun sol/orta öğeleri (Ara, Görev görünümü, Pencere öğeleri): yalnız klasik yatay tam genişlikte.
+    private static readonly HashSet<string> ClassicTaskbarItems = new(StringComparer.Ordinal)
     {
         nameof(DockSettings.TaskbarSearch), nameof(DockSettings.TaskbarShowTaskView), nameof(DockSettings.TaskbarShowWidgets),
+    };
+
+    // Sağ sistem alanı öğeleri (saat saniyesi, masaüstü köşesi): yatay tam genişlikte hem 0.3 Grafit'te hem klasikte çizilir.
+    private static readonly HashSet<string> SystemAreaItems = new(StringComparer.Ordinal)
+    {
         nameof(DockSettings.TaskbarClockSeconds), nameof(DockSettings.TaskbarShowDesktopCorner),
     };
 
     /// <summary>
-    /// Windows 11 sistem alanlı görev çubuğu çizilir mi (Ara, Görev görünümü, pencere öğeleri, saat, masaüstü köşesi): yalnız
-    /// klasik tam genişlikte, yatay kenarda. 0.3 Grafit şeritte saat, pil ve ağ çentikte (ilke 1); dikeyde sistem alanı yok.
+    /// Sağ sistem alanı (taşma oku, görünür tepsi simgeleri, Wi-Fi/ses/pil, saat/tarih, bildirim zili, masaüstü köşesi)
+    /// çizilir mi: yatay tam genişlikte (hem 0.3 Grafit hem klasik). Dikey kenarda sistem alanı yoktur.
+    /// </summary>
+    public static bool HasSystemArea(DockSettings dock) =>
+        dock.Style == DockStyleMode.FullWidth && dock.Edge is not (DockEdge.Left or DockEdge.Right);
+
+    /// <summary>
+    /// Klasik Windows 11 sol/orta görev çubuğu öğeleri (Ara, Görev görünümü, pencere öğeleri) çizilir mi:
+    /// yalnız klasik yatay tam genişlikte (0.3 Grafit şeridin solunda Başlat + müzik durur).
     /// </summary>
     public static bool HasWindowsSystemArea(DockSettings dock) =>
-        dock.Style == DockStyleMode.FullWidth && dock.Edge is not (DockEdge.Left or DockEdge.Right) && !DockGraphite.Applies(dock);
+        HasSystemArea(dock) && !DockGraphite.Applies(dock);
 
     /// <summary>
     /// Ayar bu dock'ta (stil, kenar ve 0.3 tasarımıyla birlikte) geçerli mi. Ayarlar sayfası yalnız geçerli satırları gösterir;
@@ -136,7 +148,9 @@ public static class DockSettingsMatrix
             return false;
         if (DockGraphite.Applies(dock) && GraphiteReplaces.Contains(setting))
             return false;
-        if (dock.Style == DockStyleMode.FullWidth && WindowsTaskbarItems.Contains(setting) && !HasWindowsSystemArea(dock))
+        if (dock.Style == DockStyleMode.FullWidth && ClassicTaskbarItems.Contains(setting) && !HasWindowsSystemArea(dock))
+            return false;
+        if (dock.Style == DockStyleMode.FullWidth && SystemAreaItems.Contains(setting) && !HasSystemArea(dock))
             return false;
         return true;
     }

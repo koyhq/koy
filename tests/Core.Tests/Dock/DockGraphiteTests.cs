@@ -31,10 +31,10 @@ public class DockGraphiteTests
     }
 
     [Fact]
-    public void Full_width_is_44_with_graphite_and_48_without()
+    public void Full_width_is_48_in_both_graphite_and_classic()
     {
         Assert.Equal(48, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = false }));
-        Assert.Equal(44, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = true }));
+        Assert.Equal(48, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = true }));
         // Dikey tam genişlik bugünkü çubukla kalır.
         Assert.Equal(48, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = true, Edge = DockEdge.Left }));
     }
@@ -49,9 +49,9 @@ public class DockGraphiteTests
 
         Assert.Equal(48, classic.HeightDip);
         Assert.Equal(48, classic.AppBarReservedHeightDip);
-        Assert.Equal(44, graphite.HeightDip);
-        Assert.Equal(44, graphite.AppBarReservedHeightDip);
-        Assert.Equal(1080 - 44, graphite.TopDip);
+        Assert.Equal(48, graphite.HeightDip);
+        Assert.Equal(48, graphite.AppBarReservedHeightDip);
+        Assert.Equal(1080 - 48, graphite.TopDip);
     }
 
     [Fact]

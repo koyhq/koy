@@ -460,8 +460,9 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
     private void UpdateMaterialSurfaces()
     {
         var level = MaterialState.ForDock(_materialSettings);
-        // Tam genişlik (Windows görev çubuğu düzeni) sistem temasına uyar: aynı roller KoyTaskbar* fırçalarından okunur (Core: TaskbarTheme).
-        var follow = Taskbar.IsActive;
+        // Klasik tam genişlik (Windows görev çubuğu düzeni) sistem temasına uyar: aynı roller KoyTaskbar* fırçalarından okunur.
+        // 0.3 Grafit ada/şerit kendi koyu paletini (DockGraphiteResources) korur (Graphite kurucuda daha sonra kurulur).
+        var follow = Taskbar.IsActive && !DockGraphite.Applies(_settings.Dock);
         string K(string key) => follow ? TaskbarTheme.TokenFor(key) : key;
         var highlight = ReadColor(K("KoyDockHighlight"), DefaultHighlightColor);
 
@@ -1158,8 +1159,9 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             if (_centerWidth <= 0)
                 return;
 
-            // Windows düzeninde Başlat, Ara, Görev görünümü (ve sol hizada pencere öğeleri) orta sütundadır: şerit kalanı alır.
-            var leading = TaskbarLayout.LeadingWidthDip(Taskbar);
+            // Klasik Windows düzeninde Başlat, Ara, Görev görünümü (ve sol hizada pencere öğeleri) orta sütundadır: şerit kalanı alır.
+            // 0.3 Grafit şeritte orta sütunda yalnız uygulama şeridi durur (Başlat solda, Ara/Görev görünümü yok).
+            var leading = DockGraphite.Applies(_settings.Dock) ? 0.0 : TaskbarLayout.LeadingWidthDip(Taskbar);
             icon = DockFitMath.FitIconSize(_preferredIconSize, Items.Count, leading, _centerWidth, spacing);
             maxWidth = DockFitMath.StripMaxWidth(_centerWidth, leading);
         }

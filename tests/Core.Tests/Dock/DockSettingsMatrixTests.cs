@@ -101,24 +101,24 @@ public class DockSettingsMatrixTests
     }
 
     [Theory]
-    // Klasik yatay tam geniÅŸlik: Windows 11 sistem alanÄ± ve gÃ¶rev Ã§ubuÄŸu Ã¶ÄŸeleri var.
-    [InlineData(false, DockEdge.Bottom, true)]
-    // 0.3 Grafit ÅŸerit (ilke 1: saat, pil, aÄŸ Ã§entikte) ve dikey tam geniÅŸlik: Windows Ã¶ÄŸeleri Ã§izilmez.
-    [InlineData(true, DockEdge.Bottom, false)]
-    [InlineData(false, DockEdge.Left, false)]
-    public void Windows_taskbar_items_show_only_where_the_windows_system_area_exists(bool graphite, DockEdge edge, bool shown)
+    // Klasik yatay tam genişlik: hem sol/orta Windows öğeleri hem sağ sistem alanı var.
+    [InlineData(false, DockEdge.Bottom, true, true)]
+    // 0.3 Grafit yatay tam genişlik: sağ sistem alanı var (saat saniyesi, masaüstü köşesi); sol/orta Windows öğeleri (Ara/Görev/Pencere) yok.
+    [InlineData(true, DockEdge.Bottom, false, true)]
+    // Dikey tam genişlik: ikisi de yok.
+    [InlineData(false, DockEdge.Left, false, false)]
+    public void Windows_taskbar_items_and_system_area_match_dock_surface(bool graphite, DockEdge edge, bool classicExtras, bool systemArea)
     {
         var dock = new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = graphite, Edge = edge };
 
-        Assert.Equal(shown, DockSettingsMatrix.HasWindowsSystemArea(dock));
-        foreach (var setting in new[]
-                 {
-                     nameof(DockSettings.TaskbarSearch), nameof(DockSettings.TaskbarShowTaskView), nameof(DockSettings.TaskbarShowWidgets),
-                     nameof(DockSettings.TaskbarClockSeconds), nameof(DockSettings.TaskbarShowDesktopCorner),
-                 })
-            Assert.Equal(shown, DockSettingsMatrix.IsApplicable(setting, dock));
+        Assert.Equal(classicExtras, DockSettingsMatrix.HasWindowsSystemArea(dock));
+        Assert.Equal(systemArea, DockSettingsMatrix.HasSystemArea(dock));
+        foreach (var setting in new[] { nameof(DockSettings.TaskbarSearch), nameof(DockSettings.TaskbarShowTaskView), nameof(DockSettings.TaskbarShowWidgets) })
+            Assert.Equal(classicExtras, DockSettingsMatrix.IsApplicable(setting, dock));
+        foreach (var setting in new[] { nameof(DockSettings.TaskbarClockSeconds), nameof(DockSettings.TaskbarShowDesktopCorner) })
+            Assert.Equal(systemArea, DockSettingsMatrix.IsApplicable(setting, dock));
 
-        // YanÄ±p sÃ¶nen uygulama ve hiza Grafit ÅŸeritte de geÃ§erli.
+        // Yanıp sönen uygulama ve hiza Grafit şeritte de geçerli.
         Assert.True(DockSettingsMatrix.IsApplicable(nameof(DockSettings.TaskbarShowFlashing), dock));
     }
 

@@ -245,14 +245,14 @@ internal static class DockBarSnapshots
         return null;
     }
 
-    private sealed class SnapshotNetwork : Koy.Core.Network.INetworkService
+    internal sealed class SnapshotNetwork : Koy.Core.Network.INetworkService
     {
         public Koy.Core.Network.NetworkStatus Current { get; } = new(Koy.Core.Network.NetworkKind.WiFi, true, 4, "TP-Link_D4A3");
         public event EventHandler<Koy.Core.Network.NetworkStatus>? Changed { add { } remove { } }
         public void Dispose() { }
     }
 
-    private sealed class SnapshotFocus(bool dnd) : Koy.Core.Shell.IFocusAssistService
+    internal sealed class SnapshotFocus(bool dnd) : Koy.Core.Shell.IFocusAssistService
     {
         public bool IsActive => dnd;
         public bool IsDoNotDisturb => dnd;
@@ -262,7 +262,7 @@ internal static class DockBarSnapshots
     }
 
     /// <summary>Tepsi: isteğe bağlı tek görünür simge (düz renkli 16 px kare); taşma penceresi boş.</summary>
-    private sealed class SnapshotTray(bool withIcon) : ITrayService
+    internal sealed class SnapshotTray(bool withIcon) : ITrayService
     {
         private static readonly TrayIcon Icon = new(new TrayIconKey(0, 1, Guid.NewGuid()), 0, 1, 0, 1, "Discord", false, 4);
         public event EventHandler? IconsChanged { add { } remove { } }

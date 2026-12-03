@@ -643,8 +643,8 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
 
     private DockStatusViewModel? CreateStatus()
     {
-        // Grafit tam genişlikte saat, pil, ağ ve pencere öğeleri yok (ilke 1: saat, pil, ağ çentikte); hiç kurulmaz.
-        if (!DockSettingsMatrix.HasWindowsSystemArea(settings.Dock) || _shellActionService is null)
+        // Yatay tam genişlikte (hem 0.3 Grafit hem klasik) sağ sistem alanı (Wi-Fi, ses, pil, saat, zil) kurulur; dikey/kapsülde kurulmaz.
+        if (!DockSettingsMatrix.HasSystemArea(settings.Dock) || _shellActionService is null)
             return null;
 
         _statusUsers++;

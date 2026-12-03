@@ -13,8 +13,8 @@ namespace Koy.Core.Dock;
 /// </summary>
 public static class DockGraphite
 {
-    /// <summary>Grafit tam genişlik şeridinin kalınlığı (DIP); bugünkü 48.</summary>
-    public const double FullWidthHeightDip = 44;
+    /// <summary>Grafit tam genişlik şeridinin kalınlığı (DIP): normal Windows 11 görev çubuğuyla aynı (48 DIP).</summary>
+    public const double FullWidthHeightDip = 48;
 
     /// <summary>
     /// Yüzen adanın kenara dönük 2 DIP payı: altındaki 2 DIP düz gölge çizgisi pencerenin içinde kalır (kırpılmaz). Ada

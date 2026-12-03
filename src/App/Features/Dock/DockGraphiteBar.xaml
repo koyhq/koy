@@ -14,8 +14,9 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <!-- 0.3 Grafit tam genişlik şerit (DockTamGenislik): 44 DIP, #131214, üstte 1 px ışık. Solda Başlat + müzik (kapak rengi
-         sızar), ortada uygulamalar (etkin uygulama adıyla kabarık hap), sağda yalnız tepsi oku + Koy (ilke 1).
+    <!-- 0.3 Grafit tam genişlik şerit: 48 DIP (Windows 11 görev çubuğu yüksekliği), #131214, üstte 1 px ışık. Solda Başlat +
+         müzik (kapak rengi sızar), ortada uygulamalar (etkin uygulama adıyla kabarık hap), sağda Koy + tam sistem alanı
+         (taşma oku, tepsi simgeleri, Wi-Fi/ses/pil, saat/tarih, bildirim zili, masaüstü köşesi).
          Yalnız yatay kenarda çizilir (DockGraphite.Applies); dikey tam genişlik bugünkü çubukla kalır. -->
     <notch:NotchTile Background="{DynamicResource KoyDockGraphiteIsland}"
                      CornerRadius="0"
@@ -24,7 +25,7 @@
                      notch:NotchLook.Depth="{Binding Graphite.UsesDepth}"
                      SnapsToDevicePixels="True"
                      UseLayoutRounding="True">
-        <Grid Margin="5,0" Grid.IsSharedSizeScope="True">
+        <Grid Margin="6,0,0,0" Grid.IsSharedSizeScope="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" Style="{StaticResource DockGraphiteSideColumnStyle}"/>
                 <ColumnDefinition Width="*"/>
@@ -124,8 +125,31 @@
                 </notch:NotchTile>
             </Grid>
 
-            <!-- SAĞ: yalnız tepsi oku + Koy (ilke 1) -->
-            <notch:NotchTile Grid.Column="2" Style="{StaticResource DockGraphiteKaroStyle}" HorizontalAlignment="Right" Margin="0" Padding="4,0">
+            <!-- SAĞ: Koy menü düğmesi + tam sistem alanı (tepsi oku, tepsi simgeleri, Wi-Fi/ses/pil, saat/tarih, zil, masaüstü köşesi) -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                        Visibility="{Binding ShowSystemArea, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
+                <notch:NotchTile Style="{StaticResource DockGraphiteKaroStyle}" VerticalAlignment="Center" Margin="0,0,6,0" Padding="4,0">
+                    <Button Tag="koy"
+                            Style="{StaticResource DockGraphiteButtonStyle}"
+                            Command="{Binding OpenKoyMenuCommand}"
+                            AutomationProperties.Name="{Binding [DockKoyMenu], Source={x:Static res:Loc.Instance}}"
+                            Width="30"
+                            Height="{Binding Graphite.TileThickness}"
+                            MouseEnter="OnHoverEnter"
+                            MouseLeave="OnHoverLeave">
+                        <Path Fill="{DynamicResource KoyAccent}" Data="{StaticResource KoyLogoGeometry}" Width="22" Height="22" Stretch="Uniform">
+                            <Path.RenderTransform>
+                                <TranslateTransform X="{Binding Graphite.KoyMotion.LiftX}" Y="{Binding Graphite.KoyMotion.LiftY}"/>
+                            </Path.RenderTransform>
+                        </Path>
+                    </Button>
+                </notch:NotchTile>
+                <local:DockSystemAreaControl VerticalAlignment="Stretch"/>
+            </StackPanel>
+
+            <!-- Yedek sağ alan: sistem alanı servisi yoksa yalnız tepsi oku + Koy -->
+            <notch:NotchTile Grid.Column="2" Style="{StaticResource DockGraphiteKaroStyle}" HorizontalAlignment="Right" Margin="0,0,6,0" Padding="4,0"
+                             Visibility="{Binding ShowLegacyRightSection, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Grid Tag="tray" MouseEnter="OnHoverEnter" MouseLeave="OnHoverLeave" Margin="0,0,3,0"
                           Visibility="{Binding Graphite.ShowTray, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
