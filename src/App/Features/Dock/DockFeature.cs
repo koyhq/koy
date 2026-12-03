@@ -665,7 +665,9 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
             return null;
 
         _weatherUsers++;
-        _dockWeather ??= new WeatherService(cacheDuration: WeatherRefreshPolicy.CacheDuration(settings.Weather.RefreshInterval));
+        var cacheDuration = WeatherRefreshPolicy.CacheDuration(settings.Weather.RefreshInterval);
+        _dockWeather ??= new WeatherService(cacheDuration: cacheDuration);
+        _dockWeather.CacheDuration = cacheDuration;
         return new DockWeatherViewModel(_dockWeather, settings, _shellActionService, ReleaseWeather);
     }
 
@@ -699,16 +701,17 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
         if (_controller is null)
             return;
 
-        _controller.LeftClickAction = settings.Dock.LeftClickAction;
-        _controller.GroupingMode = settings.Dock.GroupingMode;
-        _controller.RefreshOnForegroundMove = settings.Dock.WindowMonitorScope == DockWindowMonitorScope.CurrentMonitor;
+        var dock = EffectiveDock;
+        _controller.LeftClickAction = dock.LeftClickAction;
+        _controller.GroupingMode = dock.GroupingMode;
+        _controller.RefreshOnForegroundMove = dock.WindowMonitorScope == DockWindowMonitorScope.CurrentMonitor;
     }
 
     // Çekil modunun kendi gecikmesi (DockDodgeDelayMs) ViewModel'de işler; çifte beklemesin.
     private EdgeRevealTracker NewEdgeTracker() => new(
         EffectiveProximity == DockProximityMode.Dodge
             ? TimeSpan.Zero
-            : DockPresentationMath.EdgeRevealDelay(settings.Dock.RevealTrigger, settings.Dock.RevealDelayMs));
+            : DockPresentationMath.EdgeRevealDelay(EffectiveDock.RevealTrigger, EffectiveDock.RevealDelayMs));
 
     /// <summary>
     /// Ayarlar değişti: çalışan dock'a YERİNDE uygulanır. Dock'u durdurup başlatmak Windows görev çubuğunu geri getirir,
@@ -1132,7 +1135,7 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
             ((EffectiveProximity is DockProximityMode.Dodge or DockProximityMode.AlwaysHidden ||
               settings.Dock.Visibility != VisibilityMode.Fixed) &&
              EffectiveProximity != DockProximityMode.ReserveSpace) ||
-            (settings.Dock.EdgeReveal && s.ViewModel.NeedsEdgeWatch));
+            (EffectiveDock.EdgeReveal && s.ViewModel.NeedsEdgeWatch));
 
         if (shouldRun)
         {

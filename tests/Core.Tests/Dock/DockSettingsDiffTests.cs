@@ -139,6 +139,17 @@ public class DockSettingsDiffTests
         Assert.False(d.ReconcileAppBar);
     }
 
+    [Fact]
+    public void Style_switch_reconciles_tray_when_capsule_had_tray_off_and_taskbar_already_hidden()
+    {
+        // HideWindowsTaskbar=true ve ShowTray=false iken kapsül ↔ tam genişlik geçişinde etkin ShowTray değişir (false ↔ true).
+        var capsule = new AppSettings { Dock = new DockSettings { Style = DockStyleMode.FloatingCapsule, HideWindowsTaskbar = true, ShowTray = false } };
+        var fullWidth = new AppSettings { Dock = new DockSettings { Style = DockStyleMode.FullWidth, HideWindowsTaskbar = true, ShowTray = false } };
+
+        Assert.True(DockSettingsDiff.Compare(capsule, fullWidth).ReconcileTray);
+        Assert.True(DockSettingsDiff.Compare(fullWidth, capsule).ReconcileTray);
+    }
+
     [Theory]
     [InlineData("Material")]
     [InlineData("AnimationSpeed")]
