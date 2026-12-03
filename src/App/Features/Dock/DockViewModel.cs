@@ -1108,11 +1108,13 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Dock müzik kapsülüne tıklanınca çentiği Müzik sayfasında açmak için dışarıya bildirilir (<see cref="DockFeature"/>).</summary>
+    public Action? OpenNotchMusicRequested { get; set; }
+
     [RelayCommand]
     private void OpenNotchMusic()
     {
-        // Çentik müzik paneli kısayolu
-        _visibilityController?.OnMediaActivity();
+        OpenNotchMusicRequested?.Invoke();
     }
 
     [RelayCommand]

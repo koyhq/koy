@@ -81,6 +81,9 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
     /// <summary>Dock pencere sayısı değişti (açıldı, ekran eklendi/çıkarıldı, durdu).</summary>
     public event Action? WindowCountChanged;
 
+    /// <summary>Tam genişlik dock'taki müzik kapsülüne tıklandı; çentik açıksa Müzik sayfasında açılır.</summary>
+    public event Action? OpenNotchMusicRequested;
+
     public void Start()
     {
         if (_windows.Count > 0)
@@ -622,7 +625,8 @@ public sealed class DockFeature(AppSettings settings, SharedServices services) :
             startMenu: _startMenu, acquirePower: services.AcquirePowerService, releasePower: services.ReleasePowerService,
             weather: CreateWeather())
         {
-            ReduceMotion = _reduceMotion
+            ReduceMotion = _reduceMotion,
+            OpenNotchMusicRequested = () => OpenNotchMusicRequested?.Invoke()
         };
         viewModel.SetMonitorBounds(monitorBounds);
         return viewModel;
