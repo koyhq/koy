@@ -7,6 +7,14 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 
 ---
 
+## [0.3.2](https://github.com/koyhq/koy/compare/v0.3.1...v0.3.2) (2026-12-04)
+
+
+### Fixed
+
+* **notch:** restore the notch style choice in the 0.3 design ([e9d7fe0](https://github.com/koyhq/koy/commit/e9d7fe0b6fa584288ffb879e28df2492476ff2e5))
+* **settings:** show changed taskbar, language, update and battery saver rows under "Show changed only" ([e9d7fe0](https://github.com/koyhq/koy/commit/e9d7fe0b6fa584288ffb879e28df2492476ff2e5))
+
 ## [0.3.1](https://github.com/koyhq/koy/compare/v0.3.0...v0.3.1) (2026-12-03)
 Highlights:
 - **Taskbar exit safety & 0.3 full-width dock:** fixed Windows' "Automatically hide the taskbar" setting staying enabled after Koy exits (exit-order race and console/process termination). The 0.3 Graphite full-width dock now uses Windows 11's 48 DIP height, shows the right-side system area by default, stays always visible when switching from a Dodge capsule, and opens the notch Music view when clicking the Now Playing pill.
