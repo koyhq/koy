@@ -5,6 +5,16 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına day
 
 ---
 
+## [0.3.2](https://github.com/koyhq/koy/compare/v0.3.1...v0.3.2) (2026-12-04)
+Öne çıkanlar:
+- **Tek tasarım 0.3:** Çentik, Dock ve Koy penceresindeki üç "0.3 görünümü (önizleme)" anahtarı ve Koy penceresi kenar menüsündeki "0.3" rozeti kaldırıldı. Ayarların korunur; eski anahtarlar ayar dosyasından kendiliğinden silinir.
+- **Çentik biçimi geri geldi:** 0.3 çentik yine Ayarlar › Çentik › "Çentik biçimi" seçimine uyuyor. "Ekrana yapışık" (varsayılan) kulaklı biçimde ekranın üst kenarına bitişik durur, "Yüzen" ada üst kenardan 10 DIP aşağıda kalır. İkisi de Grafit renk ve hareketini kullanır.
+
+### Düzeltmeler
+
+* **çentik:** 0.3 tasarımda çentik biçimi seçimi yeniden çalışır, varsayılan "Ekrana yapışık" ([177e2bc](https://github.com/koyhq/koy/commit/177e2bc524ecb26505fe4617dbd46ed0c23598e5), [e9d7fe0](https://github.com/koyhq/koy/commit/e9d7fe0b6fa584288ffb879e28df2492476ff2e5))
+* **ayarlar:** "Yalnız değişenleri göster" açıkken Genel sayfasında değiştirilmiş görev çubuğu, dil, güncelleme ve pil tasarrufu satırları görünür ([177e2bc](https://github.com/koyhq/koy/commit/177e2bc524ecb26505fe4617dbd46ed0c23598e5), [e9d7fe0](https://github.com/koyhq/koy/commit/e9d7fe0b6fa584288ffb879e28df2492476ff2e5))
+
 ## [0.3.1](https://github.com/koyhq/koy/compare/v0.3.0...v0.3.1) (2026-12-03)
 Öne çıkanlar:
 - **Görev çubuğu kapanış güvenliği ve 0.3 tam genişlik dock:** Koy kapanırken Windows'un "Görev çubuğunu otomatik olarak gizle" ayarının açık kalmasına yol açan çıkış yarışı ve konsol/süreç kapanışı boşlukları giderildi. 0.3 Grafit tam genişlik dock artık Windows 11 ile aynı 48 DIP yüksekliğinde açılıyor, sağında sistem alanını (Koy menüsü, tepsi, ağ/ses/pil, saat/tarih, bildirimler) varsayılan olarak gösteriyor, kapsülde "Pencereden çekil" seçiliyken tam genişlikte otomatik gizlemeye düşmüyor ve "Çalınan müzik" hapına tıklayınca çentiği doğrudan Müzik sayfasında açıyor.

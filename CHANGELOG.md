@@ -7,6 +7,16 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 
 ---
 
+## [0.3.2](https://github.com/koyhq/koy/compare/v0.3.1...v0.3.2) (2026-12-04)
+Highlights:
+- **0.3 is the only design:** the three "0.3 look (preview)" switches (Notch, Dock, Koy window) are gone, along with the "0.3" badge in the Koy window sidebar. Your settings carry over; the old switches are removed from the settings file automatically.
+- **Notch style is back:** the 0.3 notch again follows Settings › Notch › "Notch style". "Pinned to screen" (the default) sits flush with the top edge with the eared shape; "Floating" keeps the island 10 DIP below the edge. Both use the Graphite colors and motion.
+
+### Fixed
+
+* **notch:** restore the notch style choice in the 0.3 design, with "Pinned to screen" as the default ([177e2bc](https://github.com/koyhq/koy/commit/177e2bc524ecb26505fe4617dbd46ed0c23598e5), [e9d7fe0](https://github.com/koyhq/koy/commit/e9d7fe0b6fa584288ffb879e28df2492476ff2e5))
+* **settings:** show changed taskbar, language, update and battery saver rows under "Show changed only" on the General page ([177e2bc](https://github.com/koyhq/koy/commit/177e2bc524ecb26505fe4617dbd46ed0c23598e5), [e9d7fe0](https://github.com/koyhq/koy/commit/e9d7fe0b6fa584288ffb879e28df2492476ff2e5))
+
 ## [0.3.1](https://github.com/koyhq/koy/compare/v0.3.0...v0.3.1) (2026-12-03)
 Highlights:
 - **Taskbar exit safety & 0.3 full-width dock:** fixed Windows' "Automatically hide the taskbar" setting staying enabled after Koy exits (exit-order race and console/process termination). The 0.3 Graphite full-width dock now uses Windows 11's 48 DIP height, shows the right-side system area by default, stays always visible when switching from a Dodge capsule, and opens the notch Music view when clicking the Now Playing pill.
