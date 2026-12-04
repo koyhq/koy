@@ -7,7 +7,7 @@ using Koy.Core.Settings;
 namespace Koy.App.Features.Settings;
 
 /// <summary>
-/// Dock ayar satırının seçili dock'ta görünmesi: bağlama <c>DockScope</c> (seçili stil, kenar ve 0.3 dock bayrağı) verilir,
+/// Dock ayar satırının seçili dock'ta görünmesi: bağlama <c>DockScope</c> (seçili stil ve kenar) verilir,
 /// parametre <see cref="DockSettings"/> özellik adıdır. Karar Core'daki <see cref="DockSettingsMatrix"/>'tedir; geçersiz satır
 /// gizlenir (gri bırakılmaz).
 /// </summary>

@@ -46,7 +46,10 @@ public partial class SagAltMenuWindow : Window
         // Gerçek bulanıklık, koyu çerçeve, gölge ve köşeler DWM'den (Koy penceresiyle aynı).
         WindowFrame.Attach(this);
         DataContext = viewModel ?? new SagAltMenuViewModel();
-        SyncGraphite();
+        // Tekil çerçeve yerine None: Windows'un sağ üstte başlık kapatma (X) düğmesini çizmesini engeller.
+        WindowStyle = WindowStyle.None;
+        KoyGraphiteLook.SetIsGraphite(this, true);
+        KoyGraphiteResources.Apply(this);
         ThemeManager.Applied += OnThemeApplied;
         Closed += (_, _) => ThemeManager.Applied -= OnThemeApplied;
 
@@ -83,7 +86,6 @@ public partial class SagAltMenuWindow : Window
     public void ShowMenu()
     {
         ViewModel.Refresh();
-        SyncGraphite();
         PositionNearCursorOrBottomRight();
         Show();
         Activate();
@@ -92,25 +94,8 @@ public partial class SagAltMenuWindow : Window
     private void OnThemeApplied()
     {
         ViewModel.Refresh();
-        SyncGraphite();
-    }
-
-    /// <summary>0.3 Grafit Ada tasarımı bayrağa bağlıdır; kapalıyken klasik pencere ve kaynaklar korunur.</summary>
-    private void SyncGraphite()
-    {
-        if (ViewModel.IsGraphite)
-        {
-            // Tekil çerçeve yerine None: Windows'un sağ üstte başlık kapatma (X) düğmesini çizmesini engeller.
-            WindowStyle = WindowStyle.None;
-            KoyGraphiteLook.SetIsGraphite(this, true);
-            KoyGraphiteResources.Apply(this);
-        }
-        else
-        {
-            WindowStyle = WindowStyle.SingleBorderWindow;
-            KoyGraphiteLook.SetIsGraphite(this, false);
-            KoyGraphiteResources.Remove(this);
-        }
+        // Tema değişti: Grafit renkleri yeni temaya göre yeniden yazılır.
+        KoyGraphiteResources.Apply(this);
     }
 
     public void PositionNearCursorOrBottomRight()

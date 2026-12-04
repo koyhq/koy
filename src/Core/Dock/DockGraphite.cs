@@ -3,12 +3,11 @@ using Koy.Core.Settings;
 namespace Koy.Core.Dock;
 
 /// <summary>
-/// 0.3 "Grafit Ada" dock görünümü (ayar bayrağı <see cref="DockSettings.GraphiteDesign"/>, varsayılan kapalı) kararları.
-/// Ada #131214, yüzen 60 DIP / alttan 10; tam genişlik 44 DIP. "Grup karoları" açıkken (D2) her grup kabarık #1C1B1E
+/// 0.3 "Grafit Ada" dock görünümü kararları (tek tasarım; yalnız dikey kenardaki tam genişlik bugünkü çubukla çizilir,
+/// bkz. <see cref="Applies"/>). Ada #131214, yüzen 60 DIP / alttan 10; tam genişlik 48 DIP. "Grup karoları" açıkken (D2) her grup kabarık #1C1B1E
 /// karoda, kapalıyken (D1) simgeler doğrudan adada. Hover: simge 5 DIP yükselir + kabarık etiket; kapalı uygulamaya
 /// tıklayınca tek zıplama (540 ms), çalışınca nokta 16 DIP çizgiye uzar; tam genişlikte etkin uygulama adıyla kabarık hap.
-/// Bulanıklık ve gölge efekti yok. Tam genişlikte sağda yalnız tepsi oku + Koy (saat, pil, ağ çentikte).
-/// Bayrak kapalıyken hiçbir değer kullanılmaz, bugünkü dock aynen çalışır.
+/// Bulanıklık ve gölge efekti yok. Tam genişlikte sağda Koy karosu ve sistem alanı (tepsi, ağ/ses/pil, saat).
 /// Kaynak: docs/design/source-03/DockKarolu, DockTekAda, DockTamGenislik.
 /// </summary>
 public static class DockGraphite
@@ -78,9 +77,9 @@ public static class DockGraphite
     /// bugünkü çubukla kalır (yüzen ada dört kenarda da Grafit'tir).
     /// </summary>
     public static bool Applies(DockSettings dock) =>
-        dock.GraphiteDesign && !(dock.Style == DockStyleMode.FullWidth && dock.Edge is DockEdge.Left or DockEdge.Right);
+        !(dock.Style == DockStyleMode.FullWidth && dock.Edge is DockEdge.Left or DockEdge.Right);
 
-    /// <summary>Tam genişlik şeridin kalınlığı (DIP): Grafit'te 44, bugünkü çubukta 48.</summary>
+    /// <summary>Tam genişlik şeridin kalınlığı (DIP): Grafit şeritte ve dikey çubukta aynı (48).</summary>
     public static double FullWidthHeight(DockSettings dock) =>
         Applies(dock) ? FullWidthHeightDip : DockPositionResolver.FullWidthHeightDip;
 

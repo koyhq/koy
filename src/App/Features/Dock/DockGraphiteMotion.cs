@@ -8,7 +8,7 @@ namespace Koy.App.Features.Dock;
 /// <summary>
 /// Grafit dock'ta bir simgenin (uygulama, Başlat, tepsi, Koy…) hareket durumu: hover yükselmesi, açılış zıplaması,
 /// gösterge genişliği (nokta → çizgi) ve tam genişlikteki etkin hap. Kararlar <see cref="DockGraphite"/>'te; yaylar
-/// kritik sönümlü (geri sekmesiz). Bayrak kapalıyken hiç adım atılmaz, değerler sıfırda kalır.
+/// kritik sönümlü (geri sekmesiz). Grafit çizilmezken (dikey tam genişlik) hiç adım atılmaz, değerler sıfırda kalır.
 /// </summary>
 public sealed class DockGraphiteMotion : ObservableObject
 {

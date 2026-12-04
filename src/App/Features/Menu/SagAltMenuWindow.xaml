@@ -46,34 +46,12 @@
                             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Left" />
                         </Border>
                         <ControlTemplate.Triggers>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsGraphite}" Value="False" />
-                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource KoyBgControl}" />
-                            </MultiDataTrigger>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsGraphite}" Value="False" />
-                                    <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True" />
-                                </MultiDataTrigger.Conditions>
-                                <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource KoyBorderStrong}" />
-                            </MultiDataTrigger>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                </MultiDataTrigger.Conditions>
+                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True">
                                 <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource KoyGraphiteTile}" />
-                            </MultiDataTrigger>
-                            <MultiDataTrigger>
-                                <MultiDataTrigger.Conditions>
-                                    <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                    <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True" />
-                                </MultiDataTrigger.Conditions>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True">
                                 <Setter TargetName="btnBorder" Property="Background" Value="{DynamicResource KoyGraphiteRaised}" />
-                            </MultiDataTrigger>
+                            </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -201,28 +179,7 @@
                                 </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="False" />
-                                        <Condition Binding="{Binding NotchEnabled}" Value="False" />
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyBgControl}" />
-                                    <Setter TargetName="lblTitle" Property="Foreground" Value="{DynamicResource KoyTextSecondary}" />
-                                    <Setter TargetName="lblStateOn" Property="Visibility" Value="Collapsed" />
-                                    <Setter TargetName="lblStateOff" Property="Visibility" Value="Visible" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="False" />
-                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter TargetName="cardBorder" Property="Opacity" Value="0.9" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                        <Condition Binding="{Binding NotchEnabled}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
+                                <DataTrigger Binding="{Binding NotchEnabled}" Value="True">
                                     <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyGraphiteTile}" />
                                     <Setter TargetName="cardBorder" Property="BorderThickness" Value="1" />
                                     <Setter TargetName="cardBorder" Property="BorderBrush" Value="{DynamicResource KoyAccent}" />
@@ -231,12 +188,8 @@
                                     <Setter TargetName="lblStateOn" Property="Opacity" Value="1" />
                                     <Setter TargetName="statusDot" Property="Visibility" Value="Visible" />
                                     <Setter TargetName="statusDot" Property="Fill" Value="{DynamicResource KoyAccent}" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                        <Condition Binding="{Binding NotchEnabled}" Value="False" />
-                                    </MultiDataTrigger.Conditions>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding NotchEnabled}" Value="False">
                                     <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyGraphiteTile}" />
                                     <Setter TargetName="cardBorder" Property="BorderThickness" Value="1" />
                                     <Setter TargetName="cardBorder" Property="BorderBrush" Value="{DynamicResource KoyBorderShell}" />
@@ -246,21 +199,13 @@
                                     <Setter TargetName="lblStateOff" Property="Foreground" Value="{DynamicResource KoyTextMuted}" />
                                     <Setter TargetName="statusDot" Property="Visibility" Value="Visible" />
                                     <Setter TargetName="statusDot" Property="Fill" Value="{DynamicResource KoyTextDisabled}" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True">
                                     <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyBgHover}" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                        <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True">
                                     <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyGraphiteRaised}" />
-                                </MultiDataTrigger>
+                                </DataTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Button.Template>
@@ -318,28 +263,7 @@
                                 </Grid>
                             </Border>
                             <ControlTemplate.Triggers>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="False" />
-                                        <Condition Binding="{Binding DockEnabled}" Value="False" />
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyBgControl}" />
-                                    <Setter TargetName="lblTitle" Property="Foreground" Value="{DynamicResource KoyTextSecondary}" />
-                                    <Setter TargetName="lblStateOn" Property="Visibility" Value="Collapsed" />
-                                    <Setter TargetName="lblStateOff" Property="Visibility" Value="Visible" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="False" />
-                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter TargetName="cardBorder" Property="Opacity" Value="0.9" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                        <Condition Binding="{Binding DockEnabled}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
+                                <DataTrigger Binding="{Binding DockEnabled}" Value="True">
                                     <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyGraphiteTile}" />
                                     <Setter TargetName="cardBorder" Property="BorderThickness" Value="1" />
                                     <Setter TargetName="cardBorder" Property="BorderBrush" Value="{DynamicResource KoyAccent}" />
@@ -348,12 +272,8 @@
                                     <Setter TargetName="lblStateOn" Property="Opacity" Value="1" />
                                     <Setter TargetName="statusDot" Property="Visibility" Value="Visible" />
                                     <Setter TargetName="statusDot" Property="Fill" Value="{DynamicResource KoyAccent}" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                        <Condition Binding="{Binding DockEnabled}" Value="False" />
-                                    </MultiDataTrigger.Conditions>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding DockEnabled}" Value="False">
                                     <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyGraphiteTile}" />
                                     <Setter TargetName="cardBorder" Property="BorderThickness" Value="1" />
                                     <Setter TargetName="cardBorder" Property="BorderBrush" Value="{DynamicResource KoyBorderShell}" />
@@ -363,21 +283,13 @@
                                     <Setter TargetName="lblStateOff" Property="Foreground" Value="{DynamicResource KoyTextMuted}" />
                                     <Setter TargetName="statusDot" Property="Visibility" Value="Visible" />
                                     <Setter TargetName="statusDot" Property="Fill" Value="{DynamicResource KoyTextDisabled}" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True">
                                     <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyBgHover}" />
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsGraphite}" Value="True" />
-                                        <Condition Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True" />
-                                    </MultiDataTrigger.Conditions>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsPressed, RelativeSource={RelativeSource Self}}" Value="True">
                                     <Setter TargetName="cardBorder" Property="Background" Value="{DynamicResource KoyGraphiteRaised}" />
-                                </MultiDataTrigger>
+                                </DataTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Button.Template>
@@ -409,12 +321,7 @@
                 <Rectangle Height="1" Margin="0,6">
                     <Rectangle.Style>
                         <Style TargetType="Rectangle">
-                            <Setter Property="Fill" Value="{DynamicResource KoyBorderHairline}" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsGraphite}" Value="True">
-                                    <Setter Property="Fill" Value="{DynamicResource KoyBorderShell}" />
-                                </DataTrigger>
-                            </Style.Triggers>
+                            <Setter Property="Fill" Value="{DynamicResource KoyBorderShell}" />
                         </Style>
                     </Rectangle.Style>
                 </Rectangle>

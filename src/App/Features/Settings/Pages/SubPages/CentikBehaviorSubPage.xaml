@@ -42,9 +42,8 @@
             </Grid>
         </Border>
 
-        <!-- 0.3 çentik her zaman yüzen ada (NotchGraphite.EffectiveStyle): Biçim yalnız klasik çentikte anlamlı. -->
-        <Border Style="{StaticResource SettingRowStyle}"
-                Visibility="{Binding NotchGraphiteDesign, Converter={x:Static local:ComparisonToVisibilityConverter.Instance}, ConverterParameter=False}">
+        <!-- Biçim: ekrana yapışık (varsayılan) ya da yüzen ada; ikisi de Grafit çentikle çizilir (NotchGraphite). -->
+        <Border Style="{StaticResource SettingRowStyle}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -74,21 +73,6 @@
                                      Style="{StaticResource SegRadioStyle}" />
                     </StackPanel>
                 </Border>
-            </Grid>
-        </Border>
-
-        <Border Style="{StaticResource SettingRowStyle}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="{Binding [NotchGraphiteTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [NotchGraphiteDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-                <CheckBox Grid.Column="1" AutomationProperties.Name="{Binding [NotchGraphiteTitle], Source={x:Static res:Loc.Instance}}" IsChecked="{Binding NotchGraphiteDesign}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                          Style="{StaticResource ToggleSwitchStyle}" />
             </Grid>
         </Border>
 

@@ -5,10 +5,10 @@ using System.Windows.Media;
 namespace Koy.App.Features.Notch;
 
 /// <summary>
-/// Çentik görünümü (0.3 Grafit Ada önizlemesi). İki kalıtılan ekli özellik NotchWindow kökünde bir kez atanır, sayfalar
-/// ve şablonlar (DataTemplate içi dahil) okur: <see cref="IsGraphiteProperty"/> yerleşim ve köşe kararları için,
-/// <see cref="DepthProperty"/> ışık / gölge çizgisi / kapak sızıntısı için (Windows 10'da kapalı, düz renk).
-/// Bayrak kapalıyken ikisi de false: eski çentik aynen çizilir.
+/// Çentik görünümü (0.3 Grafit Ada). İki kalıtılan ekli özellik NotchWindow kökünde bir kez atanır, sayfalar
+/// ve şablonlar (DataTemplate içi dahil) okur: <see cref="IsGraphiteProperty"/> yerleşim ve köşe kararları için
+/// (yüksek karşıtlıkta da true; sistem renkleri kalır), <see cref="DepthProperty"/> ışık / gölge çizgisi / kapak sızıntısı
+/// için (Windows 10'da ve yüksek karşıtlıkta kapalı, düz renk).
 /// </summary>
 public static class NotchLook
 {
@@ -78,8 +78,7 @@ public static class NotchLook
 }
 
 /// <summary>
-/// Çentik sayfalarındaki kart. Bayrak kapalıyken düz <see cref="Border"/> (davranış ve çizim aynen). Grafit'te
-/// (derinlik açıkken) altına 2 px düz gölge çizgisi, üst kenarına 1 px ışık çizer: kabarık karo. Renkler token'dan
+/// Çentik sayfalarındaki kart. Derinlik kapalıyken (Windows 10, yüksek karşıtlık) düz <see cref="Border"/>; açıkken altına 2 px düz gölge çizgisi, üst kenarına 1 px ışık çizer: kabarık karo. Renkler token'dan
 /// (KoyNotch*Card, Grafit sözlüğünde #1C1B1E). Shader efekti yok (DropShadowEffect D3D yığınını yüklüyor).
 /// </summary>
 public class NotchTile : Border

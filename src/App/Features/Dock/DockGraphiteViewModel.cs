@@ -12,8 +12,8 @@ namespace Koy.App.Features.Dock;
 /// <summary>
 /// 0.3 Grafit Ada dock'unun görünüm durumu (<see cref="DockViewModel"/>'in alt modeli; büyük ViewModel büyütülmez).
 /// Hangi yüzeyin çizileceği (bugünkü kapsül/çubuk ya da Grafit ada/şerit), karo ölçüleri, kapak sızıntısı, hover etiketi
-/// ve simge hareketleri burada. Bayrak kapalıyken (<see cref="IsEnabled"/> false) hiçbir olaya abone olmaz, adım atmaz;
-/// bugünkü dock aynen çizilir. Kararlar Core'da: <see cref="DockGraphite"/>.
+/// ve simge hareketleri burada. Dikey tam genişlikte (<see cref="IsEnabled"/> false, <see cref="DockGraphite.Applies"/>)
+/// hiçbir olaya abone olmaz, adım atmaz; bugünkü çubuk çizilir. Kararlar Core'da: <see cref="DockGraphite"/>.
 /// </summary>
 public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposable
 {
@@ -44,7 +44,7 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
         UpdateCover();
     }
 
-    /// <summary>Grafit çiziliyor (bayrak açık ve bu kenar/stil için tasarım var).</summary>
+    /// <summary>Grafit çiziliyor (bu kenar/stil için tasarım var; dikey tam genişlikte yok).</summary>
     public bool IsEnabled { get; }
 
     /// <summary>"Grup karoları": açık D2 (her grup kabarık karoda), kapalı D1 (tek ada, gruplar oyuk çizgiyle ayrılır).</summary>

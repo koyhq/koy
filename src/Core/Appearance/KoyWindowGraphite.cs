@@ -55,9 +55,8 @@ public sealed record KoyGraphitePalette(
 public readonly record struct KoyGraphiteRadii(double Row, double Control, double Small);
 
 /// <summary>
-/// 0.3 "Grafit Ada" Koy penceresi (ayar bayrağı <c>AppearanceSettings.GraphiteWindow</c>, varsayılan kapalı) kararları:
+/// 0.3 "Grafit Ada" Koy penceresi kararları:
 /// 6 sayfanın bugünkü 11 sayfayla eşlemesi (Burhan, 2026-11-29), renkler, köşeler, yay süreleri ve kare sınırı.
-/// Bayrak kapalıyken hiçbir değer kullanılmaz; bugünkü pencere aynen çalışır.
 /// Kaynak: docs/design/source-03/KoyGenel, KoyCentik, KoyDock, KoyGorunum, KoyEkranlarKisayollar (PR #225).
 /// </summary>
 public static class KoyWindowGraphite

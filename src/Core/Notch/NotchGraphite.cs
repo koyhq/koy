@@ -1,9 +1,10 @@
 namespace Koy.Core.Notch;
 
 /// <summary>
-/// 0.3 "Grafit Ada" çentik görünümü (ayar bayrağı <c>NotchSettings.GraphiteDesign</c>, varsayılan kapalı) kararları:
-/// ekrandan 10 DIP ayrık yüzen ada, kapalıyken tam hap, açıkken 40 DIP köşe; tek şekil, geri sekmesiz yay;
-/// iki etkinlikte ayrık kabarcık. Bayrak kapalıyken hiçbir değer kullanılmaz, eski çentik aynen çalışır.
+/// 0.3 "Grafit Ada" çentik görünümü kararları (tek tasarım): tek şekil, geri sekmesiz yay, iki etkinlikte ayrık kabarcık.
+/// İki biçimde de çalışır (<see cref="NotchStyleMode"/>): ekrana yapışık (varsayılan) kulaklı ve ekranın üst kenarına
+/// bitişik, köşeleri <see cref="NotchSizePolicy"/> tablosundan; yüzen ada ekrandan 10 DIP ayrık, kapalıyken tam hap,
+/// açıkken 40 DIP köşe.
 /// </summary>
 public static class NotchGraphite
 {
@@ -48,23 +49,25 @@ public static class NotchGraphite
     /// </summary>
     public static bool UsesDepth(int osBuild) => osBuild >= 22000;
 
-    /// <summary>Bayrak açıkken biçim her zaman yüzen ada (kulaksız kapsül); kapalıyken kullanıcının seçimi.</summary>
-    public static NotchStyleMode EffectiveStyle(NotchStyleMode style, bool graphite) =>
-        graphite ? NotchStyleMode.Floating : style;
+    /// <summary>Pencerenin ekranın üstünden uzaklığı (DIP): yapışıkta 0, yüzen adada 10.</summary>
+    public static double TopOffset(NotchStyleMode style) =>
+        NotchStyle.IsFloating(style) ? TopOffsetDip : 0;
 
-    /// <summary>Pencerenin ekranın üstünden uzaklığı (DIP).</summary>
-    public static double TopOffset(NotchStyleMode style, bool graphite) =>
-        graphite ? TopOffsetDip : NotchStyle.TopOffsetDip(style);
+    /// <summary>Fare kenar bölgesinin alt sınırı (piksel): ekranın üst kenarından çentiğin üstüne kadar.</summary>
+    public static int EdgeTriggerBottomPixels(NotchStyleMode style, double dpiScaleY) =>
+        NotchStyle.EdgeTriggerPixels + Koy.Core.Display.WindowPlacementMath.ToPixels(TopOffset(style), dpiScaleY);
 
-    /// <summary>Fare kenar bölgesinin alt sınırı (piksel): ekranın üst kenarından adanın üstüne kadar.</summary>
-    public static int EdgeTriggerBottomPixels(NotchStyleMode style, bool graphite, double dpiScaleY) =>
-        graphite
-            ? NotchStyle.EdgeTriggerPixels + Koy.Core.Display.WindowPlacementMath.ToPixels(TopOffsetDip, dpiScaleY)
-            : NotchStyle.EdgeTriggerBottomPixels(style, dpiScaleY);
+    /// <summary>
+    /// Köşe yarıçapı. Yüzen adada açık çentikte 40, öbür bütün hâllerde tam hap; yapışıkta kulaklı şeklin alt köşeleri
+    /// tablodaki değer (<see cref="NotchTargetSize.PinnedRadius"/>).
+    /// </summary>
+    public static double CornerRadius(NotchStyleMode style, NotchTargetSize size)
+    {
+        if (!NotchStyle.IsFloating(style))
+            return size.PinnedRadius;
 
-    /// <summary>Köşe yarıçapı: açık çentikte 40, öbür bütün hâllerde tam hap.</summary>
-    public static double CornerRadius(NotchTargetSize size) =>
-        size.Surface == NotchSurface.Expanded ? ExpandedRadius : size.Height / 2;
+        return size.Surface == NotchSurface.Expanded ? ExpandedRadius : size.Height / 2;
+    }
 
     /// <summary>
     /// İkinci etkinlik kabarcığı görünsün mü: kapalı çentik müziği gösterirken (birincil etkinlik) bir zamanlayıcı da

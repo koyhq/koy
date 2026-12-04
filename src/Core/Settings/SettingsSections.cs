@@ -104,12 +104,6 @@ public sealed record AppearanceSettings
     /// dosya olsa bile okunmaz.
     /// </summary>
     public bool UserStyleOverridesEnabled { get; set; }
-
-    /// <summary>
-    /// 0.3 "Grafit Ada" Koy penceresi: 6 sayfa, kabarık karolar, canlı önizleme ve açılır Gelişmiş bölümleri.
-    /// 0.3.0 itibarıyla varsayılan açık; kapatılınca klasik pencere çalışır. Kararlar <see cref="Koy.Core.Appearance.KoyWindowGraphite"/>'te.
-    /// </summary>
-    public bool GraphiteWindow { get; set; } = true;
 }
 
 /// <summary>Animasyon başına açma/kapama (issue #79). Azaltılmış hareket ve pil tasarrufu hepsini ezer.</summary>
@@ -156,13 +150,6 @@ public sealed record DockSettings
 
     /// <summary>Dock yerleşim stili: Yüzen kapsül (FloatingCapsule) veya Tam Genişlik (FullWidth).</summary>
     public DockStyleMode Style { get; set; } = DockStyleMode.FloatingCapsule;
-
-    /// <summary>
-    /// 0.3 "Grafit Ada" görünümü: #131214 ada, kabarık karolar, hover'da yükselme + etiket, açılışta tek zıplama.
-    /// 0.3.0 itibarıyla varsayılan açık; kapatılınca klasik dock çalışır. Açıkken tam genişlik 44 DIP'tir ve sağında yalnız tepsi oku +
-    /// Koy durur (saat, pil, ağ çentikte). Kararlar <see cref="Koy.Core.Dock.DockGraphite"/>'te.
-    /// </summary>
-    public bool GraphiteDesign { get; set; } = true;
 
     /// <summary>Grafit'te "Grup karoları": açık (varsayılan) her grup kabarık karoda (D2), kapalı tek ada (D1).</summary>
     public bool GraphiteTiles { get; set; } = true;
@@ -420,12 +407,6 @@ public sealed record NotchSettings
 
     /// <summary>Okunabilirlik için koyu perdenin yüzdesi (30–90, bkz. <see cref="LiveBackgroundLimits.ClampScrimPercent"/>).</summary>
     public int LiveBackgroundScrimPercent { get; set; } = LiveBackgroundLimits.DefaultScrimPercent;
-
-    /// <summary>
-    /// 0.3 "Grafit Ada" görünümü: yüzen ada, kabarık karolar, geri sekmesiz yay, ikinci etkinlik kabarcığı.
-    /// 0.3.0 itibarıyla varsayılan açık; kapatılınca klasik çentik çalışır. Kararlar <see cref="NotchGraphite"/>'te.
-    /// </summary>
-    public bool GraphiteDesign { get; set; } = true;
 
     /// <summary>Kapalı çentiğin arka planı: Düz (#0A0A0B), Albüm rengi (çalarken kapaktan; varsayılan, çalmıyorken düz zemin), Ambiyans (seçili önayardan statik renk).</summary>
     public NotchCollapsedBackground CollapsedBackground { get; set; } = NotchCollapsedBackground.AlbumColor;

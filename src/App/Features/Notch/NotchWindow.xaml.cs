@@ -16,10 +16,10 @@ namespace Koy.App.Features.Notch;
 
 public partial class NotchWindow : Window
 {
-    // Şekil yayları. Grafit'te (0.3) kritik sönümlü ve ayrı hız eşikli olarak yeniden kurulur (ConfigureGraphiteMotion).
-    private Spring _width = new(236);
-    private Spring _height = new(34);
-    private Spring _cornerRadius = new(18);
+    // Şekil yayları: kritik sönümlü (geri sekmez) ve ayrı hız eşikli (NotchGraphite).
+    private readonly Spring _width = GraphiteSpring(236);
+    private readonly Spring _height = GraphiteSpring(34);
+    private readonly Spring _cornerRadius = GraphiteSpring(18);
     private readonly Spring _translateY = new(0);
     private readonly Spring _panelTranslateX = new(0);
     private readonly Spring _panelOpacity = new(1);
@@ -27,19 +27,16 @@ public partial class NotchWindow : Window
     private readonly Spring _gulp = new(0) { Stiffness = 260, Damping = 14 };
     private TimeSpan _lastFrame;
 
-    // --- 0.3 Grafit hareketi (bayrak kapalıyken hiçbiri çalışmaz) ---
-    private bool _graphite;
+    // --- Grafit hareketi ---
     // İkinci etkinlik kabarcığı: tuval ortasına göre yatay merkez, ölçek ve saydamlık.
-    private Spring _bubbleX = new(0);
-    private Spring _bubbleScale = new(NotchGraphite.BubbleHiddenScale);
-    private Spring _bubbleOpacity = new(0);
+    private readonly Spring _bubbleX = GraphiteSpring(0);
+    private readonly Spring _bubbleScale = GraphiteUnitSpring(NotchGraphite.BubbleHiddenScale);
+    private readonly Spring _bubbleOpacity = GraphiteUnitSpring(0);
     // Açılışta kademeli içerik: üst satır ve sayfa. Başlangıç zamanı ilk karede alınır.
     private const int EntranceParts = 2;
     private bool _entranceRunning;
     private TimeSpan _entranceStart;
 
-    // Açılış hafif seker (Spring varsayılanı); kapanışta kritik sönüm, çentik hedefin içine çökmez.
-    private const double OpenDamping = 26;
     private const double GulpKickVelocity = 30;
     private const double GulpStretchX = 0.025;
     private const double GulpSquashY = 0.05;
@@ -70,6 +67,7 @@ public partial class NotchWindow : Window
     public NotchWindow()
     {
         InitializeComponent();
+        ConfigureGraphite();
         Loaded += (_, _) => PlaceAtTopCenter(_targetMonitor);
         // Image.DpiChanged aynı yönlendirilmiş olayı kabarcıkla buraya taşır; yalnız pencerenin kendi DPI değişiminde yerleş.
         DpiChanged += (_, e) =>
@@ -246,8 +244,6 @@ public partial class NotchWindow : Window
 
         if (e.NewValue is NotchViewModel newVm)
         {
-            if (newVm.IsGraphite && !_graphite)
-                ConfigureGraphite();
             newVm.PropertyChanging += OnViewModelPropertyChanging;
             newVm.PropertyChanged += OnViewModelPropertyChanged;
             newVm.TargetSizeChanged += AnimateTo;
@@ -288,10 +284,9 @@ public partial class NotchWindow : Window
         if (e.PropertyName == nameof(NotchViewModel.State))
         {
             _exitFade.OnStateChanged(ViewModel?.State == NotchState.Expanded);
-            if (_graphite)
-                OnGraphiteStateChanged(ViewModel?.State == NotchState.Expanded);
+            OnGraphiteStateChanged(ViewModel?.State == NotchState.Expanded);
         }
-        else if (e.PropertyName == nameof(NotchViewModel.ShowActivityBubble) && _graphite)
+        else if (e.PropertyName == nameof(NotchViewModel.ShowActivityBubble))
         {
             AnimateBubble();
         }
@@ -320,19 +315,12 @@ public partial class NotchWindow : Window
     }
 
     /// <summary>
-    /// Grafit görünümü: renk sözlüğü pencereye, kalıtılan görünüm işaretleri köke; şekil yayları kritik sönümlü (geri
-    /// sekmez), kabarcık yayları kurulur. Ayar değişince çentik yeniden kurulduğu için bir kez çalışır.
+    /// Grafit görünümü: renk sözlüğü pencereye, kalıtılan görünüm işaretleri köke; açık içerik sabit boyuta oturur.
+    /// Kurucuda bir kez çalışır (ayar değişince çentik yeniden kurulur).
     /// </summary>
     private void ConfigureGraphite()
     {
-        _graphite = true;
         NotchGraphiteResources.Apply(this);
-        _width = GraphiteSpring(_width.Value);
-        _height = GraphiteSpring(_height.Value);
-        _cornerRadius = GraphiteSpring(_cornerRadius.Value);
-        _bubbleX = GraphiteSpring(0);
-        _bubbleScale = GraphiteUnitSpring(NotchGraphite.BubbleHiddenScale);
-        _bubbleOpacity = GraphiteUnitSpring(0);
 
         // Açık içerik açık çentiğin boyutunda sabit; şekil büyürken yalnız kırpılır. Yoksa her karede genişlik değişir ve
         // bütün sayfa (yazılar, kartlar) yeniden yerleşir: açılışın işlemcisinin çoğu buydu (ölçüm 2026-11-28).
@@ -679,11 +667,11 @@ public partial class NotchWindow : Window
         WakeAnimation();
     }
 
-    // Küçülen eksen kritik sönümle, büyüyen eksen hafif sekmeyle hedefe gider.
-    private void Retarget(Spring spring, double target)
+    // Yay hedefe kritik sönümle gider.
+    private static void Retarget(Spring spring, double target)
     {
-        // Grafit: iki yönde de kritik sönüm (geri sekme yok); hız korunur, yarıda dönüş yumuşak.
-        spring.Damping = _graphite || target < spring.Value ? spring.CriticalDamping : OpenDamping;
+        // İki yönde de kritik sönüm (geri sekme yok); hız korunur, yarıda dönüş yumuşak.
+        spring.Damping = spring.CriticalDamping;
         spring.Target = target;
     }
 
@@ -793,8 +781,7 @@ public partial class NotchWindow : Window
                 Retarget(_cornerRadius, ViewModel.TargetCornerRadius);
             }
         }
-        if (_graphite)
-            AnimateBubble();
+        AnimateBubble();
 
         // Gizli çentik büyürse (tam ekranda ya da gizli modda bildirim kartı, ses göstergesi) gizleme payı yeni
         // yüksekliğe çekilir; yoksa büyüyen alt kısım ekranın tepesinden siyah bir şerit olarak sarkar.
@@ -831,9 +818,9 @@ public partial class NotchWindow : Window
         var dt = _lastFrame == TimeSpan.Zero ? 1.0 / 60 : (now - _lastFrame).TotalSeconds;
         if (dt <= 0)
             return;
-        // Grafit: yazılımla çizimde maliyet kare sayısıyla orantılı; 144 Hz ekranda da en çok ~60 fps çizilir.
+        // Yazılımla çizimde maliyet kare sayısıyla orantılı; 144 Hz ekranda da en çok ~60 fps çizilir.
         // Atlanan karede hiçbir özellik değişmez, WPF o kareyi çizmez.
-        if (_graphite && _lastFrame != TimeSpan.Zero && dt < NotchGraphite.MinFrameInterval)
+        if (_lastFrame != TimeSpan.Zero && dt < NotchGraphite.MinFrameInterval)
             return;
         _lastFrame = now;
 
@@ -849,8 +836,7 @@ public partial class NotchWindow : Window
         NotchTranslate.Y = _translateY.Value;
         PanelTranslate.X = _panelTranslateX.Value;
         BodyHost.Opacity = _panelOpacity.Value * _entranceBody;
-        if (_graphite)
-            moving |= StepGraphite(dt, now);
+        moving |= StepGraphite(dt, now);
 
         if (moving)
             return;
@@ -876,12 +862,10 @@ public partial class NotchWindow : Window
         foreach (var spring in new[] { _width, _height, _cornerRadius, _translateY, _panelTranslateX, _panelOpacity, _bubbleX, _bubbleScale, _bubbleOpacity })
             spring.SnapTo(spring.Target);
         _entranceRunning = false;
-        if (_graphite)
-            ApplyEntrance(NotchGraphite.EntranceTotalSeconds(EntranceParts));
+        ApplyEntrance(NotchGraphite.EntranceTotalSeconds(EntranceParts));
         PanelTranslate.X = _panelTranslateX.Value;
         BodyHost.Opacity = _panelOpacity.Value * _entranceBody;
-        if (_graphite)
-            StepGraphite(0, TimeSpan.Zero);
+        StepGraphite(0, TimeSpan.Zero);
     }
 
     private static T? FindParent<T>(DependencyObject child) where T : DependencyObject

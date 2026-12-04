@@ -180,7 +180,7 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
     };
     public Thickness FullWidthPadding => IsVertical ? new Thickness(0, 12, 0, 12) : new Thickness(12, 0, 12, 0);
 
-    /// <summary>0.3 Grafit Ada görünümü (önizleme bayrağı); kapalıyken bugünkü kapsül ve çubuk çizilir. Mantık alt modelde.</summary>
+    /// <summary>0.3 Grafit Ada görünümü (dikey tam genişlik hariç, bkz. DockGraphite.Applies). Mantık alt modelde.</summary>
     public DockGraphiteViewModel Graphite { get; }
 
     /// <summary>Yay hareketi sürüyor (kare döngüsü bağlı). UiSnapshots ölçüm sahnesi bekler.</summary>

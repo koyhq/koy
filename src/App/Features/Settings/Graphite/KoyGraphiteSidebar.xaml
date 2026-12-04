@@ -8,7 +8,7 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance local:KoyWindowViewModel}">
 
-    <!-- 0.3 Grafit kenar menüsü (KoyGenel.dc.html .side): yalnız bayrak açıkken koddan eklenir. -->
+    <!-- 0.3 Grafit kenar menüsü (KoyGenel.dc.html .side): koddan eklenir (KoyGraphiteLayout). -->
     <UserControl.Resources>
         <!-- Sayfa düğmesi: 36 px, seçili kabarık (#2A2729, üst ışık + alt gölge çizgisi), üzerine gelince karo tonu. -->
         <Style x:Key="GraphiteNavStyle" TargetType="RadioButton">
@@ -114,15 +114,12 @@
 
     <Border Background="{DynamicResource KoyBgShell}" BorderBrush="{DynamicResource KoyBorderShell}" BorderThickness="0,0,1,0" Padding="12,14,12,14">
         <DockPanel>
-            <!-- Marka ve sürüm rozeti -->
+            <!-- Marka -->
             <Grid DockPanel.Dock="Top" Margin="6,0,6,12">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Path Fill="{DynamicResource KoyAccent}" Data="{StaticResource KoyLogoGeometry}" Width="24" Height="24" Stretch="Uniform" />
                     <TextBlock Text="Koy" FontSize="15" FontWeight="Bold" Margin="9,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource KoyTextPrimary}" />
                 </StackPanel>
-                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="{DynamicResource KoyGraphiteTile}" CornerRadius="8" Padding="7,2">
-                    <TextBlock Text="0.3" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource KoyTextSecondary}" />
-                </Border>
             </Grid>
 
             <!-- Arama: içe gömük oyuk -->

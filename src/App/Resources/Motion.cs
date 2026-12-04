@@ -96,7 +96,7 @@ public static class Motion
         if (d is not UIElement el)
             return;
         var to = (bool)e.NewValue ? 18.0 : 0.0;
-        // 0.3 Koy penceresi (önizleme bayrağı): geri sekmesiz kritik sönümlü yay, 210 ms + scaleX sıkışma. Bayrak kapalıyken bu dal hiç girilmez.
+        // 0.3 Koy penceresi ve sağ alt menü: geri sekmesiz kritik sönümlü yay, 210 ms + scaleX sıkışma. İşaretsiz pencerelerde bu dal girilmez.
         if (Koy.App.Features.Settings.Graphite.KoyGraphiteLook.GetIsGraphite(el))
         {
             Koy.App.Features.Settings.Graphite.KoyGraphiteKnob.Animate(el, to, animate: Enabled && (el as FrameworkElement)?.IsLoaded == true);

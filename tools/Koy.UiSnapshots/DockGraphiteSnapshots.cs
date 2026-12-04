@@ -54,7 +54,7 @@ internal static class DockGraphiteSnapshots
         }
     }
 
-    internal static DockViewModel CreateViewModel(bool fullWidth, bool tiles, bool graphite, bool music, int appCount = 8,
+    internal static DockViewModel CreateViewModel(bool fullWidth, bool tiles, bool music, int appCount = 8,
         DockProximityMode proximity = DockProximityMode.AlwaysFloating)
     {
         var settings = new AppSettings
@@ -64,7 +64,6 @@ internal static class DockGraphiteSnapshots
                 Style = fullWidth ? DockStyleMode.FullWidth : DockStyleMode.FloatingCapsule,
                 // Yüzen ada "Hep havada"da; varsayılan "Yer ayır"da ada kenara yapışır (ayrı kare).
                 Proximity = proximity,
-                GraphiteDesign = graphite,
                 GraphiteTiles = tiles,
                 ShowFolders = true,
                 ShowRecents = false,
@@ -107,7 +106,7 @@ internal static class DockGraphiteSnapshots
         bool fullWidth, bool tiles, bool music = false, int hoverIndex = -1, int bounceIndex = -1, int activateIndex = -1,
         DockProximityMode proximity = DockProximityMode.AlwaysFloating)
     {
-        var vm = CreateViewModel(fullWidth, tiles, graphite: true, music, proximity: proximity);
+        var vm = CreateViewModel(fullWidth, tiles, music, proximity: proximity);
         FrameworkElement view = fullWidth ? new DockGraphiteBar() : new DockGraphiteIsland { HorizontalAlignment = HorizontalAlignment.Center };
         view.VerticalAlignment = VerticalAlignment.Bottom;
 

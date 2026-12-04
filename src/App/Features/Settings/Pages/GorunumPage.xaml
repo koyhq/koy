@@ -13,23 +13,6 @@
         <TextBlock Text="{Binding [NavAppearance], Source={x:Static res:Loc.Instance}}" Style="{StaticResource PageTitleStyle}" />
         <TextBlock Text="{Binding [AppearanceSubtitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource PageSubtitleStyle}" />
 
-        <!-- 0.3 GRAFİT ADA Koy penceresi (önizleme bayrağı, varsayılan kapalı; KoyWindow.Graphite). Alt sekmelerin dışında:
-             bayrak açılınca alt sekmeler Gelişmiş bölümüne taşınır, satır görünür kalır. -->
-        <Border Style="{StaticResource SettingRowStyle}" Margin="0,12,0,0">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="{Binding [KoyGraphiteTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [KoyGraphiteDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-                <CheckBox Grid.Column="1" AutomationProperties.Name="{Binding [KoyGraphiteTitle], Source={x:Static res:Loc.Instance}}" IsChecked="{Binding KoyWindowGraphiteDesign}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                          Style="{StaticResource ToggleSwitchStyle}" />
-            </Grid>
-        </Border>
-
         <!-- Alt sekme çubuğu; "Yalnız değişenler" açıkken tüm alt sekmeler bir arada görünür. -->
         <Border Name="SubTabBar" HorizontalAlignment="Left" Margin="0,4,0,12">
             <Border.Style>

@@ -1,5 +1,6 @@
 using Koy.Core.Appearance;
 using Koy.Core.Dock;
+using Koy.Core.Notch;
 using Koy.Core.Settings;
 using System.Text.Json.Nodes;
 using Koy.Core.Settings.Profiles;
@@ -265,34 +266,25 @@ public class SettingsProfileCodecTests
     }
 
     [Fact]
-    public void Read_migrates_a_profile_saved_before_v6()
+    public void Read_migrates_a_profile_saved_before_v6_and_drops_the_removed_preview_flags()
     {
-        // 0.3 öncesi profillerde Grafit bayrakları eski varsayılan false yazılı: ana ayar dosyası gibi bir kez göç eder,
-        // yoksa profili (ya da onu uygulayan kuralı) çalıştırmak 0.3 görünümünü sessizce kapatırdı.
+        // 0.3.0–0.3.1 profillerinde kaldırılan "0.3 görünümü (önizleme)" bayrakları yazılı: profil yine okunur, öbür
+        // seçimler (ör. yüzen çentik) korunur.
         var old = new AppSettings
         {
-            Appearance = new AppearanceSettings { GraphiteWindow = false },
-            Dock = new DockSettings { GraphiteDesign = false },
-            Notch = new NotchSettings { GraphiteDesign = false },
+            Dock = new DockSettings { GraphiteTiles = false },
+            Notch = new NotchSettings { Style = NotchStyleMode.Floating },
         };
         var node = JsonNode.Parse(SettingsProfileCodec.Export(old, "Eski", [ProfileSection.Appearance, ProfileSection.Dock, ProfileSection.Notch]))!;
         node["Settings"]!["Version"] = 5;
+        node["Settings"]!["Appearance"]!["GraphiteWindow"] = false;
+        node["Settings"]!["Dock"]!["GraphiteDesign"] = false;
+        node["Settings"]!["Notch"]!["GraphiteDesign"] = false;
 
         var profile = Profile(node.ToJsonString());
 
-        Assert.True(profile.Settings.Appearance.GraphiteWindow);
-        Assert.True(profile.Settings.Dock.GraphiteDesign);
-        Assert.True(profile.Settings.Notch.GraphiteDesign);
-    }
-
-    [Fact]
-    public void Read_keeps_an_explicit_choice_in_a_current_profile()
-    {
-        var current = new AppSettings { Dock = new DockSettings { GraphiteDesign = false } };
-
-        var profile = Profile(SettingsProfileCodec.Export(current, "Yeni", [ProfileSection.Dock]));
-
-        Assert.False(profile.Settings.Dock.GraphiteDesign);
+        Assert.Equal(NotchStyleMode.Floating, profile.Settings.Notch.Style);
+        Assert.False(profile.Settings.Dock.GraphiteTiles);
     }
 
     [Fact]

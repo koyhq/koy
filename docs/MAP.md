@@ -283,49 +283,47 @@ Sürümler release-please ile otomatiktir, elle etiket atılmaz. Ayrıntı: `CON
 | App | `src/App/Features/Notch/NotchFeature.cs` | `NotchBounds` ve fare kenar bölgesi (`CheckEdgePeek`) ofseti sayar |
 | Core, App | `src/Core/Notch/NotchEdgeLine.cs`, `src/App/Features/Notch/NotchLineWindow.cs` | Üst kenar çizgisi: kalınlık, renk kaynağı, görünürlük kararı Core'da; pencere App'te, `NotchFeature` çentik penceresiyle birlikte kurar ve z-sırasını korur |
 
-## 0.3 Grafit Ada çentiği (önizleme bayrağı, varsayılan kapalı)
+## 0.3 Grafit Ada çentiği (tek tasarım; biçim: ekrana yapışık varsayılan, yüzen ada)
 | Katman | Dosya | Ne yapılır |
 |---|---|---|
-| Core | `src/Core/Notch/NotchGraphite.cs` | Kararlar: 10 DIP üst boşluk, hap / 40 DIP köşe, kritik sönümlü yay (k 400, eşikler), 60 fps sınırı, kademeli giriş zamanlaması, ikinci etkinlik kabarcığı, Windows 10'da düz renk. Test: `tests/Core.Tests/Notch/NotchGraphiteTests.cs` |
-| Core | `src/Core/Settings/SettingsSections.cs` (`NotchSettings.GraphiteDesign`), `src/Core/Animation/Spring.cs` (`VelocityThreshold`) | Bayrak; ayrı hız eşiği (büyük mesafede görünmez kuyruk kare çizdirmesin) |
+| Core | `src/Core/Notch/NotchGraphite.cs` | Kararlar: biçime göre üst boşluk (yapışık 0, yüzen 10 DIP) ve köşe (yapışıkta `NotchSizePolicy` tablosu + kulak, yüzende hap / 40 DIP), kritik sönümlü yay (k 400, eşikler), 60 fps sınırı, kademeli giriş zamanlaması, ikinci etkinlik kabarcığı, Windows 10'da düz renk. Test: `tests/Core.Tests/Notch/NotchGraphiteTests.cs` |
+| Core | `src/Core/Settings/SettingsSections.cs` (`NotchSettings.Style`), `src/Core/Animation/Spring.cs` (`VelocityThreshold`) | Biçim seçimi; ayrı hız eşiği (büyük mesafede görünmez kuyruk kare çizdirmesin) |
 | App | `src/App/Features/Notch/NotchGraphiteResources.cs` | Renkler (ada #131214, karo #1C1B1E, kabarık #2A2729, oyuk #0E0D0F) çentik penceresinin kendi kaynaklarına yazılır; uygulama geneline dokunmaz, yüksek karşıtlıkta uygulanmaz |
-| App | `src/App/Features/Notch/NotchLook.cs` | Kalıtılan `NotchLook.IsGraphite` / `NotchLook.Depth` (Windows 11'de ışık + gölge çizgisi); `NotchTile`: sayfa kartı (klasikte düz Border, Grafit'te kabarık karo). Yeni çentik kartı `notch:NotchTile` ile yazılır |
-| App | `NotchWindow.xaml(.cs)` | Grafit hareketi (`ConfigureGraphite`, `OnGraphiteStateChanged`, `AnimateBubble`), kabarcık (`ActivityBubble`), içe gömük sekme oyukları; `NotchShape` kenar ışığı |
+| App | `src/App/Features/Notch/NotchLook.cs` | Kalıtılan `NotchLook.IsGraphite` / `NotchLook.Depth` (Windows 11'de ışık + gölge çizgisi); `NotchTile`: sayfa kartı (derinlik kapalıyken düz Border, açıkken kabarık karo). Yeni çentik kartı `notch:NotchTile` ile yazılır |
+| App | `NotchWindow.xaml(.cs)` | Grafit hareketi (`ConfigureGraphite` kurucuda, `OnGraphiteStateChanged`, `AnimateBubble`), kabarcık (`ActivityBubble`), içe gömük sekme oyukları; `NotchShape` kenar ışığı (yapışık kulaklı şekilde çizilmez) |
 | App | `Home/HomePanel.xaml`, `Music/MusicViewModel.cs` (`CoverLeakBrush`) | Müzik karosu: kapak renginden durgun radyal sızıntı (akan lekeler Grafit'te çizilmez) |
-| Araç | `tools/Koy.UiSnapshots` `--scene grafit` (klasik / grafit / win10 karşılaştırma), `--scene grafit-olcum` / `klasik-olcum` (aç/kapa CPU ve bellek, temel çizgiyle; soğuk = ilk 12 açılış, ılık = JIT sonrası 12; iş parçacığı payı; `--sample-threads` sıcak iş parçacıklarının yığını, `ThreadSampler.cs`) | Görsel kanıt ve ölçüm. Araç uygulamanın TieredPGO/GC ayarlarını taşır: `Koy.App.csproj` değişirse araçta da değiştir |
+| Araç | `tools/Koy.UiSnapshots` `--scene grafit` (yapışık / yüzen / win10), `--scene grafit-olcum` (yüzen) / `yapisik-olcum` (aç/kapa CPU ve bellek, temel çizgiyle; soğuk = ilk 12 açılış, ılık = JIT sonrası 12; iş parçacığı payı; `--sample-threads` sıcak iş parçacıklarının yığını, `ThreadSampler.cs`) | Görsel kanıt ve ölçüm. Araç uygulamanın TieredPGO/GC ayarlarını taşır: `Koy.App.csproj` değişirse araçta da değiştir |
 
-Unutma: bayrak kapalıyken eski çentik piksel piksel aynı kalmalı (`--scene centik` öncesi/sonrası karşılaştırması). DropShadowEffect / BlurEffect yok.
+Unutma: iki biçim de (`yapisik-*`, `yuzen-*`) her değişiklikte çizilip bakılır. DropShadowEffect / BlurEffect yok.
 
-## 0.3 Grafit Ada dock (önizleme bayrağı, varsayılan kapalı)
+## 0.3 Grafit Ada dock (tek tasarım; dikey tam genişlik bugünkü çubuk)
 | Katman | Dosya | Ne yapılır |
 |---|---|---|
-| Core | `src/Core/Dock/DockGraphite.cs` | Kararlar: tam genişlik 44 DIP, yapışık ada 60 DIP (`SnappedHeight`; "Yer ayır" payı), hover 5 DIP, tek zıplama (540 ms, `CubicBezier`), nokta 5 → çizgi 16, etiket zamanlaması, yay sertlikleri, 60 fps sınırı, `Applies` (dikey tam genişlik Grafit değil), Windows 10'da düz renk. Test: `tests/Core.Tests/Dock/DockGraphiteTests.cs` |
-| Core | `src/Core/Settings/SettingsSections.cs` (`DockSettings.GraphiteDesign`, `GraphiteTiles`), `DockSettingsMatrix.cs`, `DockSettingsDiff.cs` | Bayrak ve "Grup karoları"; bayrak değişince AppBar da uzlaştırılır (tam genişlik kalınlığı ve ayrılan şerit değişir) |
+| Core | `src/Core/Dock/DockGraphite.cs` | Kararlar: tam genişlik 48 DIP, yapışık ada 60 DIP (`SnappedHeight`; "Yer ayır" payı), hover 5 DIP, tek zıplama (540 ms, `CubicBezier`), nokta 5 → çizgi 16, etiket zamanlaması, yay sertlikleri, 60 fps sınırı, `Applies` (dikey tam genişlik Grafit değil), Windows 10'da düz renk. Test: `tests/Core.Tests/Dock/DockGraphiteTests.cs` |
+| Core | `src/Core/Settings/SettingsSections.cs` (`DockSettings.GraphiteTiles`), `DockSettingsMatrix.cs` | "Grup karoları" (dikey tam genişlikte geçersiz) |
 | Core | `src/Core/Dock/DockPositionResolver.cs` (`fullWidthHeightDip`, `snappedHeightDip`), `DockPresentationPolicy.cs` (`DockPresentationInput.SnappedHeightDip`) | Grafit'te tam genişlik ve yapışık ada kalınlığı, gizlenince kayma mesafesi; parametreler verilmezse bugünkü davranış |
 | App | `src/App/Features/Dock/DockGraphiteViewModel.cs` | `DockViewModel`'in alt modeli (`DockViewModel.Graphite`): görünürlük (`ShowIsland` / `ShowBar` / `ShowClassic*`), hover, açılış, etiket, kare adımı. Yeni Grafit mantığı buraya, `DockViewModel` büyütülmez |
 | App | `src/App/Features/Dock/DockGraphiteMotion.cs` | Her simgenin yükselme, zıplama, gösterge ve etkin hap yayları (`DockItemViewModel.GraphiteMotion`) |
-| App | `DockGraphiteIsland.xaml`, `DockGraphiteBar.xaml`, `DockGraphiteLabel.cs`, `DockGraphiteStyles.xaml`, `DockGraphiteResources.cs` | Yüzen ada, tam genişlik şerit, etiket Popup'ı, şablonlar, renkler (pencere kaynaklarına). Hepsi yalnız bayrak açıkken `DockWindow.ApplyGraphite` ile eklenir |
-| App | `DockItemsStrip.xaml(.cs)`, `Tray/TrayButton`, `Recents/RecentsButton` | Anahtarlı Grafit öğe şablonu (seçici yalnız bayrakla takılır), düğmelerde `IsGraphite` |
-| App | `Settings/Pages/SubPages/DockAppearanceSubPage.xaml`, `KoyWindowViewModel.cs` | Koy › Dock › Görünüm'de "0.3 görünümü (önizleme)" ve "Grup karoları" |
-| Araç | `tools/Koy.UiSnapshots` `--scene dock-grafit` (D2 / D1 × yüzen / yer ayır / tam, hover, zıplama, çizgi, hap, müziksiz, Win10), `--scene dock-grafit-olcum` / `dock-klasik-olcum` (`DockMotionMeasure.cs`: gerçek DockWindow, hover ve zıplama CPU'su, bellek) | Görsel kanıt ve ölçüm |
+| App | `DockGraphiteIsland.xaml`, `DockGraphiteBar.xaml`, `DockGraphiteLabel.cs`, `DockGraphiteStyles.xaml`, `DockGraphiteResources.cs` | Yüzen ada, tam genişlik şerit, etiket Popup'ı, şablonlar, renkler (pencere kaynaklarına). Hepsi `DockWindow.ApplyGraphite` ile eklenir (dikey tam genişlikte eklenmez) |
+| App | `DockItemsStrip.xaml(.cs)`, `Tray/TrayButton`, `Recents/RecentsButton` | Anahtarlı Grafit öğe şablonu (seçici dikey tam genişlikte takılmaz), düğmelerde `IsGraphite` |
+| App | `Settings/Pages/SubPages/DockAppearanceSubPage.xaml`, `KoyWindowViewModel.cs` | Koy › Dock › Görünüm'de "Grup karoları" |
+| Araç | `tools/Koy.UiSnapshots` `--scene dock-grafit` (D2 / D1 × yüzen / yer ayır / tam, hover, zıplama, çizgi, hap, müziksiz, Win10), `--scene dock-grafit-olcum` (`DockMotionMeasure.cs`: gerçek DockWindow, hover ve zıplama CPU'su, bellek) | Görsel kanıt ve ölçüm |
 
-Unutma: bayrak kapalıyken eski dock piksel piksel aynı kalmalı (`--scene dockbar`, `dockmat`, `dock`, `dock-surukle`, `klasor-tam`, `dock-sistem`, `taskbar`, `pil`, `sitedock` öncesi / sonrası; saat içeren sahneler aynı dakikada çizilmeli).
+Unutma: dikey tam genişlik çubuk bugünkü şablonlarla çizilir (`--scene dockbar`, `dock`, `klasor-tam` öncesi / sonrası; saat içeren sahneler aynı dakikada çizilmeli).
 
-## 0.3 Grafit Ada Koy penceresi (önizleme bayrağı, varsayılan kapalı)
+## 0.3 Grafit Ada Koy penceresi (tek tasarım)
 | Katman | Dosya | Ne yapılır |
 |---|---|---|
 | Core | `src/Core/Appearance/KoyWindowGraphite.cs` | Kararlar: 6 sayfa ↔ eski 11 sayfa (`Sections`, `PageOf`, `PrimaryIndex`, `IsSectionVisible`, `Badge`), alt sekmeleri Gelişmiş'e taşınan sayfalar, renkler (`Palette`, koyu tasarım değerleri, açık türetilmiş, Windows 10 düz), köşeler, `StiffnessFor` (kritik sönümlü yayın süresinden sertlik), 240 / 180 / 210 ms, 60 fps. `KoyWindowPageIndex` eski dizinlerin adları. Test: `tests/Core.Tests/Appearance/KoyWindowGraphiteTests.cs` |
 | Core | `src/Core/Appearance/KoyGraphitePreview.cs` | Canlı önizleme kararları: mini çentik şekli / içeriği / tonu, mini dock sahnesi (pencere yaklaşınca kipleri), mini masaüstü görünüşü |
-| Core | `src/Core/Settings/SettingsSections.cs` (`AppearanceSettings.GraphiteWindow`) | Bayrak |
-| App | `src/App/Features/Settings/KoyWindow.Graphite.cs` | Bağlantı noktaları: bayrak değişince kur / sök (`SyncGraphite`), sayfa, arama, "yalnız değişenler", geliştirici kipi olayları |
-| App | `src/App/Features/Settings/Graphite/KoyGraphiteLayout.cs` | Kurulum ve geri alma: kenar menüsü, sütun, sayfa gruplama (PagesHost satırları), bölüm başlıkları, alt sekmeleri Gelişmiş'e taşıma, sayfa üstleri, Hakkında › Gelişmiş listesi, arama görünümü. Her adım geri alma kaydı bırakır (bayrak kapanınca piksel piksel eski pencere) |
+| App | `src/App/Features/Settings/KoyWindow.Graphite.cs` | Bağlantı noktaları: kurucuda bir kez kur (`ApplyGraphite`), sayfa, arama, "yalnız değişenler", geliştirici kipi olayları |
+| App | `src/App/Features/Settings/Graphite/KoyGraphiteLayout.cs` | Kurulum: kenar menüsü, sütun, sayfa gruplama (PagesHost satırları), bölüm başlıkları, alt sekmeleri Gelişmiş'e taşıma, sayfa üstleri, Hakkında › Gelişmiş listesi, arama görünümü. Genel'de hızlı kartla çift satırlar gizlenir; "yalnız değişenler" açıkken değişmiş olanlar yeniden gösterilir (`ApplyChangedOnly`) |
 | App | `Graphite/KoyGraphiteResources.cs` | Renkler pencerenin kendi kaynaklarına (`KoyBg*`, `KoyText*`, `KoyBorderHairline` = karo kenarı, `KoyGraphite*`); stiller aynı nesne kalır (arama dizini kimlikle tanır). `KoyGraphiteLook.IsGraphite` kalıtılır |
 | App | `Graphite/KoyGraphiteMotion.cs` | Tek kare döngüsü (`GraphiteSpring`), 60 fps sınırı; `KoyGraphiteKnob`: anahtar yayı (`Motion.KnobOn` Grafit'te buraya gelir) |
 | App | `Graphite/KoyGraphiteExpander.cs`, `KoyGraphiteSidebar.xaml(.cs)`, `KoyGraphiteSearchView.cs`, `KoyOptionCards.cs`, `KoyGraphitePreviews.cs`, `KoyGraphitePageTops.cs` | Açılır bölüm, kenar menü, rozetli arama, seçenek kartları, mini çentik / dock / masaüstü, Çentik / Dock / Görünüm üstleri. Yeni görsel ayar kartı `KoyGraphitePageTops`'a, kararı `KoyGraphitePreview`'a |
-| App | `Pages/GorunumPage.xaml` | "0.3 görünümü (önizleme)" satırı (alt sekmelerin dışında, bayrak açıkken de görünür) |
-| Araç | `tools/Koy.UiSnapshots/KoyGraphiteSnapshots.cs` `--scene koy-grafit` (6 sayfa, Gelişmiş açık, kart üzerine gelme, arama, Win10, Hakkında › Gelişmiş, bayrak kapatılınca `koy-geri-*`), `--scene koy-grafit-olcum` / `koy-klasik-olcum` (gerçek KoyWindow: Gelişmiş aç/kapa, önizleme yayları, anahtar; boşta işlemci ve bellek) | Görsel kanıt ve ölçüm |
+| Araç | `tools/Koy.UiSnapshots/KoyGraphiteSnapshots.cs` `--scene koy-grafit` (6 sayfa, Gelişmiş açık, kart üzerine gelme, arama, Win10, Hakkında › Gelişmiş, `yalniz-degisenler`), `--scene koy-grafit-olcum` (gerçek KoyWindow: Gelişmiş aç/kapa, önizleme yayları, anahtar; boşta işlemci ve bellek) | Görsel kanıt ve ölçüm |
 
-Unutma: bayrak kapalıyken eski pencere piksel piksel aynı kalmalı (`--scene all`, `ayar`, `uninstall`, `eklentiler` öncesi / sonrası; bilinen tek fark Görünüm'deki bayrak satırı). Eski sayfa dizinleri değişmez (arama, sıfırlama, alt sekme ve "yalnız değişenler" onlara bağlı). `KoyWindowViewModel` büyütülmez: yeni mantık `Graphite/` ve Core'a.
+Unutma: eski sayfa dizinleri değişmez (arama, sıfırlama, alt sekme ve "yalnız değişenler" onlara bağlı). `KoyWindowViewModel` büyütülmez: yeni mantık `Graphite/` ve Core'a.
 
 ## Malzeme (Katı / Buzlu / Cam) ve okunabilirlik koruması
 | Katman | Dosya | Ne yapılır |

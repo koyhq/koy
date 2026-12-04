@@ -19,7 +19,7 @@ public class SettingsPropertyEffectsTests
         "ClipboardHistoryEnabled", "SearchSourcesVersion",
         "ClockHourFormat", "ClockShowSeconds", "ClockShowWeekNumber", "ClockFirstDayOfWeek", "ClockCustomDateFormat",
         "ClockShowDate", "ClockSecondTimeZoneId", "TemperatureUnit", "WindSpeedUnit", "NetworkSpeedUnit",
-        "NotchFollowsMaterial", "MiddleClickAction", "WheelAction", "HideWindowsTaskbar", "NotchGraphiteDesign",
+        "NotchFollowsMaterial", "MiddleClickAction", "WheelAction", "HideWindowsTaskbar",
     };
 
     private static bool IsSettingsBacked(string name) =>
@@ -109,6 +109,6 @@ public class SettingsPropertyEffectsTests
         Assert.Equal(58, SettingsPropertyEffects.NotSaved.Count);
         Assert.Equal(21, SettingsPropertyEffects.AppliesTheme.Count);
         Assert.Equal(11, SettingsPropertyEffects.DockExtraNames.Count);
-        Assert.Equal(69, SettingsPropertyEffects.RebuildsNotch.Count);
+        Assert.Equal(68, SettingsPropertyEffects.RebuildsNotch.Count);   // NotchGraphiteDesign kaldırıldı (0.3 tek tasarım)
     }
 }
