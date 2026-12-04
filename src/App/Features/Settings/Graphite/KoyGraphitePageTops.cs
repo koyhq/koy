@@ -12,7 +12,7 @@ namespace Koy.App.Features.Settings.Graphite;
 /// Çentik, Dock ve Görünüm sayfalarının üstü: canlı önizleme + küçük resimli seçenek kartları (tasarımın üst yarısı).
 /// Kartlar ViewModel'in aynı özelliklerine yazar; önizleme üzerine gelinen kartı seçim yapılmadan gösterir
 /// (<see cref="KoyWindowGraphite.Shown{T}"/>). Ayarın tam satırı sayfanın Gelişmiş bölümünde kalır.
-/// Yalnız bayrak açıkken kurulur; kaldırılınca ViewModel aboneliği çözülür.
+/// Pencere kurulurken bir kez oluşturulur; Dispose ViewModel aboneliğini çözer.
 /// </summary>
 public abstract class KoyGraphitePageTop : StackPanel, IDisposable
 {
@@ -124,7 +124,7 @@ public sealed class NotchPageTop : KoyGraphitePageTop
 
     public NotchPageTop(KoyWindowViewModel vm)
         : base(vm, nameof(KoyWindowViewModel.NotchStyle), nameof(KoyWindowViewModel.IdleDisplayMode),
-            nameof(KoyWindowViewModel.NotchCollapsedBackground), nameof(KoyWindowViewModel.NotchGraphiteDesign))
+            nameof(KoyWindowViewModel.NotchCollapsedBackground))
     {
         Children.Add(_preview);
         var style = Add(new KoyOptionCardGroup("NotchStyleTitle",
@@ -145,26 +145,16 @@ public sealed class NotchPageTop : KoyGraphitePageTop
             [.. Idle.Select(i => new OptionCardItem(i.Value, i.Key, () => GraphiteThumbs.Idle(KoyGraphitePreview.NotchContent(i.Value))))],
             () => Vm.IdleDisplayMode, v => Vm.IdleDisplayMode = (IdleDisplayMode)v));
 
-        _style = style;
-        _styleRow = Columns((style, 1), (bg, 1.35));
-        Children.Add(_styleRow);
+        Children.Add(Columns((style, 1), (bg, 1.35)));
         Children.Add(Columns((idle, 1)));
         Ready();
     }
-
-    private readonly FrameworkElement _style;
-    private readonly Grid _styleRow;
 
     public MiniNotchPreview Preview => _preview;
 
     protected override void Refresh(bool animate)
     {
-        // 0.3 çentik her zaman yüzen ada (NotchGraphite.EffectiveStyle): Biçim seçimi orada etkisiz, kart gizlenir.
-        _style.Visibility = Vm.NotchGraphiteDesign ? Visibility.Collapsed : Visibility.Visible;
-        _styleRow.ColumnDefinitions[0].Width = Vm.NotchGraphiteDesign ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
-        Groups[1].Margin = new Thickness(Vm.NotchGraphiteDesign ? 0 : 4, 0, 0, 8);
-
-        var style = NotchGraphite.EffectiveStyle(Shown(0, Vm.NotchStyle), Vm.NotchGraphiteDesign);
+        var style = Shown(0, Vm.NotchStyle);
         var background = Shown(1, Vm.NotchCollapsedBackground);
         var idle = Shown(2, Vm.IdleDisplayMode);
         var (index, value) = Hover();
@@ -176,7 +166,7 @@ public sealed class NotchPageTop : KoyGraphitePageTop
         };
 
         _preview.Update(
-            KoyGraphitePreview.NotchShape(style, Vm.NotchGraphiteDesign, idle),
+            KoyGraphitePreview.NotchShape(style, idle),
             KoyGraphitePreview.NotchContent(idle),
             KoyGraphitePreview.NotchTint(background),
             Note(key),
@@ -185,7 +175,7 @@ public sealed class NotchPageTop : KoyGraphitePageTop
     }
 }
 
-/// <summary>Dock: mini dock + Dock biçimi, Grup karoları (0.3 dock açıkken), Pencere yaklaşınca (kapsülde), Çalışan göstergesi (bugünkü dock'ta).</summary>
+/// <summary>Dock: mini dock + Dock biçimi, Grup karoları (Grafit dock'ta), Pencere yaklaşınca (kapsülde), Çalışan göstergesi (dikey tam genişlikte).</summary>
 public sealed class DockPageTop : KoyGraphitePageTop
 {
     private static readonly (DockProximityMode Value, string Key, string Note)[] Proximity =
@@ -207,7 +197,7 @@ public sealed class DockPageTop : KoyGraphitePageTop
     private readonly Grid _styleRow;
 
     public DockPageTop(KoyWindowViewModel vm)
-        : base(vm, nameof(KoyWindowViewModel.DockStyle), nameof(KoyWindowViewModel.DockGraphiteDesign), nameof(KoyWindowViewModel.DockGraphiteTiles),
+        : base(vm, nameof(KoyWindowViewModel.DockStyle), nameof(KoyWindowViewModel.DockGraphiteTiles),
             nameof(KoyWindowViewModel.DockProximity), nameof(KoyWindowViewModel.DockIndicatorStyle), nameof(KoyWindowViewModel.DockEdge))
     {
         Children.Add(_preview);
@@ -245,10 +235,11 @@ public sealed class DockPageTop : KoyGraphitePageTop
         var tiles = Groups[1].Hovered is bool h ? h : Vm.DockGraphiteTiles;
         var proximity = Shown(2, Vm.DockProximity);
         var indicator = Shown(3, Vm.DockIndicatorStyle);
-        // Grup karoları yalnız 0.3 dock'ta, "Pencere yaklaşınca" yalnız kapsülde geçerli (DockSettingsMatrix).
-        _tiles.Visibility = Vm.DockGraphiteDesign ? Visibility.Visible : Visibility.Collapsed;
-        _styleRow.ColumnDefinitions[1].Width = Vm.DockGraphiteDesign ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        Groups[0].Margin = new Thickness(0, 0, Vm.DockGraphiteDesign ? 4 : 0, 8);
+        // Grup karoları yalnız Grafit dock'ta (dikey tam genişlik bugünkü çubuk), "Pencere yaklaşınca" yalnız kapsülde geçerli (DockSettingsMatrix).
+        var graphite = DockGraphite.Applies(Vm.DockScope);
+        _tiles.Visibility = graphite ? Visibility.Visible : Visibility.Collapsed;
+        _styleRow.ColumnDefinitions[1].Width = graphite ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
+        Groups[0].Margin = new Thickness(0, 0, graphite ? 4 : 0, 8);
         _proximity.Visibility = Vm.DockStyle == DockStyleMode.FullWidth ? Visibility.Collapsed : Visibility.Visible;
         // Grafit kendi göstergesini çizer (nokta → çizgi); seçim yalnız bugünkü dock'ta etkili.
         _indicator.Visibility = DockSettingsMatrix.IsApplicable(nameof(Koy.Core.Settings.DockSettings.IndicatorStyle), Vm.DockScope)
@@ -263,7 +254,7 @@ public sealed class DockPageTop : KoyGraphitePageTop
             3 => Indicators.First(i => i.Value == indicator).Key,
             _ => scene.FullWidth ? "DockStyleFullDesc" : Proximity.First(p => p.Value == proximity).Note,
         };
-        _preview.Update(scene, tiles && Vm.DockGraphiteDesign, indicator, Strings.Get(note), hovered: value is not null, animate);
+        _preview.Update(scene, tiles && graphite, indicator, Strings.Get(note), hovered: value is not null, animate);
     }
 }
 

@@ -23,17 +23,15 @@ public sealed record KoyGraphiteHost(
     KeyEventHandler SearchKeys);
 
 /// <summary>
-/// 0.3 Koy penceresini bugünkü pencerenin üstüne kurar ve geri söker. Sayfalar (PagesHost çocukları) aynı dizinlerde kalır;
-/// yalnız gruplanır (<see cref="KoyWindowGraphite.Sections"/>), alt sekmeler sayfanın açılır Gelişmiş bölümüne taşınır,
-/// Çentik / Dock / Görünüm'ün üstüne canlı önizleme ve seçenek kartları eklenir, kenar menüsü ve arama sonuçları Grafit
-/// sürümleriyle değişir. Her adım bir geri alma kaydı bırakır: bayrak kapanınca pencere ilk hâline döner (anlık görüntüler
-/// kapalı bayrakta piksel piksel aynı). Grafit öğeleri yalnız bayrak açıkken oluşturulur.
+/// 0.3 Koy penceresini KoyWindow.xaml'deki sayfaların üstüne kurar (pencere ilk oluşturulunca bir kez). Sayfalar (PagesHost
+/// çocukları) aynı dizinlerde kalır; yalnız gruplanır (<see cref="KoyWindowGraphite.Sections"/>), alt sekmeler sayfanın
+/// açılır Gelişmiş bölümüne taşınır, Çentik / Dock / Görünüm'ün üstüne canlı önizleme ve seçenek kartları eklenir, kenar
+/// menüsü ve arama sonuçları Grafit sürümleriyle değişir.
 /// </summary>
 public sealed class KoyGraphiteLayout
 {
     private readonly KoyGraphiteHost _host;
     private readonly KoyWindowViewModel _vm;
-    private readonly List<Action> _undo = [];
     private readonly List<KoyGraphiteExpander> _expanders = [];
     private readonly List<KoyGraphitePageTop> _tops = [];
     private readonly List<FrameworkElement> _generalTops = [];
@@ -73,34 +71,15 @@ public sealed class KoyGraphiteLayout
     {
         var root = (FrameworkElement)_host.Window.Content;
         KoyGraphiteLook.SetIsGraphite(root, true);
-        _undo.Add(() => root.ClearValue(KoyGraphiteLook.IsGraphiteProperty));
 
         KoyGraphiteResources.Apply(_host.Window);
         ThemeManager.Applied += OnThemeApplied;
-        _undo.Add(() =>
-        {
-            ThemeManager.Applied -= OnThemeApplied;
-            KoyGraphiteResources.Remove(_host.Window);
-        });
 
         ApplyShell();
         ApplyPages();
         ApplySearch();
 
         OnPageChanged(_vm.SelectedPageIndex, _vm.SelectedPageIndex);
-    }
-
-    public void Remove()
-    {
-        for (var i = _undo.Count - 1; i >= 0; i--)
-            _undo[i]();
-        _undo.Clear();
-        _expanders.Clear();
-        _tops.Clear();
-        _openedByFilter.Clear();
-        _advancedList = null;
-        _sidebar = null;
-        _search = null;
     }
 
     // ---- Kabuk: kenar menüsü, sütun, başlık çubuğu ----
@@ -114,35 +93,17 @@ public sealed class KoyGraphiteLayout
         sidebar.NavigateRequested += Navigate;
         sidebar.SearchKeyDown += _host.SearchKeys;
         _sidebar = sidebar;
-        var classicVisibility = _host.ClassicSidebar.ReadLocalValue(UIElement.VisibilityProperty);
         _host.ClassicSidebar.Visibility = Visibility.Collapsed;
-        _undo.Add(() =>
-        {
-            parent.Children.Remove(sidebar);
-            Restore(_host.ClassicSidebar, UIElement.VisibilityProperty, classicVisibility);
-        });
 
-        var width = _host.SidebarColumn.Width;
         _host.SidebarColumn.Width = new GridLength(KoyWindowGraphite.SidebarWidth);
-        _undo.Add(() => _host.SidebarColumn.Width = width);
 
         // Marka kenar menüsüne geçer; başlık çubuğu içerikle aynı ada tonunda.
-        var brand = _host.TitleBrand.ReadLocalValue(UIElement.VisibilityProperty);
         _host.TitleBrand.Visibility = Visibility.Collapsed;
         _host.TitleBar.SetResourceReference(Border.BackgroundProperty, "KoyBgWindow");
-        _undo.Add(() =>
-        {
-            Restore(_host.TitleBrand, UIElement.VisibilityProperty, brand);
-            _host.TitleBar.SetResourceReference(Border.BackgroundProperty, "KoyBgShell");
-        });
 
         // Yarı saydam KoyBgWindow çift boyanıp "Varsayılana döndür" butonunun köşelerinde dikdörtgen izi bırakmasın.
         if (_host.Window.FindName("ResetPageHost") is Panel resetHost)
-        {
-            var resetBg = resetHost.ReadLocalValue(Panel.BackgroundProperty);
             resetHost.Background = Brushes.Transparent;
-            _undo.Add(() => Restore(resetHost, Panel.BackgroundProperty, resetBg));
-        }
     }
 
     // ---- Sayfalar: gruplama, başlıklar, Gelişmiş bölümleri, önizlemeler ----
@@ -156,21 +117,12 @@ public sealed class KoyGraphiteLayout
             if (host.Children[i] is not FrameworkElement page)
                 continue;
 
-            var binding = BindingOperations.GetBindingBase(page, UIElement.VisibilityProperty);
             var index = i;
             if (grid is not null)
             {
                 grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 Grid.SetRow(page, index);
             }
-            _undo.Add(() =>
-            {
-                page.ClearValue(Grid.RowProperty);
-                if (binding is not null)
-                    BindingOperations.SetBinding(page, UIElement.VisibilityProperty, binding);
-                else
-                    page.ClearValue(UIElement.VisibilityProperty);
-            });
 
             if (RootPanel(page) is not { } panel)
                 continue;
@@ -193,13 +145,10 @@ public sealed class KoyGraphiteLayout
                 ApplyTop(index, panel);
         }
 
-        if (grid is not null)
-            _undo.Add(() => grid.RowDefinitions.Clear());
-
         ApplyAdvancedList();
     }
 
-    private void ApplyTitle(int index, Panel panel)
+    private static void ApplyTitle(int index, Panel panel)
     {
         var titleStyle = Application.Current?.TryFindResource("PageTitleStyle") as Style;
         if (panel.Children.OfType<TextBlock>().FirstOrDefault(t => t.Style == titleStyle && titleStyle is not null) is not { } title)
@@ -209,13 +158,7 @@ public sealed class KoyGraphiteLayout
         if (index == KoyWindowGraphite.PrimaryIndex(page))
         {
             // Sayfanın asıl bölümünün başlığı 0.3 sayfasının adı olur (Ekranlar → Ekranlar ve kısayollar).
-            var original = BindingOperations.GetBindingBase(title, TextBlock.TextProperty);
             title.SetBinding(TextBlock.TextProperty, new Binding($"[{NavKey(page)}]") { Source = Loc.Instance });
-            _undo.Add(() =>
-            {
-                if (original is not null)
-                    BindingOperations.SetBinding(title, TextBlock.TextProperty, original);
-            });
             return;
         }
 
@@ -225,18 +168,12 @@ public sealed class KoyGraphiteLayout
             var subtitleStyle = Application.Current?.TryFindResource("PageSubtitleStyle") as Style;
             var hidden = panel.Children.OfType<TextBlock>().Where(t => t == title || t.Style == subtitleStyle && subtitleStyle is not null).ToList();
             foreach (var t in hidden)
-            {
-                var local = t.ReadLocalValue(UIElement.VisibilityProperty);
                 t.Visibility = Visibility.Collapsed;
-                _undo.Add(() => Restore(t, UIElement.VisibilityProperty, local));
-            }
             return;
         }
 
         // Ek bölümün (Performans, Eklentiler, Kısayollar, Dikte) başlığı bölüm başlığına iner.
-        var style = title.Style;
-        title.Style = SectionTitleStyle(style);
-        _undo.Add(() => title.Style = style);
+        title.Style = SectionTitleStyle(title.Style);
     }
 
     private void ApplyAdvanced(FrameworkElement page, Panel panel)
@@ -254,15 +191,6 @@ public sealed class KoyGraphiteLayout
             body.Children.Add(element);
         panel.Children.Insert(at, expander);
         _expanders.Add(expander);
-
-        _undo.Add(() =>
-        {
-            body.Children.Clear();
-            panel.Children.Remove(expander);
-            for (var i = 0; i < moved.Count; i++)
-                panel.Children.Insert(at + i, moved[i]);
-            expander.DetachBody();
-        });
     }
 
     private void ApplyGeneralCard(Panel panel)
@@ -277,13 +205,6 @@ public sealed class KoyGraphiteLayout
         panel.Children.Insert(at + 1, quick);
         _generalTops.Add(card);
         _generalTops.Add(quick);
-        _undo.Add(() =>
-        {
-            _generalTops.Remove(quick);
-            _generalTops.Remove(card);
-            panel.Children.Remove(quick);
-            panel.Children.Remove(card);
-        });
     }
 
     private void HideGeneralDuplicates(FrameworkElement generalPage)
@@ -294,21 +215,39 @@ public sealed class KoyGraphiteLayout
         string[] names = ["StartupHeader", "RunAtStartupRow", "HideWindowsTaskbarRow", "LanguageHeader", "InterfaceLanguageRow", "AutoCheckUpdatesRow"];
         foreach (var name in names)
         {
-            if (sub0.FindName(name) is not FrameworkElement el)
-                continue;
-            var local = el.ReadLocalValue(UIElement.VisibilityProperty);
-            el.Visibility = Visibility.Collapsed;
-            _shownElsewhere.Add(el);
-            _undo.Add(() => Restore(el, UIElement.VisibilityProperty, local));
+            if (sub0.FindName(name) is FrameworkElement el)
+                HideShownElsewhere(el);
         }
-        _undo.Add(_shownElsewhere.Clear);
     }
 
-    // Genel'de çift olduğu için gizlenen satırlar: ayar sayfanın üstündeki hızlı kartta duruyor (arama yine Genel'e götürür).
-    private readonly HashSet<FrameworkElement> _shownElsewhere = [];
+    // Genel'de çift olduğu için gizlenen satırlar (ve Performans paneli): ayar sayfanın üstündeki hızlı kartta duruyor
+    // (arama yine Genel'e götürür). Değer: öğenin gizlenmeden önceki yerel Visibility değeri.
+    private readonly Dictionary<FrameworkElement, object> _shownElsewhere = [];
+
+    private void HideShownElsewhere(FrameworkElement element)
+    {
+        _shownElsewhere[element] = element.ReadLocalValue(UIElement.VisibilityProperty);
+        element.Visibility = Visibility.Collapsed;
+    }
 
     /// <summary>Öğe, ayarı sayfada başka yerde (hızlı kart) gösterildiği için mi gizli (arama erişilebilir sayar).</summary>
-    public bool IsShownElsewhere(FrameworkElement element) => _shownElsewhere.Contains(element);
+    public bool IsShownElsewhere(FrameworkElement element) => _shownElsewhere.ContainsKey(element);
+
+    /// <summary>
+    /// "Yalnız değişenler": hızlı kart süzgeç açıkken gizlendiğinden (<see cref="SetPageTopsVisible"/>) çift satırlar da
+    /// gizli kalırsa değişmiş Görev çubuğu / Dil / Güncelleme / Pil tasarrufu ayarı hiçbir yerde görünmezdi. Süzgeç açıkken
+    /// içinde değişmiş satır olan öğe yeniden gösterilir (satırları süzgeç kendisi süzer); kapanınca yine gizlenir.
+    /// </summary>
+    public void ApplyChangedOnly(bool only, Func<FrameworkElement, bool> hasChangedRow)
+    {
+        foreach (var (element, local) in _shownElsewhere)
+        {
+            if (only && hasChangedRow(element))
+                Restore(element, UIElement.VisibilityProperty, local);
+            else
+                element.Visibility = Visibility.Collapsed;
+        }
+    }
 
     // Performans bölümü Genel'in altında ikinci sayfa gibi durmaz: Pil tasarrufu hızlı kartta, Hava yenileme + bilgi kutusu Gelişmiş'te.
     private void ApplyPerformanceLayout(Panel perfPanel, FrameworkElement perfPage)
@@ -331,24 +270,10 @@ public sealed class KoyGraphiteLayout
                 perfPanel.Children.Remove(el);
                 targetPanel.Children.Add(el);
             }
-
-            if (moved.Count > 0)
-            {
-                _undo.Add(() =>
-                {
-                    for (var i = moved.Count - 1; i >= 0; i--)
-                        targetPanel.Children.Remove(moved[i].Element);
-                    foreach (var (el, idx) in moved.OrderBy(m => m.OriginalIndex))
-                        perfPanel.Children.Insert(Math.Min(idx, perfPanel.Children.Count), el);
-                });
-            }
         }
 
-        var local = perfPanel.ReadLocalValue(UIElement.VisibilityProperty);
-        perfPanel.Visibility = Visibility.Collapsed;
         // Pil tasarrufu satırı Genel'deki hızlı kartta gösterildiği için panel gizli olsa da arama erişebilir.
-        _shownElsewhere.Add(perfPanel);
-        _undo.Add(() => Restore(perfPanel, UIElement.VisibilityProperty, local));
+        HideShownElsewhere(perfPanel);
     }
 
     private void ApplyShortcutsAdvanced(FrameworkElement page, Panel panel)
@@ -366,35 +291,16 @@ public sealed class KoyGraphiteLayout
             body.Children.Add(element);
         panel.Children.Insert(at, expander);
         _expanders.Add(expander);
-
-        _undo.Add(() =>
-        {
-            body.Children.Clear();
-            panel.Children.Remove(expander);
-            for (var i = 0; i < moved.Count; i++)
-                panel.Children.Insert(at + i, moved[i]);
-            expander.DetachBody();
-        });
     }
 
-    private void ApplyDisplaysWallpaper(FrameworkElement page)
+    private static void ApplyDisplaysWallpaper(FrameworkElement page)
     {
         if (page.FindName("SchemaItems") is not FrameworkElement schema || schema.Parent is not Border border)
             return;
 
-        var bg = border.ReadLocalValue(Border.BackgroundProperty);
-        var brush = border.ReadLocalValue(Border.BorderBrushProperty);
-        var radius = border.ReadLocalValue(Border.CornerRadiusProperty);
-
         border.CornerRadius = new CornerRadius(16);
         border.Background = GraphiteShapes.WarmWallpaper;
         border.BorderBrush = KoyGraphiteResources.Solid("#1FFFFFFF");
-        _undo.Add(() =>
-        {
-            Restore(border, Border.BackgroundProperty, bg);
-            Restore(border, Border.BorderBrushProperty, brush);
-            Restore(border, Border.CornerRadiusProperty, radius);
-        });
     }
 
     private void ApplyTop(int index, Panel panel)
@@ -412,11 +318,6 @@ public sealed class KoyGraphiteLayout
         var at = after is null ? 0 : panel.Children.IndexOf(after) + 1;
         panel.Children.Insert(at, top);
         _tops.Add(top);
-        _undo.Add(() =>
-        {
-            panel.Children.Remove(top);
-            top.Dispose();
-        });
     }
 
     // Hakkında'nın altındaki açılır bölüm: geliştirici kipinin Gelişmiş listesi (eski sayfa 9) gövdesidir.
@@ -445,11 +346,6 @@ public sealed class KoyGraphiteLayout
         };
         panel.Children.Add(expander);
         _advancedList = expander;
-        _undo.Add(() =>
-        {
-            panel.Children.Remove(expander);
-            expander.DetachBody();
-        });
     }
 
     // ---- Arama ----
@@ -460,11 +356,6 @@ public sealed class KoyGraphiteLayout
         Grid.SetColumn(search, 1);
         _host.BodyGrid.Children.Add(search);
         _search = search;
-        _undo.Add(() =>
-        {
-            _host.BodyGrid.Children.Remove(search);
-            _host.ContentScroll.ClearValue(UIElement.VisibilityProperty);
-        });
     }
 
     /// <summary>Arama sonuçları değişince: içerik alanında rozetli liste.</summary>

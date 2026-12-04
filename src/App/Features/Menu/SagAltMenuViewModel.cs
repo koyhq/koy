@@ -27,9 +27,6 @@ public sealed partial class SagAltMenuViewModel : ObservableObject
     [ObservableProperty]
     private bool _isPaused;
 
-    [ObservableProperty]
-    private bool _isGraphite;
-
     /// <summary>Çıkış tek tıkla olmaz: ilk tıklama düğmeyi "Çıkışı onayla"ya çevirir, menü kapanınca sıfırlanır.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ExitText))]
@@ -66,7 +63,6 @@ public sealed partial class SagAltMenuViewModel : ObservableObject
     {
         IsExitConfirming = false;
         var settings = _store.Load();
-        IsGraphite = settings.Appearance.GraphiteWindow;
         NotchEnabled = settings.Notch.Enabled;
         DockEnabled = settings.Dock.Enabled;
 

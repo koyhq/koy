@@ -5,9 +5,9 @@ using Koy.Core.Notch;
 namespace Koy.App.Features.Notch;
 
 /// <summary>
-/// 0.3 Grafit Ada renkleri. Bayrak açıkken çentik penceresinin kendi kaynaklarına yazılır: sayfalardaki
+/// 0.3 Grafit Ada renkleri. Çentik penceresinin kendi kaynaklarına yazılır: sayfalardaki
 /// <c>DynamicResource KoyNotch*</c> başvuruları önce pencereye bakar, uygulama geneli (tema, malzeme tonları, dock)
-/// değişmez. Bayrak kapalıyken hiçbir şey yazılmaz. Yüksek karşıtlıkta uygulanmaz (sistem renkleri kalır).
+/// değişmez. Yüksek karşıtlıkta uygulanmaz (sistem renkleri kalır).
 /// Kaynak: docs/design/source-03/GrafitKaro.dc.html (ada #131214, karo #1C1B1E, kabarık #2A2729, oyuk #0E0D0F).
 /// </summary>
 public static class NotchGraphiteResources

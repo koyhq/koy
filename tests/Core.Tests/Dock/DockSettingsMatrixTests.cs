@@ -101,20 +101,19 @@ public class DockSettingsMatrixTests
     }
 
     [Theory]
-    // Klasik yatay tam genişlik: hem sol/orta Windows öğeleri hem sağ sistem alanı var.
-    [InlineData(false, DockEdge.Bottom, true, true)]
     // 0.3 Grafit yatay tam genişlik: sağ sistem alanı var (saat saniyesi, masaüstü köşesi); sol/orta Windows öğeleri (Ara/Görev/Pencere) yok.
-    [InlineData(true, DockEdge.Bottom, false, true)]
-    // Dikey tam genişlik: ikisi de yok.
-    [InlineData(false, DockEdge.Left, false, false)]
-    public void Windows_taskbar_items_and_system_area_match_dock_surface(bool graphite, DockEdge edge, bool classicExtras, bool systemArea)
+    [InlineData(DockEdge.Bottom, true)]
+    [InlineData(DockEdge.Top, true)]
+    // Dikey tam genişlik: sistem alanı yok.
+    [InlineData(DockEdge.Left, false)]
+    public void Windows_taskbar_items_and_system_area_match_dock_surface(DockEdge edge, bool systemArea)
     {
-        var dock = new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = graphite, Edge = edge };
+        var dock = new DockSettings { Style = DockStyleMode.FullWidth, Edge = edge };
 
-        Assert.Equal(classicExtras, DockSettingsMatrix.HasWindowsSystemArea(dock));
+        Assert.False(DockSettingsMatrix.HasWindowsSystemArea(dock));
         Assert.Equal(systemArea, DockSettingsMatrix.HasSystemArea(dock));
         foreach (var setting in new[] { nameof(DockSettings.TaskbarSearch), nameof(DockSettings.TaskbarShowTaskView), nameof(DockSettings.TaskbarShowWidgets) })
-            Assert.Equal(classicExtras, DockSettingsMatrix.IsApplicable(setting, dock));
+            Assert.False(DockSettingsMatrix.IsApplicable(setting, dock));
         foreach (var setting in new[] { nameof(DockSettings.TaskbarClockSeconds), nameof(DockSettings.TaskbarShowDesktopCorner) })
             Assert.Equal(systemArea, DockSettingsMatrix.IsApplicable(setting, dock));
 
@@ -131,18 +130,19 @@ public class DockSettingsMatrixTests
     [InlineData(nameof(DockSettings.BadgeColor))]
     public void Graphite_island_hides_settings_its_own_design_replaces(string setting)
     {
-        // Grafit kendi gÃ¶stergesini (nokta â†’ Ã§izgi), kabarÄ±k etiketini ve rozetini Ã§izer; bu ayarlar orada etkisiz.
-        var classic = new DockSettings { GraphiteDesign = false };
-        var graphite = new DockSettings { GraphiteDesign = true };
-
-        Assert.True(DockSettingsMatrix.IsApplicable(setting, classic));
-        Assert.False(DockSettingsMatrix.IsApplicable(setting, graphite));
+        // Grafit kendi göstergesini (nokta → çizgi), kabarık etiketini ve rozetini çizer; bu ayarlar orada etkisiz.
+        // Kapsüle özgü oldukları için dikey tam genişlik çubukta da yoklar.
+        foreach (var edge in new[] { DockEdge.Bottom, DockEdge.Top, DockEdge.Left, DockEdge.Right })
+        {
+            Assert.False(DockSettingsMatrix.IsApplicable(setting, new DockSettings { Edge = edge }));
+            Assert.False(DockSettingsMatrix.IsApplicable(setting, new DockSettings { Style = DockStyleMode.FullWidth, Edge = edge }));
+        }
     }
 
     [Fact]
     public void Graphite_island_keeps_settings_it_still_uses()
     {
-        var graphite = new DockSettings { GraphiteDesign = true };
+        var graphite = new DockSettings();
 
         foreach (var setting in new[]
                  {

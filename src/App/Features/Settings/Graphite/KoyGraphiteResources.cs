@@ -7,7 +7,7 @@ namespace Koy.App.Features.Settings.Graphite;
 
 /// <summary>
 /// Koy penceresinin Grafit işareti. Kökte bir kez atanır, sayfalar ve şablonlar kalıtımla okur (anahtar düğmesinin
-/// yayı <see cref="Motion"/>'da buna bakar). Bayrak kapalıyken false: bugünkü pencere aynen çizilir.
+/// yayı <see cref="Motion"/>'da buna bakar). İşaretsiz pencerelerde (sihirbaz) bugünkü görünüm çizilir.
 /// </summary>
 public static class KoyGraphiteLook
 {

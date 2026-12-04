@@ -377,10 +377,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     private NotchStyleMode _notchStyle = NotchStyleMode.Pinned;
 
-    /// <summary>0.3 Grafit Ada çentik görünümü (önizleme, varsayılan kapalı).</summary>
-    [ObservableProperty]
-    private bool _notchGraphiteDesign;
-
     [ObservableProperty]
     private bool _musicShowWaveform = true;
 
@@ -717,17 +713,15 @@ public sealed partial class KoyWindowViewModel : ObservableObject
 
     partial void OnDockEdgeChanged(DockEdge value) => OnPropertyChanged(nameof(DockScope));
 
-    partial void OnDockGraphiteDesignChanged(bool value) => OnPropertyChanged(nameof(DockScope));
-
     /// <summary>Seçili dock stili tam genişlik (ayar satırları buna göre gizlenir; Core: DockSettingsMatrix).</summary>
     public bool DockIsFullWidth => DockStyle == DockStyleMode.FullWidth;
 
     /// <summary>
-    /// Ayar satırlarının görünürlüğü için seçili stil, kenar ve 0.3 dock bayrağı (<see cref="DockScopeVisibilityConverter"/>,
+    /// Ayar satırlarının görünürlüğü için seçili stil ve kenar (<see cref="DockScopeVisibilityConverter"/>,
     /// Core: <see cref="DockSettingsMatrix.IsApplicable(string, DockSettings)"/>): Grafit'in kendi çizdiği ve sistem alanı
     /// olmayan tam genişlikte etkisiz satırlar da gizlenir.
     /// </summary>
-    public DockSettings DockScope => new() { Style = DockStyle, Edge = DockEdge, GraphiteDesign = DockGraphiteDesign };
+    public DockSettings DockScope => new() { Style = DockStyle, Edge = DockEdge };
 
     [ObservableProperty]
     private bool _dockHideInFullscreen = true;
@@ -743,10 +737,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private bool _dockHoverMagnify = true;
-
-    /// <summary>0.3 Grafit Ada dock görünümü (önizleme, varsayılan kapalı).</summary>
-    [ObservableProperty]
-    private bool _dockGraphiteDesign;
 
     /// <summary>Grafit'te "Grup karoları" (açık D2, kapalı D1 tek ada).</summary>
     [ObservableProperty]
@@ -942,10 +932,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
 
     [ObservableProperty]
     private double _cornerRadius = 12.0;
-
-    /// <summary>0.3 Grafit Ada Koy penceresi (önizleme, varsayılan kapalı; KoyWindow.Graphite).</summary>
-    [ObservableProperty]
-    private bool _koyWindowGraphiteDesign;
 
     [ObservableProperty]
     private AnimationSpeed _animationSpeed = AnimationSpeed.Normal;
@@ -1335,7 +1321,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             DockHideInFullscreen = s.Dock.HideInFullscreen;
             DockEdgeReveal = s.Dock.EdgeReveal;
             DockHoverMagnify = s.Dock.HoverMagnify;
-            DockGraphiteDesign = s.Dock.GraphiteDesign;
             DockGraphiteTiles = s.Dock.GraphiteTiles;
             DockShowStartButton = s.Dock.ShowStartButton;
             DockStartIcon = s.Dock.StartIcon;
@@ -1393,7 +1378,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             NotchCollapsedBackground = s.Notch.CollapsedBackground;
             IdleDisplayMode = s.Notch.IdleDisplay;
             NotchStyle = s.Notch.Style;
-            NotchGraphiteDesign = s.Notch.GraphiteDesign;
             NotchOpenBehavior = s.Notch.OpenBehavior;
             NotchOpenDelayMs = NearestDelay(s.Notch.OpenDelayMs);
             NotchCloseDelayMs = NearestDelay(s.Notch.CloseDelayMs);
@@ -1468,7 +1452,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             LoadSearchSources(s.Search.DisabledSources);
 
             UserStyleOverridesEnabled = s.Appearance.UserStyleOverridesEnabled;
-            KoyWindowGraphiteDesign = s.Appearance.GraphiteWindow;
             RefreshUserStyle();
 
             RefreshMemory();
@@ -1773,7 +1756,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 HideInFullscreen = DockHideInFullscreen,
                 EdgeReveal = DockEdgeReveal,
                 HoverMagnify = DockHoverMagnify,
-                GraphiteDesign = DockGraphiteDesign,
                 GraphiteTiles = DockGraphiteTiles,
                 ShowStartButton = DockShowStartButton,
                 StartIcon = DockStartIcon,
@@ -1822,7 +1804,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 ShowScreenshotCard = NotchShowScreenshotCard,
                 IdleDisplay = IdleDisplayMode,
                 Style = NotchStyle,
-                GraphiteDesign = NotchGraphiteDesign,
                 OpenBehavior = NotchOpenBehavior,
                 OpenDelayMs = NotchOpenPolicy.ClampDelay(NotchOpenDelayMs),
                 CloseDelayMs = NotchOpenPolicy.ClampDelay(NotchCloseDelayMs),
@@ -1884,8 +1865,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 BaseFontSize = FontScalePolicy.ClampBaseFontSize(BaseFontSize),
                 FontWeight = FontScalePolicy.ClampFontWeight(UiFontWeight),
                 UiScalePercent = FontScalePolicy.ClampUiScale(UiScalePercent),
-                UserStyleOverridesEnabled = UserStyleOverridesEnabled,
-                GraphiteWindow = KoyWindowGraphiteDesign
+                UserStyleOverridesEnabled = UserStyleOverridesEnabled
             },
             Weather = current.Weather with
             {
@@ -1989,20 +1969,13 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     /// <summary>Varsayılandan farklı ayar anahtarları ("Dock.ShowTray"); pencere satırları buna göre işaretler.</summary>
     public IReadOnlyList<string> ChangedSettingKeys() => SettingsChanges.ChangedKeys(_store.Load(), new AppSettings());
 
-    /// <summary>Sayfa dizinine göre sıfırlanacak hedefler; eşleme Core'da (<see cref="SettingsPageReset.TargetsFor"/>).</summary>
-    public static IReadOnlyList<string> ResetSectionsFor(int pageIndex) => SettingsPageReset.TargetsFor(pageIndex);
-
     /// <summary>
     /// Seçili sayfanın sıfırladıkları. 0.3 penceresinde sayfa birden çok eski bölümü birleştirir ve kenar menüsü yalnız
     /// birincil dizine gider: hedefler o sayfadaki bütün bölümlerden toplanır (Core: <see cref="SettingsPageReset.TargetsForGraphitePage"/>).
     /// </summary>
-    private IReadOnlyList<string> SelectedPageResetTargets => KoyWindowGraphiteDesign
-        ? SettingsPageReset.TargetsForGraphitePage(SelectedPageIndex)
-        : ResetSectionsFor(SelectedPageIndex);
+    private IReadOnlyList<string> SelectedPageResetTargets => SettingsPageReset.TargetsForGraphitePage(SelectedPageIndex);
 
     public bool CanResetPage => SelectedPageResetTargets.Count > 0;
-
-    partial void OnKoyWindowGraphiteDesignChanged(bool value) => OnPropertyChanged(nameof(CanResetPage));
 
     [ObservableProperty]
     private bool _isPageResetConfirming;

@@ -24,7 +24,7 @@ public partial class RecentsButton : UserControl
 
     private DockViewModel? ViewModel => DataContext as DockViewModel;
 
-    /// <summary>0.3 Grafit dock: yuva Grafit ölçüsünde, ipucu yerine Grafit etiketi (dock gösterir). Bayrak kapalıyken kullanılmaz.</summary>
+    /// <summary>0.3 Grafit dock: yuva Grafit ölçüsünde, ipucu yerine Grafit etiketi (dock gösterir). Dikey tam genişlik çubukta kullanılmaz.</summary>
     public static readonly DependencyProperty IsGraphiteProperty = DependencyProperty.Register(
         nameof(IsGraphite), typeof(bool), typeof(RecentsButton),
         new PropertyMetadata(false, (d, e) => ((RecentsButton)d).ApplyGraphite((bool)e.NewValue)));

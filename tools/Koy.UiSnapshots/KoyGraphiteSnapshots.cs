@@ -15,28 +15,22 @@ using Koy.Core.Settings;
 namespace Koy.UiSnapshots;
 
 /// <summary>
-/// 0.3 Koy penceresi (<c>--scene koy-grafit</c>): bayrak açık, altı sayfa, Gelişmiş bölümleri açık, kartların üzerine
-/// gelinmiş önizlemeler, rozetli arama, Hakkında › geliştirici listesi, Windows 10 düz; sonra bayrak kapatılıp bugünkü
-/// sayfalar yeniden çizilir (<c>koy-geri-*</c>: <c>--scene all</c>'ın <c>koy-*</c> görüntüleriyle bayt bayt aynı olmalı).
-/// <c>--scene koy-grafit-olcum</c> / <c>koy-klasik-olcum</c>: gerçek KoyWindow ekranda, Gelişmiş aç/kapa, anahtar kayması
+/// 0.3 Koy penceresi (<c>--scene koy-grafit</c>): altı sayfa, Gelişmiş bölümleri açık, kartların üzerine gelinmiş
+/// önizlemeler, rozetli arama, Hakkında › geliştirici listesi, Windows 10 düz.
+/// <c>--scene koy-grafit-olcum</c>: gerçek KoyWindow ekranda, Gelişmiş aç/kapa, anahtar kayması
 /// ve önizleme yaylarının işlemcisi, boşta işlemci ve bellek (DockMotionMeasure ile aynı yöntem).
 /// </summary>
 internal static class KoyGraphiteSnapshots
 {
-    private static readonly string[] ClassicPageNames =
-        ["genel", "centik", "dock", "ekranlar", "gorunum", "kisayollar", "dikte", "performans", "hakkinda", "gelismis"];
-
     private static readonly string[] PageNames = ["genel", "centik", "dock", "gorunum", "ekranlar-kisayollar", "hakkinda"];
 
-    public static (KoyWindowViewModel Vm, KoyWindow Window, string Temp) Create(bool graphite, MaterialLevel material)
+    public static (KoyWindowViewModel Vm, KoyWindow Window, string Temp) Create(MaterialLevel material)
     {
         var temp = Path.Combine(Path.GetTempPath(), "koy-uisnap-grafit-" + Guid.NewGuid().ToString("N") + ".json");
         new SettingsStore(temp).Save(new AppSettings
         {
             General = new GeneralSettings { FirstRunCompleted = true },
-            Notch = new NotchSettings { GraphiteDesign = graphite },
-            Dock = new DockSettings { GraphiteDesign = graphite },
-            Appearance = new AppearanceSettings { Material = material, GraphiteWindow = graphite },
+            Appearance = new AppearanceSettings { Material = material },
         });
         var vm = new KoyWindowViewModel(new SettingsStore(temp));
         return (vm, new KoyWindow(vm), temp);
@@ -44,7 +38,7 @@ internal static class KoyGraphiteSnapshots
 
     public static void Render(string outDir, string prefix, string theme, MaterialLevel material, Action<FrameworkElement, double, double, string> render)
     {
-        var (vm, win, temp) = Create(graphite: true, material);
+        var (vm, win, temp) = Create(material);
         try
         {
             if (win.FindName("ContentScrollViewer") is ScrollViewer sv)
@@ -58,7 +52,7 @@ internal static class KoyGraphiteSnapshots
                 root.UpdateLayout();
                 render(root, 880, 680, Name(n));
             }
-            var g = win.Graphite ?? throw new InvalidOperationException("Grafit düzeni kurulmadı");
+            var g = win.Graphite;
 
             for (var i = 0; i < KoyWindowGraphite.Order.Count; i++)
             {
@@ -124,57 +118,57 @@ internal static class KoyGraphiteSnapshots
             Shot("arama-sonucsuz");
             vm.SettingsSearchQuery = "";
 
-            // Bayrak kapatılınca bugünkü pencere geri gelir: --scene all ile aynı sayfalar, aynı ad sırası.
-            vm.KoyWindowGraphiteDesign = false;
-            for (var i = 0; i < ClassicPageNames.Length; i++)
-            {
-                vm.SelectPage(i);
-                root.UpdateLayout();
-                render(root, 880, 680, Path.Combine(outDir, $"{prefix}-{theme}-koy-geri-{ClassicPageNames[i]}.png"));
-            }
-
-            // Karşılaştırma için aynı yöntemle (düzen yenilenerek) sıfırdan kurulan klasik pencere: koy-geri-* ile aynı olmalı.
-            var (freshVm, freshWin, freshTemp) = Create(graphite: false, material);
-            try
-            {
-                if (freshWin.FindName("ContentScrollViewer") is ScrollViewer fsv)
-                    fsv.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
-                var freshRoot = (FrameworkElement)freshWin.Content;
-                freshRoot.Measure(new Size(880, double.PositiveInfinity));
-                // Bayrak değişimi KoyWindow.ApplyChangedMarks'ı çağırır; bugünkü pencere de her açılışta (ShowInstance) çağırır.
-                // Taze pencere aynı yoldan geçsin ("yalnız değişenler" aç / kapa ApplyChangedMarks'ı tetikler).
-                freshVm.ShowChangedOnly = true;
-                freshVm.ShowChangedOnly = false;
-                for (var i = 0; i < ClassicPageNames.Length; i++)
-                {
-                    freshVm.SelectPage(i);
-                    freshRoot.UpdateLayout();
-                    render(freshRoot, 880, 680, Path.Combine(outDir, $"{prefix}-{theme}-koy-taze-{ClassicPageNames[i]}.png"));
-                }
-            }
-            finally
-            {
-                try { File.Delete(freshTemp); } catch (IOException) { }
-            }
-
-            // Windows 10: ışık ve gölge çizgisi yok, düz ton (bayrak yeniden kurulur).
+            // Windows 10: ışık ve gölge çizgisi yok, düz ton (renkler yeniden yazılır).
             var build = KoyGraphiteResources.OsBuild;
             KoyGraphiteResources.OsBuild = 19045;
-            vm.KoyWindowGraphiteDesign = true;
+            KoyGraphiteResources.Apply(win);
             vm.SelectPage(KoyWindowPageIndex.Notch);
             Shot("win10-centik");
             vm.SelectPage(KoyWindowPageIndex.Appearance);
             Shot("win10-gorunum");
             KoyGraphiteResources.OsBuild = build;
-            vm.KoyWindowGraphiteDesign = false;
-            vm.KoyWindowGraphiteDesign = true;
+            KoyGraphiteResources.Apply(win);
 
             // Geliştirici kipi: Hakkında'nın altında açılır Gelişmiş listesi.
             vm.DeveloperMode = true;
             vm.SelectPage(KoyWindowPageIndex.About);
-            g = win.Graphite!;
+            g = win.Graphite;
             g.Expanders.Last().Expand(animate: false);
             Shot("hakkinda-gelismis");
+        }
+        finally
+        {
+            try { File.Delete(temp); } catch (IOException) { }
+        }
+
+        RenderChangedOnly(outDir, prefix, theme, material, render);
+    }
+
+    /// <summary>
+    /// "Yalnız değişenler": hızlı kartta da duran Görev çubuğu ve Pil tasarrufu satırları Genel'de çift olduğu için gizlidir;
+    /// süzgeç açıkken hızlı kart da gizlenir, değişmişlerse bu satırlar görünmeli (<c>koy-grafit-yalniz-degisenler</c>).
+    /// </summary>
+    private static void RenderChangedOnly(string outDir, string prefix, string theme, MaterialLevel material, Action<FrameworkElement, double, double, string> render)
+    {
+        var temp = Path.Combine(Path.GetTempPath(), "koy-uisnap-grafit-" + Guid.NewGuid().ToString("N") + ".json");
+        new SettingsStore(temp).Save(new AppSettings
+        {
+            General = new GeneralSettings { FirstRunCompleted = true },
+            Dock = new DockSettings { HideWindowsTaskbar = false },
+            Appearance = new AppearanceSettings { Material = material, BatterySaverReduceMotion = false },
+        });
+        try
+        {
+            var vm = new KoyWindowViewModel(new SettingsStore(temp));
+            var win = new KoyWindow(vm);
+            if (win.FindName("ContentScrollViewer") is ScrollViewer sv)
+                sv.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
+            var root = (FrameworkElement)win.Content;
+            root.Measure(new Size(880, double.PositiveInfinity));
+            vm.SelectPage(KoyWindowPageIndex.General);
+            vm.ShowChangedOnly = true;
+            root.UpdateLayout();
+            render(root, 880, 680, Path.Combine(outDir, $"{prefix}-{theme}-koy-grafit-yalniz-degisenler.png"));
         }
         finally
         {
@@ -206,7 +200,7 @@ internal static class KoyGraphiteSnapshots
 
     private static readonly System.Text.Json.JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
 
-    public static void Measure(string outDir, bool graphite)
+    public static void Measure(string outDir)
     {
         RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
         double cyclesPerMs = 0;
@@ -229,7 +223,7 @@ internal static class KoyGraphiteSnapshots
             return c / cyclesPerMs;
         }
 
-        var (vm, win, temp) = Create(graphite, MaterialLevel.Solid);
+        var (vm, win, temp) = Create(MaterialLevel.Solid);
         var layouts = 0;
         win.LayoutUpdated += (_, _) => layouts++;
 
@@ -276,15 +270,15 @@ internal static class KoyGraphiteSnapshots
 
             var results = new Dictionary<string, object>
             {
-                ["look"] = graphite ? "grafit" : "klasik",
+                ["look"] = "grafit",
                 ["cyclesPerMs"] = Math.Round(cyclesPerMs),
                 ["windowDip"] = new[] { Math.Round(win.ActualWidth), Math.Round(win.ActualHeight) },
             };
             results["idle"] = Idle(TimeSpan.FromSeconds(5));
             results["idlePrivateMb"] = PrivateMb();
 
-            if (graphite && win.Graphite is { } g)
             {
+                var g = win.Graphite;
                 var expander = g.Expanders.First(e => IsInPage(win, e, KoyWindowPageIndex.Notch));
                 var rounds = new List<(double, double, int)>();
                 for (var r = 0; r < 8; r++)
@@ -349,7 +343,7 @@ internal static class KoyGraphiteSnapshots
                 .Distinct().ToArray();
 
             var json = System.Text.Json.JsonSerializer.Serialize(results, IndentedJson);
-            File.WriteAllText(Path.Combine(outDir, "koy-" + (graphite ? "grafit" : "klasik") + "-olcum.json"), json);
+            File.WriteAllText(Path.Combine(outDir, "koy-grafit-olcum.json"), json);
             Console.WriteLine(json);
         }
         finally

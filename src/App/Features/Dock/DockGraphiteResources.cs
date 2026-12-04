@@ -4,10 +4,10 @@ using System.Windows.Media;
 namespace Koy.App.Features.Dock;
 
 /// <summary>
-/// 0.3 Grafit Ada dock renkleri. Bayrak açıkken dock penceresinin kendi kaynaklarına yazılır: Grafit görünümlerinin
+/// 0.3 Grafit Ada dock renkleri. Grafit çizilirken dock penceresinin kendi kaynaklarına yazılır: Grafit görünümlerinin
 /// <c>KoyDockGraphite*</c> adları ve ortak parçaların (klasör, ek öğe, tepsi) kullandığı birkaç <c>KoyDock*</c> adı burada
-/// gölgelenir; uygulama geneli (tema, çentik, Koy penceresi) değişmez. Bayrak kapalıyken yazılanlar silinir, hiçbir şey
-/// eklenmez. Yüksek karşıtlıkta renkler yazılmaz (sistem renkleri kalır).
+/// gölgelenir; uygulama geneli (tema, çentik, Koy penceresi) değişmez. Dikey tam genişlikte (bugünkü çubuk) yazılanlar
+/// silinir, hiçbir şey eklenmez. Yüksek karşıtlıkta renkler yazılmaz (sistem renkleri kalır).
 /// Kaynak: docs/design/source-03/DockKarolu (ada #131214, karo #1C1B1E, kabarık #2A2729).
 /// </summary>
 public static class DockGraphiteResources

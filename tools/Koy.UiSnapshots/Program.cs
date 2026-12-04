@@ -127,12 +127,12 @@ public static class Program
                 RenderEffectVideos(outDir, Arg(args, "--preset"), int.TryParse(Arg(args, "--fps"), out var fps) && fps is >= 1 and <= 30 ? fps : 15);
             else if (scene == "efekt-cpu")
                 MeasureEffects();
-            else if (scene is "grafit-olcum" or "klasik-olcum")
-                MeasureNotchMotion(outDir, graphite: scene == "grafit-olcum");
+            else if (scene is "grafit-olcum" or "yapisik-olcum" or "klasik-olcum")
+                MeasureNotchMotion(outDir, scene == "grafit-olcum" ? Koy.Core.Notch.NotchStyleMode.Floating : Koy.Core.Notch.NotchStyleMode.Pinned);
             else if (scene is "dock-grafit" or "dockgraphite")
                 DockGraphiteSnapshots.Render(outDir, prefix, theme, RenderElement);
-            else if (scene is "dock-grafit-olcum" or "dock-klasik-olcum")
-                DockMotionMeasure.Run(outDir, graphite: scene == "dock-grafit-olcum");
+            else if (scene == "dock-grafit-olcum")
+                DockMotionMeasure.Run(outDir);
             else if (scene == "muzik-kayit")
                 MusicPromoRecorder.Record(outDir, prefix + "-" + theme, MakeMusicNotchForRecording);
             else if (scene == "sozler-canli")
@@ -160,8 +160,8 @@ public static class Program
                 RenderSettingsPages(outDir, prefix, theme);
             else if (scene is "koy-grafit" or "koygraphite")
                 KoyGraphiteSnapshots.Render(outDir, prefix, theme, Material, RenderElement);
-            else if (scene is "koy-grafit-olcum" or "koy-klasik-olcum")
-                KoyGraphiteSnapshots.Measure(outDir, graphite: scene == "koy-grafit-olcum");
+            else if (scene == "koy-grafit-olcum")
+                KoyGraphiteSnapshots.Measure(outDir);
             else if (scene is "klasor-tam" or "folder-fullwidth")
                 DockBarSnapshots.RenderFolderFullWidth(outDir, prefix, theme, RenderElement);
             else if (scene is "taskbar" or "gorevcubugu")
@@ -386,21 +386,21 @@ public static class Program
     }
 
     /// <summary>
-    /// 0.3 Grafit Ada çentiği (<c>--scene grafit</c>): aynı durumlar bayrak kapalı (<c>klasik-*</c>) ve açık (<c>grafit-*</c>)
-    /// çizilir, öncesi/sonrası yan yana bakılır. Sonda Windows 10 düz görünümü (<c>grafit-win10-*</c>) ve Koy › Çentik › Davranış
-    /// sayfasındaki bayrak satırı.
+    /// 0.3 Grafit Ada çentiği (<c>--scene grafit</c>): aynı durumlar ekrana yapışık (<c>yapisik-*</c>, varsayılan) ve yüzen
+    /// ada (<c>yuzen-*</c>) biçiminde çizilir. Sonda Windows 10 düz görünümü (<c>grafit-win10-*</c>) ve Koy › Çentik › Davranış
+    /// sayfasındaki Biçim satırı.
     /// </summary>
     private static void RenderGraphite(string outDir, string prefix, string theme)
     {
         string Name(string n) => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png");
-        foreach (var (graphite, look) in new[] { (false, "klasik"), (true, "grafit") })
-            RenderGraphiteStates(graphite, n => Name($"{look}-{n}"));
+        foreach (var (style, look) in new[] { (Koy.Core.Notch.NotchStyleMode.Pinned, "yapisik"), (Koy.Core.Notch.NotchStyleMode.Floating, "yuzen") })
+            RenderGraphiteStates(style, n => Name($"{look}-{n}"));
 
         var realBuild = Koy.App.Features.Notch.NotchGraphiteResources.OsBuild;
         try
         {
             Koy.App.Features.Notch.NotchGraphiteResources.OsBuild = 19045;
-            var flat = MakeNotch(music: true, graphite: true);
+            var flat = MakeNotch(music: true);
             flat.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.Home);
             flat.Vm.ShowHomePageCommand.Execute(Koy.Core.Notch.NotchHomePage.Music);
             Flush();
@@ -429,6 +429,7 @@ public static class Program
             for (var sub = 0; sub < 3; sub++)
             {
                 kvm.SelectPage(1);
+                win.Graphite.RevealSubTabs(1);
                 kvm.NotchSubTabIndex = sub;
                 RenderElement((FrameworkElement)win.Content, 880, 1500, Name($"ayar-centik-{sub}"));
             }
@@ -439,16 +440,16 @@ public static class Program
         }
     }
 
-    private static void RenderGraphiteStates(bool graphite, Func<string, string> name)
+    private static void RenderGraphiteStates(Koy.Core.Notch.NotchStyleMode style, Func<string, string> name)
     {
-        var set = MakeNotch(music: false, graphite: graphite);
+        var set = MakeNotch(music: false, notchStyle: style);
         ShotNotch(set, name("kapali"), expanded: false);
         set.Vm.ShowVolume(0.62f, false);
         Flush();
         ShotNotch(set, name("ses"), expanded: false);
         set.Vm.Dispose();
 
-        set = MakeNotch(music: false, graphite: graphite);
+        set = MakeNotch(music: false, notchStyle: style);
         set.Vm.Osd.ShowCard(new Koy.Core.Notch.NotchCard(Koy.Core.Notch.NotchCardKind.Notification,
             Sample.T("Sunumu gönder", "Send the slides"), Sample.T("Hatırlatma · 14:30", "Reminder · 2:30 PM"),
             AppName: "Koy"), TimeSpan.FromMinutes(5));
@@ -456,7 +457,7 @@ public static class Program
         ShotNotch(set, name("kart"), expanded: false);
         set.Vm.Dispose();
 
-        set = MakeNotch(music: true, graphite: graphite);
+        set = MakeNotch(music: true, notchStyle: style);
         ShotNotch(set, name("kapali-muzik"), expanded: false);
         // İki etkinlik: müzik çalarken odak zamanlayıcısı başlar.
         set.Timers.Toggle(Koy.Core.Timers.FocusKind.Focus);
@@ -512,7 +513,7 @@ public static class Program
         bool brightnessSupported = true, bool wideCover = false, Koy.Core.Notch.NotchStyleMode notchStyle = Koy.Core.Notch.NotchStyleMode.Pinned,
         Koy.Core.Notch.IdleDisplayMode idleMode = Koy.Core.Notch.IdleDisplayMode.ClockAndBattery, FakePower? power = null, string? language = null,
         bool clockShowDate = false, string? liveBackground = null, bool liveClock = false, FakeMedia? media = null,
-        Koy.Core.Notch.HomeCard[]? homeCards = null, bool graphite = false, Koy.Core.Power.KeepAwakeController? keepAwake = null)
+        Koy.Core.Notch.HomeCard[]? homeCards = null, Koy.Core.Power.KeepAwakeController? keepAwake = null)
     {
         var settings = new AppSettings
         {
@@ -523,7 +524,6 @@ public static class Program
             Notch = new NotchSettings
             {
                 Style = notchStyle,
-                GraphiteDesign = graphite,
                 IdleDisplay = idleMode,
                 ClockShowDate = clockShowDate,
                 ControlCenterLayout = tileOrder is null ? new AppSettings().Notch.ControlCenterLayout : new Koy.Core.Settings.ValueList<string>(tileOrder),
@@ -650,34 +650,14 @@ public static class Program
     private static void ShotNotch(NotchSet set, string path, bool expanded)
     {
         var shape = (Koy.App.Features.Notch.NotchShape)set.Window.FindName("Notch");
-        if (set.Vm.IsGraphite || set.Vm.Osd.IsActive)
-        {
-            // Grafit (ve gösterge / kart): boyut ve köşe görünüm modelinin hedefinden, hareket yerleşmiş.
-            set.Window.SettleForSnapshot();
-            shape.Width = set.Vm.TargetWidth;
-            shape.Height = set.Vm.TargetHeight;
-            shape.CornerRadius = set.Vm.TargetCornerRadius;
-            Settle();
-            set.Window.SettleForSnapshot();
-            RenderElement((FrameworkElement)set.Window.Content, Koy.Core.Notch.NotchLayout.CanvasWidth, Koy.Core.Notch.NotchLayout.CanvasHeight, path);
-            return;
-        }
-
-        if (expanded)
-        {
-            shape.Width = Koy.Core.Notch.NotchLayout.ExpandedWidth;
-            shape.Height = Koy.Core.Notch.NotchLayout.ExpandedHeight;
-            shape.CornerRadius = Koy.Core.Notch.NotchStyle.CornerRadius(set.Vm.Settings.Notch.Style, Koy.Core.Notch.NotchSurface.Expanded, shape.Height, 34);
-        }
-        else
-        {
-            var peek = set.Vm.State == Koy.Core.Notch.NotchState.Peek;
-            shape.Width = peek ? 300 : set.Vm.IsMusicPlaying ? 280 : 236;
-            shape.Height = peek ? 38 : 34;
-            shape.CornerRadius = Koy.Core.Notch.NotchStyle.CornerRadius(set.Vm.Settings.Notch.Style, Koy.Core.Notch.NotchSurface.Closed, shape.Height, 18);
-        }
-
+        // Boyut ve köşe görünüm modelinin hedefinden, hareket yerleşmiş.
+        _ = expanded;
+        set.Window.SettleForSnapshot();
+        shape.Width = set.Vm.TargetWidth;
+        shape.Height = set.Vm.TargetHeight;
+        shape.CornerRadius = set.Vm.TargetCornerRadius;
         Settle();
+        set.Window.SettleForSnapshot();
         RenderElement((FrameworkElement)set.Window.Content, Koy.Core.Notch.NotchLayout.CanvasWidth, Koy.Core.Notch.NotchLayout.CanvasHeight, path);
     }
 
@@ -799,7 +779,7 @@ public static class Program
     /// kapanır. İşlemci süreç döngü sayacıyla (tek çekirdekte kalibre), animasyonun başından yay durana kadar; bellek özel
     /// çalışma kümesi. Her görünüm ayrı süreçte ölçülmeli (bellek karşılaştırması). Sonuç <c>out/&lt;scene&gt;.json</c>.
     /// </summary>
-    private static void MeasureNotchMotion(string outDir, bool graphite)
+    private static void MeasureNotchMotion(string outDir, Koy.Core.Notch.NotchStyleMode style)
     {
         System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
 
@@ -871,12 +851,12 @@ public static class Program
         }
 
         // Prizde: pilde "pil tasarrufunda hareketi azalt" yayı atlatır, ölçülecek hareket kalmaz.
-        var set = MakeNotch(music: false, graphite: graphite, power: new FakePower(86, ac: true));
+        var set = MakeNotch(music: false, notchStyle: style, power: new FakePower(86, ac: true));
         set.Window.Show();
         Pump(TimeSpan.FromSeconds(4));
         var results = new Dictionary<string, object>
         {
-            ["look"] = graphite ? "grafit" : "klasik",
+            ["look"] = Koy.Core.Notch.NotchStyle.IsFloating(style) ? "yuzen" : "yapisik",
             ["tieredPgo"] = Environment.GetEnvironmentVariable("DOTNET_TieredPGO") is { } pgoEnv ? pgoEnv != "0"
                 : !AppContext.TryGetSwitch("System.Runtime.TieredPGO", out var pgo) || pgo,
             ["cyclesPerMs"] = Math.Round(cyclesPerMs),
@@ -944,7 +924,7 @@ public static class Program
         {
             var hot = coldThreads.Where(x => x.Key != uiId).OrderByDescending(x => x.Value).Take(2).Select(x => x.Key).ToArray();
             var win = set.Window;
-            var path = Path.Combine(outDir, (graphite ? "grafit" : "klasik") + "-yigin.txt");
+            var path = Path.Combine(outDir, (Koy.Core.Notch.NotchStyle.IsFloating(style) ? "yuzen" : "yapisik") + "-yigin.txt");
             var sampler = new Thread(() => File.WriteAllText(path, ThreadSampler.Report(hot, ThreadModule, () => win.IsAnimating))) { IsBackground = true };
             sampler.Start();
             while (sampler.IsAlive)
@@ -990,7 +970,7 @@ public static class Program
         set.Window.Close();
         set.Vm.Dispose();
         var json = System.Text.Json.JsonSerializer.Serialize(results, IndentedJson);
-        File.WriteAllText(Path.Combine(outDir, (graphite ? "grafit" : "klasik") + "-olcum.json"), json);
+        File.WriteAllText(Path.Combine(outDir, (Koy.Core.Notch.NotchStyle.IsFloating(style) ? "yuzen" : "yapisik") + "-olcum.json"), json);
         Console.WriteLine(json);
     }
 
@@ -1258,10 +1238,10 @@ public static class Program
     /// </summary>
     private static void RenderSettingsPages(string outDir, string prefix, string theme)
     {
-        // "tam": 0.3 Grafit şerit (varsayılan; Windows sistem alanı yok), "tam-klasik": Windows 11 görev çubuğu gibi çubuk.
-        foreach (var (label, style, graphite) in new[]
+        // "tam": 0.3 Grafit şerit (sağda sistem alanı), "tam-dikey": dikey kenarda bugünkü çubuk (Grafit tasarımı yok).
+        foreach (var (label, style, edge) in new[]
                  {
-                     ("kapsul", DockStyleMode.FloatingCapsule, true), ("tam", DockStyleMode.FullWidth, true), ("tam-klasik", DockStyleMode.FullWidth, false),
+                     ("kapsul", DockStyleMode.FloatingCapsule, DockEdge.Bottom), ("tam", DockStyleMode.FullWidth, DockEdge.Bottom), ("tam-dikey", DockStyleMode.FullWidth, DockEdge.Left),
                  })
         {
             var temp = Path.Combine(Path.GetTempPath(), "koy-uisnap-ayar-" + Guid.NewGuid().ToString("N") + ".json");
@@ -1269,9 +1249,8 @@ public static class Program
             store.Save(new AppSettings
             {
                 General = new GeneralSettings { FirstRunCompleted = true },
-                // Alt sekmelerin bütün satırları görünsün diye bugünkü pencere (Grafit pencerede alt sekmeler kapalı "Gelişmiş"te).
-                Appearance = new AppearanceSettings { Material = Material, GraphiteWindow = false },
-                Dock = new DockSettings { Style = style, GraphiteDesign = graphite }
+                Appearance = new AppearanceSettings { Material = Material },
+                Dock = new DockSettings { Style = style, Edge = edge }
             });
             try
             {
@@ -1284,6 +1263,8 @@ public static class Program
                 for (var sub = 0; sub < 3; sub++)
                 {
                     vm.SelectPage(2);
+                    // Alt sekmeler kapalı "Gelişmiş" bölümünde: bütün satırlar görünsün diye açılır.
+                    win.Graphite.RevealSubTabs(2);
                     vm.DockSubTabIndex = sub;
                     RenderElement((FrameworkElement)win.Content, 880, 1500, Path.Combine(outDir, $"{prefix}-{theme}-ayar-dock-{label}-{sub}.png"));
                 }
@@ -1293,6 +1274,7 @@ public static class Program
                     for (var sub = 0; sub < 3; sub++)
                     {
                         vm.SelectPage(1);
+                        win.Graphite.RevealSubTabs(1);
                         vm.NotchSubTabIndex = sub;
                         RenderElement((FrameworkElement)win.Content, 880, 1500, Path.Combine(outDir, $"{prefix}-{theme}-ayar-centik-{sub}.png"));
                     }

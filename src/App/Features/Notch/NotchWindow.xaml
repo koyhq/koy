@@ -90,9 +90,9 @@
   </Window.Resources>
 
   <Grid HorizontalAlignment="Center" VerticalAlignment="Top">
-    <!-- İkinci etkinlik kabarcığı (0.3 Grafit): müzik çalarken zamanlayıcı da çalışıyorsa süre halkası adanın sağında ayrık
+    <!-- İkinci etkinlik kabarcığı: müzik çalarken zamanlayıcı da çalışıyorsa süre halkası adanın sağında ayrık
          kabarcıkta durur. Adanın arkasında (z-sırası) doğar ve yayla sağa ayrılır; konum, ölçek ve saydamlık NotchWindow'da.
-         RenderTransform yerleşimi etkilemez: kök Grid çentiğin boyunda kalır. Tıklayınca Odak açılır. Klasikte hiç görünmez. -->
+         RenderTransform yerleşimi etkilemez: kök Grid çentiğin boyunda kalır. Tıklayınca Odak açılır. -->
     <local:NotchTile x:Name="ActivityBubble" Width="34" Height="34" CornerRadius="17" HorizontalAlignment="Center" VerticalAlignment="Top"
                      Background="{DynamicResource KoyNotchSurface}" Cursor="Hand" Visibility="Collapsed" Opacity="0"
                      RenderTransformOrigin="0.5,0.5"

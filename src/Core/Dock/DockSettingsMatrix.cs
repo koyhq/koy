@@ -41,7 +41,6 @@ public static class DockSettingsMatrix
         [nameof(DockSettings.WindowMonitorScope)] = DockSettingScope.Both,
         [nameof(DockSettings.NewTrayIconVisibility)] = DockSettingScope.Both,
         [nameof(DockSettings.TrayAppVisibility)] = DockSettingScope.Both,
-        [nameof(DockSettings.GraphiteDesign)] = DockSettingScope.Both,
         [nameof(DockSettings.GraphiteTiles)] = DockSettingScope.Both,
 
         // Yalnız tam genişlik: Windows 11 görev çubuğu ayarları
@@ -147,6 +146,9 @@ public static class DockSettingsMatrix
         if (!IsApplicable(setting, dock.Style))
             return false;
         if (DockGraphite.Applies(dock) && GraphiteReplaces.Contains(setting))
+            return false;
+        // Grup karoları yalnız Grafit'te; dikey tam genişlik bugünkü çubukla çizilir.
+        if (!DockGraphite.Applies(dock) && setting == nameof(DockSettings.GraphiteTiles))
             return false;
         if (dock.Style == DockStyleMode.FullWidth && ClassicTaskbarItems.Contains(setting) && !HasWindowsSystemArea(dock))
             return false;

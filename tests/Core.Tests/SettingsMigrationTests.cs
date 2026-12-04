@@ -200,14 +200,14 @@ public class SettingsMigrationTests
     }
 
     [Fact]
-    public void V5_to_v6_enables_graphite_flags_once_and_v6_false_is_preserved()
+    public void V5_to_v6_drops_the_removed_graphite_preview_flags_and_keeps_the_rest()
     {
         var v5 = System.Text.Json.Nodes.JsonNode.Parse("""
             {
               "Version": 5,
-              "Appearance": { "GraphiteWindow": false },
-              "Dock": { "GraphiteDesign": false },
-              "Notch": { "GraphiteDesign": false }
+              "Appearance": { "GraphiteWindow": false, "Theme": "Light" },
+              "Dock": { "GraphiteDesign": false, "GraphiteTiles": false },
+              "Notch": { "GraphiteDesign": false, "Style": "Floating" }
             }
             """)!.AsObject();
 
@@ -215,23 +215,42 @@ public class SettingsMigrationTests
 
         Assert.Equal(5, original);
         Assert.Equal(AppSettings.CurrentVersion, v5["Version"]!.GetValue<int>());
-        Assert.True(v5["Appearance"]!["GraphiteWindow"]!.GetValue<bool>());
-        Assert.True(v5["Dock"]!["GraphiteDesign"]!.GetValue<bool>());
-        Assert.True(v5["Notch"]!["GraphiteDesign"]!.GetValue<bool>());
+        Assert.False(v5["Appearance"]!.AsObject().ContainsKey("GraphiteWindow"));
+        Assert.False(v5["Dock"]!.AsObject().ContainsKey("GraphiteDesign"));
+        Assert.False(v5["Notch"]!.AsObject().ContainsKey("GraphiteDesign"));
+        Assert.Equal("Light", v5["Appearance"]!["Theme"]!.GetValue<string>());
+        Assert.False(v5["Dock"]!["GraphiteTiles"]!.GetValue<bool>());
+        Assert.Equal("Floating", v5["Notch"]!["Style"]!.GetValue<string>());
+    }
 
-        var v6 = System.Text.Json.Nodes.JsonNode.Parse("""
+    [Fact]
+    public void V6_file_with_the_removed_flags_still_reads()
+    {
+        // 0.3.0–0.3.1 v6 dosyasında bayraklar yazılı kalır: tipli okuma yok sayar, ilk kayıtta düşer.
+        const string json = """
             {
               "Version": 6,
               "Appearance": { "GraphiteWindow": false },
               "Dock": { "GraphiteDesign": false },
-              "Notch": { "GraphiteDesign": false }
+              "Notch": { "GraphiteDesign": false, "Style": "Floating" }
             }
-            """)!.AsObject();
+            """;
 
-        Assert.Equal(6, SettingsMigration.Migrate(v6));
-        Assert.False(v6["Appearance"]!["GraphiteWindow"]!.GetValue<bool>());
-        Assert.False(v6["Dock"]!["GraphiteDesign"]!.GetValue<bool>());
-        Assert.False(v6["Notch"]!["GraphiteDesign"]!.GetValue<bool>());
+        var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "koy-test-" + Guid.NewGuid().ToString("N"));
+        System.IO.Directory.CreateDirectory(dir);
+        try
+        {
+            var path = System.IO.Path.Combine(dir, "settings.json");
+            System.IO.File.WriteAllText(path, json);
+
+            var settings = new SettingsStore(path).Load();
+
+            Assert.Equal(Koy.Core.Notch.NotchStyleMode.Floating, settings.Notch.Style);
+        }
+        finally
+        {
+            System.IO.Directory.Delete(dir, recursive: true);
+        }
     }
 
     private static bool SequenceEqual(object? a, object? b) =>

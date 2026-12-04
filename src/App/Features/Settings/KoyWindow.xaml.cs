@@ -57,7 +57,7 @@ public partial class KoyWindow : Window, IDisposable
         ApplyUiScale();
         IsVisibleChanged += OnIsVisibleChanged;
         _lastPageIndex = ViewModel.SelectedPageIndex;
-        SyncGraphite();
+        ApplyGraphite();
     }
 
     // --- Ayar araması ve "yalnız değişenler" (issue #69) ---
@@ -99,8 +99,8 @@ public partial class KoyWindow : Window, IDisposable
             if (node is FrameworkElement { Visibility: Visibility.Collapsed } fe
                 && !SettingsRowState.GetIsFilteredOut(fe)
                 && !fe.Name.StartsWith("SubTab", StringComparison.Ordinal)
-                && _graphite?.IsExpanderBody(fe) != true
-                && _graphite?.IsShownElsewhere(fe) != true)
+                && !_graphite.IsExpanderBody(fe)
+                && !_graphite.IsShownElsewhere(fe))
                 return false;
 
             node = LogicalTreeHelper.GetParent(node)
@@ -167,7 +167,7 @@ public partial class KoyWindow : Window, IDisposable
                 break;
             }
         }
-        _graphite?.Reveal(result.Row.Element);
+        _graphite.Reveal(result.Row.Element);
         ContentScrollViewer?.ScrollToTop();
         // Sayfa görünür olup ölçüldükten sonra satıra kaydırılır ve ~1,5 sn vurgulanır.
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Highlight(result.Row.Element));
@@ -429,15 +429,13 @@ public partial class KoyWindow : Window, IDisposable
         var changed = changedOverride ?? ViewModel.ChangedSettingKeys().ToHashSet(StringComparer.Ordinal);
         // 0.3 penceresinde sayfa birden çok eski bölümü alt alta gösterir (ör. Ekranlar + Kısayollar + Dikte): değişen
         // ayar herhangi birindeyse sayfa "değişen yok" demez. Gelişmiş listesi (geliştirici kipi) sayılmaz.
-        var hasChangedOnSelected = _graphite is null
-            ? HasChangedSettingsOnPage(selectedPage, changed)
-            : Koy.Core.Appearance.KoyWindowGraphite.Sections(Koy.Core.Appearance.KoyWindowGraphite.PageOf(selectedPage))
-                .Where(i => i != KoyWindowViewModel.AdvancedPageIndex)
-                .Any(i => HasChangedSettingsOnPage(i, changed));
+        var hasChangedOnSelected = Koy.Core.Appearance.KoyWindowGraphite.Sections(Koy.Core.Appearance.KoyWindowGraphite.PageOf(selectedPage))
+            .Where(i => i != KoyWindowViewModel.AdvancedPageIndex)
+            .Any(i => HasChangedSettingsOnPage(i, changed));
 
         // "Yalnız değişenler" açıkken 0.3 sayfasının önizlemesi ve seçenek kartları gizlenir: süzgeç yalnız ayar satırlarını
         // süzer, kartlar boş durum yazısının üstüne binerdi. Aynı ayarların satırları Gelişmiş'te süzgeçle görünür.
-        _graphite?.SetPageTopsVisible(!only);
+        _graphite.SetPageTopsVisible(!only);
 
         if (EmptyChangedState is not null)
         {
@@ -510,8 +508,29 @@ public partial class KoyWindow : Window, IDisposable
             }
         }
 
+        _graphite.ApplyChangedOnly(only, element => HasChangedRowIn(element, changed));
         ApplyPageCustomFilterState(only, changed);
         UpdateEmptyPageState(only, changed);
+    }
+
+    // Öğe değişmiş bir satır mı, onu içeriyor mu ya da değişmiş satırı olan bir bölümün başlığı mı.
+    private bool HasChangedRowIn(FrameworkElement element, HashSet<string> changed)
+    {
+        if (_sectionRows is not null && _sectionRows.TryGetValue(element, out var sectionRows))
+            return sectionRows.Any(r => r.SettingKey is not null && changed.Contains(r.SettingKey));
+
+        foreach (var row in Index.Rows)
+        {
+            if (row.SettingKey is null || !changed.Contains(row.SettingKey))
+                continue;
+            for (DependencyObject? node = row.Element; node is not null; node = LogicalTreeHelper.GetParent(node))
+            {
+                if (ReferenceEquals(node, element))
+                    return true;
+            }
+        }
+
+        return false;
     }
 
     private const double BaseWidth = 880, BaseHeight = 680, BaseMinHeight = 600;
@@ -547,8 +566,7 @@ public partial class KoyWindow : Window, IDisposable
 
     // Eklentiler sayfası yalnız pencere görünür ve sayfa seçiliyken canlıdır (indeks ve görseller; AGENTS #5).
     private void SyncExtensionsActive() =>
-        ViewModel.Extensions.SetActive(IsVisible && (_graphite?.IsSectionShown(KoyWindowViewModel.ExtensionsPageIndex)
-                                                     ?? ViewModel.SelectedPageIndex == KoyWindowViewModel.ExtensionsPageIndex));
+        ViewModel.Extensions.SetActive(IsVisible && _graphite.IsSectionShown(KoyWindowViewModel.ExtensionsPageIndex));
 
     private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
@@ -648,7 +666,7 @@ public partial class KoyWindow : Window, IDisposable
         win.ContentScrollViewer?.ScrollToTop();
         // 0.3 pencerede alt sekmeler kapalı Gelişmiş bölümünde: derin bağlantı bölümü açıp sekmeye kaydırır.
         if (subTabIndex >= 0)
-            win.Graphite?.RevealSubTabs(pageIndex);
+            win.Graphite.RevealSubTabs(pageIndex);
 
         if (win.WindowState == WindowState.Minimized)
         {

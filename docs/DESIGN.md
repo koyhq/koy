@@ -79,8 +79,8 @@ Koy penceresi, sihirbaz ve sağ alt menü renk, ölçü ve hareketi koda gömmez
   - Sürükleme: sürüklenen simge için yer açılır. Bir dosya uygulamanın üstüne bırakılınca o uygulamayla açılır.
   - Büyütme efekti isteğe bağlıdır, varsayılan olarak kapalıdır.
 
-### 0.3 Grafit Ada (önizleme, Koy › Dock › Görünüm › "0.3 görünümü", varsayılan kapalı)
-Kaynak: `docs/design/source-03/DockKarolu.dc.html` (D2), `DockTekAda.dc.html` (D1), `DockTamGenislik.dc.html` (tam genişlik). Bayrak kapalıyken yukarıdaki dock ve tam genişlikteki Windows görev çubuğu düzeni aynen kalır; Grafit görünümleri pencerede hiç oluşturulmaz. Bayrak açıkken:
+### 0.3 Grafit Ada (tek tasarım)
+Kaynak: `docs/design/source-03/DockKarolu.dc.html` (D2), `DockTekAda.dc.html` (D1), `DockTamGenislik.dc.html` (tam genişlik). Dikey kenardaki tam genişlik yukarıdaki çubukla çizilir (Grafit tasarımı yok); öbür bütün dock'lar Grafit'tir:
 - **Ada:** #131214, yüzen 60 DIP, kenardan 10 DIP; altında 2 DIP düz gölge çizgisi (pencerenin içinde kalır). Yüzen ada dört kenarda Grafit'tir.
 - **Yapışık ada ("Yer ayır" varsayılanı ve "Aşağı yapış"ta pencere yaklaşınca):** ada küçülmeden (60 DIP) kenara iner, kenar köşeleri düzleşir; "Yer ayır" çalışma alanından 60 DIP ayırır, büyütülmüş pencere tam adanın üstünde biter, arada boşluk kalmaz (bugünkü kapsül 46 DIP'e incelir). Karolar ve simgeler yapışınca ölçü değiştirmez.
 - **Grup karoları (Koy › Dock › Görünüm, varsayılan açık = D2):** her grup (Başlat, uygulamalar, klasörler, sağ bölüm) kabarık #1C1B1E karoda: üstte 1 px ışık, altta 2 px gölge çizgisi; karo üstündeki düğmeler #2A2729. Kapalıyken (D1) simgeler doğrudan adada, gruplar oyuk çizgiyle ayrılır.
@@ -96,7 +96,7 @@ Kaynak: `docs/design/source-03/DockKarolu.dc.html` (D2), `DockTekAda.dc.html` (D
 - **Boşta, halka modu (Ayarlar › Çentik › Boştayken › Halka ve gün; onaylı kaynak: `CamDurumlar.dc.html`):** solda 18 px pil halkası (kalınlık 2,5, iz beyaz %28, dolu kısım `#4ADE80`, ≤%20 ve şarjda değilken `#FB7185`) ve yanında yüzde, şarjda küçük şimşek; sağda kısa gün ve saat ("Sal 19:21"). Peek'te (300×38) saatin yanına soluk "· 17 Kas" ve Wi-Fi / Bluetooth simgeleri gelir; kapalıyken simge yoktur. Pilsiz kasada yalnız gün ve saat ortada; zamanlayıcı çalışırken süre halkanın yerine yazılır.
 - **Müzik çalarken:** solda albüm kapağı, sağda hareketsiz bir dalga simgesi.
 - **Göstergeler:** ses ya da parlaklık değişince çentik 260×40 px olur ve gösterge 1,5 sn görünür. Ses göstergesi beyaz, parlaklık göstergesi sarı (`#FACC15`).
-- **Biçim (Ayarlar › Çentik):** Ekrana yapışık (varsayılan): kulaklı, ekran kenarına bitişik. Yüzen ada (onaylı kaynak: `CamDurumlar.dc.html`): kulaksız kapsül, üstten 9 px boşluk; köşe yarıçapı kapalı hâllerde yükseklik/2, açık çentikte 30, kartta 26. Tuval aynı kalır, yalnız pencere Top'u kayar. Her durumda (kapalı, Peek, açık, gösterge, kart) aynı şekil.
+- **Biçim (Ayarlar › Çentik):** Ekrana yapışık (varsayılan): kulaklı, ekran kenarına bitişik, alt köşeler `NotchSizePolicy` tablosundan. Yüzen ada: kulaksız kapsül, üstten 10 DIP boşluk; köşe yarıçapı kapalı hâllerde ve kartta yükseklik/2, açık çentikte 40. İkisi de Grafit renk ve hareketiyle çizilir (Burhan, 2026-12-04). Tuval aynı kalır, yalnız pencere Top'u kayar. Her durumda (kapalı, Peek, açık, gösterge, kart) aynı şekil.
 - **Üst kenar çizgisi (Ayarlar › Çentik › Davranış, proje sahibi isteği 2026-11-15):** çentiğin iki yanından ekranın bütün genişliği boyunca ince çizgi; çentik bu çizginin içinden açılır, gizlenince içine çekilir. Ayrı, tıklama geçiren, odak çalmayan pencere; çentiğin hemen altında durur. Varsayılan açık, renk çentik zemini (`KoyNotchSurface`, siyah) ya da vurgu rengi, kalınlık elle 1–20 px (varsayılan 2). Tam ekranda çentikle birlikte gizlenir.
 - **Açık çentik (D tasarımı, proje sahibi onayı 2026-11-14, kaynak: `docs/design/taslak/centik-d.html`):** H'nin yerini alır; aşağıdaki H maddeleri sayfaların içeriği için geçerli, çerçeve ve Ana için bu madde esastır.
   - **Çerçeve:** 620×352 (tuval 640×364 değişmedi). Tek üst satır (30 px) ve altında 292 px sayfa; alt sekme çubuğu yok. Üst satırın solunda saat, hava (simge ve sıcaklık; yer adı ipucunda) ve pil; tam ortasında Müzik (nota) / Ana (ev) anahtarı, parça varken notada yeşil nokta; sağında öbür sekmeler (yalnız simge, adı ipucunda, seçiliyken sayfa renginde), ince çizgi, Bildirim Merkezi ve "açık tut".
@@ -120,9 +120,9 @@ Kaynak: `docs/design/source-03/DockKarolu.dc.html` (D2), `DockTekAda.dc.html` (D
 - **Kısa bildirimler (Peek):** "Pomodoro bitti", "Şarj tamamlandı", "Kulaklık bağlandı" gibi.
   - **Windows bildirim kartı:** Windows bildirimleri çentikte kart olur (ayar: Bildirimleri çentikte göster). Bilinen kısıt: Windows 11 Rahatsız etmeyin düğmesi tek başına algılanmıyor (belgelenmiş API yok); kartlar Odaklanma oturumunda ve sunum modunda susar.
 
-### 0.3 Grafit Ada (önizleme, Koy › Çentik › Davranış › "0.3 görünümü", varsayılan kapalı)
-Kaynak: `docs/design/source-03/GrafitKaro.dc.html` (C2 · Grafit Ada, karolu; 0.3 tasarım kaynakları ayrı bir belge PR'ıyla gelir). Bayrak açıkken:
-- Ekrandan 10 DIP ayrık yüzen ada (biçim ayarı yok sayılır); kapalı, Peek, gösterge ve kart tam hap, açık çentik 40 DIP köşe. Tuval 640×364 aynı (AGENTS #13).
+### 0.3 Grafit Ada (tek tasarım)
+Kaynak: `docs/design/source-03/GrafitKaro.dc.html` (C2 · Grafit Ada, karolu; 0.3 tasarım kaynakları ayrı bir belge PR'ıyla gelir):
+- Biçim ayarına uyar: ekrana yapışık (varsayılan, kulaklı; üst ışık çizilmez) ya da ekrandan 10 DIP ayrık yüzen ada (kapalı, Peek, gösterge ve kart tam hap, açık çentik 40 DIP köşe). Tuval 640×364 aynı (AGENTS #13).
 - Ada #131214, içte 1 px üst ışık (beyaz %10). Sayfa kartları kabarık karo #1C1B1E: üstte 1 px ışık, altta 2 px düz gölge çizgisi (siyah %50). Karo üstündeki düğme ve çipler #2A2729.
 - Müzik karosu: kapak renginden durgun radyal sızıntı (kapağın olduğu soldan, %16 → %7 → 0); akan lekeler çizilmez.
 - Oynatıcı düğmeleri kabarık hap; Müzik / Ana anahtarı ve yan sekmeler içe gömük oyukta (#0E0D0F), seçili sekme kabarık.
@@ -159,8 +159,8 @@ Kaynak: `docs/design/source-03/GrafitKaro.dc.html` (C2 · Grafit Ada, karolu; 0.
   - Koy'dan çık
 - **İlk açılış:** üç adımlık bir kurulum. İkinci adımda kullanıcı seçer: Çentik ve dock / Yalnız çentik / Yalnız dock.
 
-### 0.3 Grafit Ada (önizleme, Koy › Görünüm › "0.3 görünümü", varsayılan kapalı)
-Kaynak: `docs/design/source-03/KoyGenel.dc.html`, `KoyCentik`, `KoyDock`, `KoyGorunum`, `KoyEkranlarKisayollar` (PR #225). Ekran görüntüleri: `docs/screenshots/koy-grafit-03/` (`Koy.UiSnapshots --scene koy-grafit`). Bayrak (`AppearanceSettings.GraphiteWindow`) kapalıyken yukarıdaki pencere aynen kalır; Grafit öğeleri hiç oluşturulmaz. Açılınca aynı pencere yerinde yeniden düzenlenir (kapatınca eski hâline döner, yeniden açmak gerekmez):
+### 0.3 Grafit Ada (tek tasarım)
+Kaynak: `docs/design/source-03/KoyGenel.dc.html`, `KoyCentik`, `KoyDock`, `KoyGorunum`, `KoyEkranlarKisayollar` (PR #225). Ekran görüntüleri: `docs/screenshots/koy-grafit-03/` (`Koy.UiSnapshots --scene koy-grafit`). Pencere ilk açılışta yukarıdaki sayfalardan bir kez Grafit düzenine kurulur:
 - **Altı sayfa (Burhan, 2026-11-29):** Genel (+ Performans), Çentik, Dock, Görünüm (+ Eklentiler/mağaza), Ekranlar ve kısayollar (+ Dikte), Hakkında (+ geliştirici kipinde açılır "Gelişmiş" ham ayar listesi). Tuvaldeki Genel kartı Hakkında'yı Genel'e katıyor; uygulamada Hakkında ayrı sayfa kalır. Eski 11 sayfa aynı dizinlerle durur, yalnız gruplanır (`Core/Appearance/KoyWindowGraphite.Sections`); hiçbir ayar silinmedi.
 - **Sayfa içi:** üstte canlı önizleme ve küçük resimli seçenek kartları, ardından alt sekmesiz satırlar, en altta açılır **Gelişmiş** bölümü: bugünkü alt sekmeler (Davranış, Görseller, Paneller, Arama…) bütün satırlarıyla buraya taşındı (Burhan, 2026-11-29). Kartlar aynı ayarları yazar; ayarın tam satırı Gelişmiş'te kalır (arama oraya gider ve bölümü açar).
 - **Canlı önizleme:** Çentik'te mini çentik (biçim, kapalı arka plan, boştaki içerik), Dock'ta örnek pencereli mini dock (biçim, grup karoları yalnız 0.3 dock açıkken, "Pencere yaklaşınca" yalnız kapsülde, gösterge), Görünüm'de mini masaüstü (tema, malzeme opaklığı, köşe; "Windows 10 düz" düğmesi aynı seçimi ışıksız gösterir). Karta gelince (ya da klavye odağı) önizleme seçim yapılmadan değişir, ayrılınca seçili değere döner; sağ altta "Seçili / Üzerine geldin". Örnek saat sabittir (boşta iş yok). Ekranlar'ın bugünkü monitör haritası iki monitörlü haritadır, ayrıca eklenmedi.

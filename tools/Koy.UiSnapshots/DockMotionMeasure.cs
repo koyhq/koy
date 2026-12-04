@@ -34,7 +34,7 @@ internal static class DockMotionMeasure
 
     private static readonly System.Text.Json.JsonSerializerOptions IndentedJson = new() { WriteIndented = true };
 
-    public static void Run(string outDir, bool graphite)
+    public static void Run(string outDir)
     {
         RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
 
@@ -61,7 +61,7 @@ internal static class DockMotionMeasure
             return c / cyclesPerMs;
         }
 
-        var vm = DockGraphiteSnapshots.CreateViewModel(fullWidth: false, tiles: true, graphite, music: false);
+        var vm = DockGraphiteSnapshots.CreateViewModel(fullWidth: false, tiles: true, music: false);
         var window = new DockWindow { DataContext = vm };
         // DockFeature gibi hedef monitör verilir (gerçek birincil ekran): pencere monitörün pikselleriyle yerleşir.
         var primary = new Koy.Platform.Display.MonitorService().GetMonitors().FirstOrDefault(m => m.IsPrimary);
@@ -128,21 +128,9 @@ internal static class DockMotionMeasure
                 var index = apps[r % apps.Count];
                 var entry = model.Items[index];
                 var element = Item(index);
-                rounds.Add(Animate(() =>
-                {
-                    if (graphite)
-                        model.Graphite.OnHover(entry.GraphiteMotion, entry.Title, element);
-                    else
-                        model.OnItemHover(index);
-                }));
+                rounds.Add(Animate(() => model.Graphite.OnHover(entry.GraphiteMotion, entry.Title, element)));
                 Pump(TimeSpan.FromMilliseconds(200));
-                rounds.Add(Animate(() =>
-                {
-                    if (graphite)
-                        model.Graphite.OnHoverEnd(entry.GraphiteMotion);
-                    else
-                        model.OnHoverEnded();
-                }));
+                rounds.Add(Animate(() => model.Graphite.OnHoverEnd(entry.GraphiteMotion)));
                 Pump(TimeSpan.FromMilliseconds(200));
             }
 
@@ -153,7 +141,7 @@ internal static class DockMotionMeasure
         Pump(TimeSpan.FromSeconds(4));
         var results = new Dictionary<string, object>
         {
-            ["look"] = graphite ? "grafit" : "klasik",
+            ["look"] = "grafit",
             ["cyclesPerMs"] = Math.Round(cyclesPerMs),
             ["refreshHz"] = Math.Round(1000.0 / Math.Max(1, MeasureFrameMs())),
             ["windowDip"] = new[] { Math.Round(window.ActualWidth), Math.Round(window.ActualHeight) },
@@ -162,7 +150,6 @@ internal static class DockMotionMeasure
         results["idlePrivateMb"] = PrivateMb();
 
         results["floatingHover"] = Summary(HoverRounds(vm));
-        if (graphite)
         {
             var bounces = new List<(double, double, int)>();
             for (var r = 0; r < 13; r++)
@@ -184,7 +171,7 @@ internal static class DockMotionMeasure
         // bu dalın dışında bir hata); ölçüm onun yerine doğru boyuttaki şeridi ölçer.
         window.Close();
         vm.Dispose();
-        var full = DockGraphiteSnapshots.CreateViewModel(fullWidth: true, tiles: true, graphite, music: true);
+        var full = DockGraphiteSnapshots.CreateViewModel(fullWidth: true, tiles: true, music: true);
         window = new DockWindow { DataContext = full };
         if (primary is not null)
             window.SetTargetMonitor(primary);
@@ -210,7 +197,7 @@ internal static class DockMotionMeasure
         window.Close();
         full.Dispose();
         var json = System.Text.Json.JsonSerializer.Serialize(results, IndentedJson);
-        File.WriteAllText(Path.Combine(outDir, "dock-" + (graphite ? "grafit" : "klasik") + "-olcum.json"), json);
+        File.WriteAllText(Path.Combine(outDir, "dock-grafit-olcum.json"), json);
         Console.WriteLine(json);
     }
 

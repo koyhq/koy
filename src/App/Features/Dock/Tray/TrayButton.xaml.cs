@@ -83,7 +83,7 @@ public partial class TrayButton : UserControl
 
     /// <summary>
     /// 0.3 Grafit dock'un tepsi oku: yuvarlak kabarık düğme, ipucu yerine Grafit etiketi (dock gösterir). Görünürlüğü
-    /// <see cref="DockGraphiteViewModel.ShowTray"/>'den (tam boy ya da küçük tepsi açıksa tek düğme). Bayrak kapalıyken kullanılmaz.
+    /// <see cref="DockGraphiteViewModel.ShowTray"/>'den (tam boy ya da küçük tepsi açıksa tek düğme). Dikey tam genişlik çubukta kullanılmaz.
     /// </summary>
     public static readonly DependencyProperty IsGraphiteProperty = DependencyProperty.Register(
         nameof(IsGraphite), typeof(bool), typeof(TrayButton),

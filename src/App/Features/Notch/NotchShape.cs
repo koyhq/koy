@@ -87,7 +87,8 @@ public class NotchShape : ContentControl
 
         // Grafit (Windows 11): içte 1 px üst ışık (%10) ve altta çok hafif yansıma (%3). Kalem şeklin kenarında,
         // yarısı klibin dışında kalır; yay her karede şekli değiştirdiği için fırça boyuta göre kurulur. Efekt yok.
-        if (_geometry is not null && NotchLook.GetDepth(this) && ActualHeight > 6)
+        // Ekrana yapışık (kulaklı) çentikte üst kenar ekranın kenarıdır: ışık çizgisi orada ekran çerçevesine çizilirdi.
+        if (_geometry is not null && NotchLook.GetDepth(this) && ActualHeight > 6 && EarRadius < 0.01)
             drawingContext.DrawGeometry(null, EdgePen(ActualHeight), _geometry);
 
         base.OnRender(drawingContext);

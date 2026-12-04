@@ -9,13 +9,6 @@ namespace Koy.Core.Tests.Appearance;
 public class KoyWindowGraphiteTests
 {
     [Fact]
-    public void Flag_is_on_by_default()
-    {
-        Assert.True(new AppearanceSettings().GraphiteWindow);
-        Assert.True(new AppSettings().Appearance.GraphiteWindow);
-    }
-
-    [Fact]
     public void Six_pages_in_sidebar_order()
     {
         Assert.Equal(
@@ -224,25 +217,21 @@ public class KoyWindowGraphiteTests
     [Fact]
     public void Mini_notch_floats_with_a_full_pill_and_pins_with_bottom_corners()
     {
-        var floating = KoyGraphitePreview.NotchShape(NotchStyleMode.Floating, false, IdleDisplayMode.ClockAndBattery);
+        var floating = KoyGraphitePreview.NotchShape(NotchStyleMode.Floating, IdleDisplayMode.ClockAndBattery);
         Assert.Equal(KoyGraphitePreview.NotchFloatingTop, floating.Top);
         Assert.Equal(floating.Height / 2, floating.TopRadius);
         Assert.Equal(floating.Height / 2, floating.BottomRadius);
 
-        var pinned = KoyGraphitePreview.NotchShape(NotchStyleMode.Pinned, false, IdleDisplayMode.ClockAndBattery);
+        var pinned = KoyGraphitePreview.NotchShape(NotchStyleMode.Pinned, IdleDisplayMode.ClockAndBattery);
         Assert.Equal(0, pinned.Top);
         Assert.Equal(0, pinned.TopRadius);
         Assert.Equal(KoyGraphitePreview.NotchPinnedRadius, pinned.BottomRadius);
     }
 
     [Fact]
-    public void Graphite_notch_is_always_floating_in_the_preview() =>
-        Assert.Equal(KoyGraphitePreview.NotchFloatingTop, KoyGraphitePreview.NotchShape(NotchStyleMode.Pinned, true, IdleDisplayMode.ClockOnly).Top);
-
-    [Fact]
     public void Mini_notch_width_follows_the_idle_content()
     {
-        double W(IdleDisplayMode m) => KoyGraphitePreview.NotchShape(NotchStyleMode.Floating, false, m).Width;
+        double W(IdleDisplayMode m) => KoyGraphitePreview.NotchShape(NotchStyleMode.Floating, m).Width;
         Assert.True(W(IdleDisplayMode.RingClockDay) > W(IdleDisplayMode.ClockAndBattery));
         Assert.True(W(IdleDisplayMode.ClockAndBattery) > W(IdleDisplayMode.ClockOnly));
         Assert.True(W(IdleDisplayMode.ClockOnly) > W(IdleDisplayMode.Nothing));

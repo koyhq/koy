@@ -59,10 +59,10 @@ public static class KoyGraphitePreview
     public const double NotchPinnedRadius = 14;
 
     /// <summary>
-    /// Mini çentiğin şekli. 0.3 çentik bayrağı açıksa biçim her zaman yüzen ada (<see cref="NotchGraphite.EffectiveStyle"/>);
-    /// genişlik boştaki içeriğe göre (saat + pil geniş, yalnız saat dar).
+    /// Mini çentiğin şekli: seçili biçime göre yüzen ada ya da ekrana yapışık; genişlik boştaki içeriğe göre
+    /// (saat + pil geniş, yalnız saat dar).
     /// </summary>
-    public static MiniNotchShape NotchShape(NotchStyleMode style, bool notchGraphite, IdleDisplayMode idle)
+    public static MiniNotchShape NotchShape(NotchStyleMode style, IdleDisplayMode idle)
     {
         var width = idle switch
         {
@@ -72,7 +72,7 @@ public static class KoyGraphitePreview
             _ => 196
         };
 
-        return NotchGraphite.EffectiveStyle(style, notchGraphite) == NotchStyleMode.Floating
+        return NotchStyle.IsFloating(style)
             ? new MiniNotchShape(width, NotchHeight, NotchFloatingTop, NotchHeight / 2, NotchHeight / 2)
             : new MiniNotchShape(width, NotchHeight, 0, 0, NotchPinnedRadius);
     }

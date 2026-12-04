@@ -8,13 +8,11 @@ namespace Koy.Core.Tests.Dock;
 public class DockGraphiteTests
 {
     [Fact]
-    public void On_by_default_and_tiles_default_to_d2()
+    public void Applies_by_default_and_tiles_default_to_d2()
     {
         var d = new DockSettings();
-        Assert.True(d.GraphiteDesign);
         Assert.True(d.GraphiteTiles);
         Assert.True(DockGraphite.Applies(d));
-        Assert.False(DockGraphite.Applies(d with { GraphiteDesign = false }));
     }
 
     [Theory]
@@ -24,19 +22,18 @@ public class DockGraphiteTests
     [InlineData(DockStyleMode.FullWidth, DockEdge.Top, true)]
     [InlineData(DockStyleMode.FullWidth, DockEdge.Left, false)]   // dikey tam genişliğin Grafit tasarımı yok
     [InlineData(DockStyleMode.FullWidth, DockEdge.Right, false)]
-    public void Applies_with_the_flag_except_vertical_full_width(DockStyleMode style, DockEdge edge, bool applies)
+    public void Applies_except_vertical_full_width(DockStyleMode style, DockEdge edge, bool applies)
     {
-        var d = new DockSettings { GraphiteDesign = true, Style = style, Edge = edge };
+        var d = new DockSettings { Style = style, Edge = edge };
         Assert.Equal(applies, DockGraphite.Applies(d));
     }
 
     [Fact]
-    public void Full_width_is_48_in_both_graphite_and_classic()
+    public void Full_width_is_48_on_the_graphite_bar_and_the_vertical_bar()
     {
-        Assert.Equal(48, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = false }));
-        Assert.Equal(48, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = true }));
+        Assert.Equal(48, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth }));
         // Dikey tam genişlik bugünkü çubukla kalır.
-        Assert.Equal(48, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth, GraphiteDesign = true, Edge = DockEdge.Left }));
+        Assert.Equal(48, DockGraphite.FullWidthHeight(new DockSettings { Style = DockStyleMode.FullWidth, Edge = DockEdge.Left }));
     }
 
     [Fact]
@@ -59,10 +56,9 @@ public class DockGraphiteTests
     {
         // "Yer ayır"da ada kenara yapışır (büyütülmüş pencereyle arada boşluk yok) ama 60 DIP kalır; bugünkü kapsül 46'ya incelir.
         var monitor = new DisplayMonitor("m", "M", new WindowRect(0, 0, 1920, 1080), new WindowRect(0, 0, 1920, 1080), true);
-        var classicDock = new DockSettings { GraphiteDesign = false };
-        var graphiteDock = new DockSettings { GraphiteDesign = true };
-        var classic = DockPositionResolver.Resolve(monitor, classicDock.Style, classicDock.Proximity, 600, default,
-            snappedHeightDip: DockGraphite.SnappedHeight(classicDock));
+        var graphiteDock = new DockSettings();
+        var classic = DockPositionResolver.Resolve(monitor, graphiteDock.Style, graphiteDock.Proximity, 600, default,
+            snappedHeightDip: DockPositionResolver.SnappedHeightDip);
         var graphite = DockPositionResolver.Resolve(monitor, graphiteDock.Style, graphiteDock.Proximity, 600, default,
             fullWidthHeightDip: DockGraphite.FullWidthHeight(graphiteDock), snappedHeightDip: DockGraphite.SnappedHeight(graphiteDock));
 
@@ -208,16 +204,14 @@ public class DockGraphiteTests
     }
 
     [Fact]
-    public void Graphite_settings_are_valid_in_both_styles_and_toggling_the_flag_rebuilds_and_reserves_again()
+    public void Tiles_are_valid_in_both_styles_but_not_on_the_vertical_bar_and_toggling_them_rebuilds()
     {
-        Assert.Equal(DockSettingScope.Both, DockSettingsMatrix.ScopeOf(nameof(DockSettings.GraphiteDesign)));
         Assert.Equal(DockSettingScope.Both, DockSettingsMatrix.ScopeOf(nameof(DockSettings.GraphiteTiles)));
+        Assert.True(DockSettingsMatrix.IsApplicable(nameof(DockSettings.GraphiteTiles), new DockSettings { Style = DockStyleMode.FullWidth }));
+        Assert.False(DockSettingsMatrix.IsApplicable(nameof(DockSettings.GraphiteTiles),
+            new DockSettings { Style = DockStyleMode.FullWidth, Edge = DockEdge.Left }));
 
         var before = new AppSettings();
-        var flag = DockSettingsDiff.Compare(before, before with { Dock = before.Dock with { GraphiteDesign = !before.Dock.GraphiteDesign } });
-        Assert.True(flag.RebuildViewModels);
-        Assert.True(flag.ReconcileAppBar);
-
         var tiles = DockSettingsDiff.Compare(before, before with { Dock = before.Dock with { GraphiteTiles = false } });
         Assert.True(tiles.RebuildViewModels);
         Assert.False(tiles.ReconcileAppBar);

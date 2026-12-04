@@ -169,7 +169,7 @@ public partial class DockWindow : Window
     {
         viewModel ??= ViewModel;
         TaskbarThemeResources.Apply(Resources, viewModel?.Taskbar.IsActive == true);
-        // Grafit renkleri tema gölgelemesinden sonra: bayrak kapalıyken yazılanlar silinir, hiçbir şey eklenmez.
+        // Grafit renkleri tema gölgelemesinden sonra: Grafit çizilmezken (dikey tam genişlik) yazılanlar silinir.
         DockGraphiteResources.Apply(Resources, viewModel?.Graphite.IsEnabled == true, viewModel?.Graphite.UsesTiles ?? true);
     }
 
@@ -178,8 +178,8 @@ public partial class DockWindow : Window
     private System.Windows.Controls.Primitives.Popup? _graphiteLabel;
 
     /// <summary>
-    /// 0.3 Grafit görünümleri yalnız bayrak açıkken oluşturulur (kapalıyken pencerede hiç yoktur, bellek ve çizim aynen
-    /// bugünkü). Bayrak kapanırsa (ViewModel yeniden kurulur) kaldırılır.
+    /// 0.3 Grafit görünümleri yalnız Grafit çizilirken oluşturulur (dikey tam genişlikte pencerede hiç yoktur). Kenar ya da
+    /// stil dikey tam genişliğe dönerse (ViewModel yeniden kurulur) kaldırılır.
     /// </summary>
     private void ApplyGraphite(DockViewModel? viewModel)
     {
@@ -233,7 +233,7 @@ public partial class DockWindow : Window
             ViewModel.AnimationStopped += OnAnimationStopped;
             ViewModel.RequestReposition += OnRequestReposition;
             ViewModel.SetMonitor(_targetMonitor);
-            // Bayrak kapalıyken ilk açılış bugünkü gibi (renk gölgelemesi yalnız SetViewModel ve tema değişiminde).
+            // Dikey tam genişlikte ilk açılış bugünkü gibi (renk gölgelemesi yalnız SetViewModel ve tema değişiminde).
             if (ViewModel.Graphite.IsEnabled)
             {
                 ApplyGraphite(ViewModel);

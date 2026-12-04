@@ -20,7 +20,7 @@ public sealed class NotchLineWindow : Window
     private DisplayMonitor _monitor;
     private nint _hwnd;
 
-    public NotchLineWindow(DisplayMonitor monitor, NotchEdgeLineColor color, int thicknessDip, double topOffsetDip = 0, bool graphite = false)
+    public NotchLineWindow(DisplayMonitor monitor, NotchEdgeLineColor color, int thicknessDip, double topOffsetDip = 0)
     {
         _topOffsetDip = topOffsetDip;
         _monitor = monitor;
@@ -44,9 +44,8 @@ public sealed class NotchLineWindow : Window
         // Çentik zemini ya da vurgu rengi; DynamicResource tema, vurgu ya da stil dosyası değişince çizgiyi kendisi günceller.
         line.SetResourceReference(Border.BackgroundProperty, NotchEdgeLine.ResourceKey(color));
         Content = line;
-        // 0.3 çentikte "çentik zemini" adanın rengidir (#131214); uygulama geneli zemin (#0A0A0B) çizgiyi adadan ayırırdı.
-        if (graphite)
-            NotchGraphiteResources.Apply(this);
+        // "Çentik zemini" adanın rengidir (#131214); uygulama geneli zemin (#0A0A0B) çizgiyi adadan ayırırdı.
+        NotchGraphiteResources.Apply(this);
     }
 
     public nint Handle => _hwnd;

@@ -81,36 +81,47 @@ public class NotchGraphiteTests
     }
 
     [Fact]
-    public void Graphite_forces_floating_island_ten_dip_below_the_edge()
+    public void Pinned_is_the_default_and_sits_on_the_edge_while_the_floating_island_is_ten_dip_below()
     {
-        Assert.Equal(NotchStyleMode.Floating, NotchGraphite.EffectiveStyle(NotchStyleMode.Pinned, graphite: true));
-        Assert.Equal(NotchStyleMode.Pinned, NotchGraphite.EffectiveStyle(NotchStyleMode.Pinned, graphite: false));
-        Assert.Equal(10, NotchGraphite.TopOffset(NotchStyleMode.Pinned, graphite: true));
-        Assert.Equal(NotchStyle.TopOffsetDip(NotchStyleMode.Floating), NotchGraphite.TopOffset(NotchStyleMode.Floating, graphite: false));
-        Assert.Equal(0, NotchGraphite.TopOffset(NotchStyleMode.Pinned, graphite: false));
+        // Burhan, 2026-12-04: 0.3 çentikte biçim seçimi kalır, varsayılan ekrana yapışık.
+        Assert.Equal(NotchStyleMode.Pinned, new Koy.Core.Settings.NotchSettings().Style);
+        Assert.Equal(0, NotchGraphite.TopOffset(NotchStyleMode.Pinned));
+        Assert.Equal(10, NotchGraphite.TopOffset(NotchStyleMode.Floating));
     }
 
     [Fact]
     public void Edge_trigger_covers_the_gap_above_the_island()
     {
-        // 150 % ölçekte 10 DIP = 15 piksel + 2 piksellik kenar.
-        Assert.Equal(17, NotchGraphite.EdgeTriggerBottomPixels(NotchStyleMode.Pinned, graphite: true, dpiScaleY: 1.5));
-        Assert.Equal(NotchStyle.EdgeTriggerBottomPixels(NotchStyleMode.Pinned, 1.5),
-            NotchGraphite.EdgeTriggerBottomPixels(NotchStyleMode.Pinned, graphite: false, dpiScaleY: 1.5));
+        // 150 % ölçekte 10 DIP = 15 piksel + 2 piksellik kenar; yapışıkta yalnız kenar.
+        Assert.Equal(17, NotchGraphite.EdgeTriggerBottomPixels(NotchStyleMode.Floating, dpiScaleY: 1.5));
+        Assert.Equal(NotchStyle.EdgeTriggerPixels, NotchGraphite.EdgeTriggerBottomPixels(NotchStyleMode.Pinned, dpiScaleY: 1.5));
     }
 
     [Fact]
-    public void Closed_surfaces_are_full_pills_and_the_open_notch_has_40_dip_corners()
+    public void Floating_closed_surfaces_are_full_pills_and_the_open_island_has_40_dip_corners()
     {
         var collapsed = NotchSizePolicy.Resolve(NotchState.Collapsed, osdActive: false, osdIsCard: false, isMusicPlaying: false);
         var card = NotchSizePolicy.Resolve(NotchState.Collapsed, osdActive: true, osdIsCard: true, isMusicPlaying: false);
         var hud = NotchSizePolicy.Resolve(NotchState.Collapsed, osdActive: true, osdIsCard: false, isMusicPlaying: false);
         var open = NotchSizePolicy.Resolve(NotchState.Expanded, osdActive: false, osdIsCard: false, isMusicPlaying: false);
 
-        Assert.Equal(collapsed.Height / 2, NotchGraphite.CornerRadius(collapsed));
-        Assert.Equal(card.Height / 2, NotchGraphite.CornerRadius(card));
-        Assert.Equal(hud.Height / 2, NotchGraphite.CornerRadius(hud));
-        Assert.Equal(40, NotchGraphite.CornerRadius(open));
+        Assert.Equal(collapsed.Height / 2, NotchGraphite.CornerRadius(NotchStyleMode.Floating, collapsed));
+        Assert.Equal(card.Height / 2, NotchGraphite.CornerRadius(NotchStyleMode.Floating, card));
+        Assert.Equal(hud.Height / 2, NotchGraphite.CornerRadius(NotchStyleMode.Floating, hud));
+        Assert.Equal(40, NotchGraphite.CornerRadius(NotchStyleMode.Floating, open));
+    }
+
+    [Fact]
+    public void Pinned_notch_keeps_the_eared_shape_corner_table()
+    {
+        foreach (var size in new[]
+        {
+            NotchSizePolicy.Resolve(NotchState.Collapsed, osdActive: false, osdIsCard: false, isMusicPlaying: false),
+            NotchSizePolicy.Resolve(NotchState.Collapsed, osdActive: true, osdIsCard: true, isMusicPlaying: false),
+            NotchSizePolicy.Resolve(NotchState.Expanded, osdActive: false, osdIsCard: false, isMusicPlaying: false),
+        })
+            Assert.Equal(size.PinnedRadius, NotchGraphite.CornerRadius(NotchStyleMode.Pinned, size));
+        Assert.Equal(NotchStyle.PinnedEarRadius, NotchStyle.EarRadius(NotchStyleMode.Pinned));
     }
 
     [Theory]

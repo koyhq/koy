@@ -23,7 +23,7 @@ public partial class DockItemsStrip : UserControl
     }
 
     // Grafit açıkken uygulama simgeleri Grafit şablonuyla çizilir; klasör ve ek öğeler (null dönünce) türlerine göre
-    // bugünkü şablonlarla kalır. Bayrak kapalıyken seçici hiç takılmaz: şerit bugünkü gibi çizilir.
+    // bugünkü şablonlarla kalır. Dikey tam genişlikte seçici hiç takılmaz: şerit bugünkü gibi çizilir.
     private void SelectTemplates()
     {
         var graphite = ViewModel?.Graphite.IsEnabled == true;
