@@ -190,12 +190,6 @@ public static class AdvancedSettings
         ["EdgeOffsetDip"] = ("Kenar uzaklığı (DIP)", "Edge offset (DIP)"),
         ["InnerPaddingDip"] = ("İç dolgu (DIP)", "Inner padding (DIP)"),
         ["IconSpacingDip"] = ("Simge boşluğu (DIP)", "Icon spacing (DIP)"),
-        ["IndicatorColor"] = ("Gösterge rengi", "Indicator color"),
-        ["IndicatorCustomColor"] = ("Özel gösterge rengi", "Custom indicator color"),
-        ["IndicatorOnePerWindow"] = ("Pencere başına gösterge", "Indicator per window"),
-        ["BadgeColor"] = ("Rozet rengi", "Badge color"),
-        ["BadgeCustomColor"] = ("Özel rozet rengi", "Custom badge color"),
-        ["BadgeCorner"] = ("Rozet köşesi", "Badge corner"),
         ["BadgeStyle"] = ("Rozet stili", "Badge style"),
         ["RevealTrigger"] = ("Belirme tetikleyicisi", "Reveal trigger"),
         ["RevealDelayMs"] = ("Belirme gecikmesi (ms)", "Reveal delay (ms)"),
@@ -203,7 +197,7 @@ public static class AdvancedSettings
         ["GroupingMode"] = ("Gruplama kipi", "Grouping mode"),
         ["WindowMonitorScope"] = ("Pencere monitör kapsamı", "Window monitor scope"),
         ["LeftClickAction"] = ("Sol tık eylemi", "Left click action"),
-        ["LabelMode"] = ("Etiket kipi", "Label mode"),
+
         ["NewTrayIconVisibility"] = ("Yeni tepsi simgesi görünürlüğü", "New tray icon visibility"),
 
         // Notch

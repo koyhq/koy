@@ -477,15 +477,6 @@
   <data name="HoverMagnifyTitle" xml:space="preserve">
     <value>Magnify icons on hover</value>
   </data>
-  <data name="IndicatorStyleTitle" xml:space="preserve">
-    <value>Indicator style</value>
-  </data>
-  <data name="IndicatorDot" xml:space="preserve">
-    <value>Dot</value>
-  </data>
-  <data name="IndicatorLine" xml:space="preserve">
-    <value>Line</value>
-  </data>
   <data name="DockWindowBehaviorHeader" xml:space="preserve">
     <value>Window behavior</value>
   </data>
@@ -1959,12 +1950,6 @@
   <data name="DockTaskbarSettings" xml:space="preserve">
     <value>Taskbar settings</value>
   </data>
-  <data name="DockSearchBox" xml:space="preserve">
-    <value>Search</value>
-  </data>
-  <data name="DockTaskView" xml:space="preserve">
-    <value>Task view</value>
-  </data>
   <data name="DockStyleCapsuleDesc" xml:space="preserve">
     <value>Koy's own floating dock. You choose how it behaves when a window comes close.</value>
   </data>
@@ -1977,32 +1962,8 @@
   <data name="DockTaskbarAlignmentTitle" xml:space="preserve">
     <value>Taskbar alignment</value>
   </data>
-  <data name="DockTaskbarItemsHeader" xml:space="preserve">
-    <value>Taskbar items</value>
-  </data>
   <data name="DockTaskbarBehaviorsHeader" xml:space="preserve">
     <value>Taskbar behaviors</value>
-  </data>
-  <data name="DockTaskbarSearchTitle" xml:space="preserve">
-    <value>Search</value>
-  </data>
-  <data name="DockSearchHide" xml:space="preserve">
-    <value>Hide</value>
-  </data>
-  <data name="DockSearchIcon" xml:space="preserve">
-    <value>Search icon only</value>
-  </data>
-  <data name="DockSearchIconLabel" xml:space="preserve">
-    <value>Search icon and label</value>
-  </data>
-  <data name="DockSearchBoxOpt" xml:space="preserve">
-    <value>Search box</value>
-  </data>
-  <data name="DockTaskViewTitle" xml:space="preserve">
-    <value>Task view</value>
-  </data>
-  <data name="DockWidgetsTitle" xml:space="preserve">
-    <value>Widgets</value>
   </data>
   <data name="DockTaskbarAutoHideTitle" xml:space="preserve">
     <value>Automatically hide the taskbar</value>
@@ -3078,30 +3039,6 @@
   <data name="ProfileErrorSaveFailed" xml:space="preserve">
     <value>Could not save the profile list. Check disk space and try again.</value>
   </data>
-  <data name="IndicatorHighlight" xml:space="preserve">
-    <value>Highlight</value>
-  </data>
-  <data name="IndicatorColorTitle" xml:space="preserve">
-    <value>Indicator color</value>
-  </data>
-  <data name="ColorAccent" xml:space="preserve">
-    <value>Accent</value>
-  </data>
-  <data name="ColorNeutral" xml:space="preserve">
-    <value>Neutral</value>
-  </data>
-  <data name="ColorCustom" xml:space="preserve">
-    <value>Custom</value>
-  </data>
-  <data name="ColorCustomHint" xml:space="preserve">
-    <value>Custom color as #RRGGBB (falls back to accent if invalid)</value>
-  </data>
-  <data name="IndicatorOnePerWindowTitle" xml:space="preserve">
-    <value>One dot per window</value>
-  </data>
-  <data name="IndicatorOnePerWindowDesc" xml:space="preserve">
-    <value>With the dot style, show a dot for each open window (up to three).</value>
-  </data>
   <data name="DockBadgesHeader" xml:space="preserve">
     <value>Badges</value>
   </data>
@@ -3117,9 +3054,6 @@
   <data name="BadgeDotOnly" xml:space="preserve">
     <value>Dot only</value>
   </data>
-  <data name="BadgeCornerTitle" xml:space="preserve">
-    <value>Badge corner</value>
-  </data>
   <data name="CornerTopLeft" xml:space="preserve">
     <value>Top left</value>
   </data>
@@ -3131,9 +3065,6 @@
   </data>
   <data name="CornerBottomRight" xml:space="preserve">
     <value>Bottom right</value>
-  </data>
-  <data name="BadgeColorTitle" xml:space="preserve">
-    <value>Badge color</value>
   </data>
   <data name="RevealTriggerTitle" xml:space="preserve">
     <value>Reveal trigger</value>
@@ -3497,18 +3428,6 @@
   </data>
   <data name="DockGroupingModeWhenSpaceRunsOut" xml:space="preserve">
     <value>When space runs out</value>
-  </data>
-  <data name="DockLabelModeTitle" xml:space="preserve">
-    <value>App labels</value>
-  </data>
-  <data name="DockLabelModeNever" xml:space="preserve">
-    <value>Never</value>
-  </data>
-  <data name="DockLabelModeAlways" xml:space="preserve">
-    <value>Always</value>
-  </data>
-  <data name="DockLabelModeOnHover" xml:space="preserve">
-    <value>On hover</value>
   </data>
   <data name="NavExtensions" xml:space="preserve">
     <value>Extensions</value>

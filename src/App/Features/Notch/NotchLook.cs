@@ -5,23 +5,16 @@ using System.Windows.Media;
 namespace Koy.App.Features.Notch;
 
 /// <summary>
-/// Çentik görünümü (0.3 Grafit Ada). İki kalıtılan ekli özellik NotchWindow kökünde bir kez atanır, sayfalar
-/// ve şablonlar (DataTemplate içi dahil) okur: <see cref="IsGraphiteProperty"/> yerleşim ve köşe kararları için
-/// (yüksek karşıtlıkta da true; sistem renkleri kalır), <see cref="DepthProperty"/> ışık / gölge çizgisi / kapak sızıntısı
-/// için (Windows 10'da ve yüksek karşıtlıkta kapalı, düz renk).
+/// Çentik görünümü (0.3 Grafit Ada). Kalıtılan <see cref="DepthProperty"/> NotchWindow kökünde bir kez atanır, sayfalar
+/// ve şablonlar (DataTemplate içi dahil) ışık / gölge çizgisi / kapak sızıntısı için okur (Windows 10'da ve yüksek
+/// karşıtlıkta kapalı, düz renk). Çentik hep Grafit olduğundan ayrı bir Grafit işareti yok.
 /// </summary>
 public static class NotchLook
 {
-    public static readonly DependencyProperty IsGraphiteProperty =
-        DependencyProperty.RegisterAttached("IsGraphite", typeof(bool), typeof(NotchLook),
-            new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender));
-
     public static readonly DependencyProperty DepthProperty =
         DependencyProperty.RegisterAttached("Depth", typeof(bool), typeof(NotchLook),
             new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits | FrameworkPropertyMetadataOptions.AffectsRender));
 
-    public static bool GetIsGraphite(DependencyObject d) => (bool)d.GetValue(IsGraphiteProperty);
-    public static void SetIsGraphite(DependencyObject d, bool value) => d.SetValue(IsGraphiteProperty, value);
     public static bool GetDepth(DependencyObject d) => (bool)d.GetValue(DepthProperty);
     public static void SetDepth(DependencyObject d, bool value) => d.SetValue(DepthProperty, value);
 

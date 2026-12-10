@@ -175,7 +175,7 @@ public sealed class NotchPageTop : KoyGraphitePageTop
     }
 }
 
-/// <summary>Dock: mini dock + Dock biçimi, Grup karoları (Grafit dock'ta), Pencere yaklaşınca (kapsülde), Çalışan göstergesi (dikey tam genişlikte).</summary>
+/// <summary>Dock: mini dock + Dock biçimi, Grup karoları (Grafit dock'ta), Pencere yaklaşınca (kapsülde).</summary>
 public sealed class DockPageTop : KoyGraphitePageTop
 {
     private static readonly (DockProximityMode Value, string Key, string Note)[] Proximity =
@@ -187,18 +187,14 @@ public sealed class DockPageTop : KoyGraphitePageTop
         (DockProximityMode.AlwaysFloating, "ProxAlwaysFloating", "ProxAlwaysFloatingDesc"),
     ];
 
-    private static readonly (DockIndicatorStyle Value, string Key)[] Indicators =
-        [(DockIndicatorStyle.Dot, "IndicatorDot"), (DockIndicatorStyle.Line, "IndicatorLine"), (DockIndicatorStyle.Highlight, "IndicatorHighlight")];
-
     private readonly MiniDockPreview _preview = new();
     private readonly FrameworkElement _tiles;
     private readonly FrameworkElement _proximity;
-    private readonly FrameworkElement _indicator;
     private readonly Grid _styleRow;
 
     public DockPageTop(KoyWindowViewModel vm)
         : base(vm, nameof(KoyWindowViewModel.DockStyle), nameof(KoyWindowViewModel.DockGraphiteTiles),
-            nameof(KoyWindowViewModel.DockProximity), nameof(KoyWindowViewModel.DockIndicatorStyle), nameof(KoyWindowViewModel.DockEdge))
+            nameof(KoyWindowViewModel.DockProximity), nameof(KoyWindowViewModel.DockEdge))
     {
         Children.Add(_preview);
         var style = Add(new KoyOptionCardGroup("DockStyleTitle",
@@ -213,17 +209,12 @@ public sealed class DockPageTop : KoyGraphitePageTop
         var proximity = Add(new KoyOptionCardGroup("DockProximityTitle",
             [.. Proximity.Select(p => new OptionCardItem(p.Value, p.Key, () => GraphiteThumbs.Proximity(KoyGraphitePreview.DockScene(DockStyleMode.FloatingCapsule, p.Value))))],
             () => Vm.DockProximity, v => Vm.DockProximity = (DockProximityMode)v));
-        var indicator = Add(new KoyOptionCardGroup("IndicatorStyleTitle",
-            [.. Indicators.Select(i => new OptionCardItem(i.Value, i.Key, () => GraphiteThumbs.Indicator(i.Value)))],
-            () => Vm.DockIndicatorStyle, v => Vm.DockIndicatorStyle = (DockIndicatorStyle)v));
 
         _tiles = tiles;
         _proximity = proximity;
-        _indicator = indicator;
         _styleRow = Columns((style, 1), (tiles, 1));
         Children.Add(_styleRow);
         Children.Add(Columns((proximity, 1)));
-        Children.Add(Columns((indicator, 1)));
         Ready();
     }
 
@@ -234,16 +225,12 @@ public sealed class DockPageTop : KoyGraphitePageTop
         var style = Shown(0, Vm.DockStyle);
         var tiles = Groups[1].Hovered is bool h ? h : Vm.DockGraphiteTiles;
         var proximity = Shown(2, Vm.DockProximity);
-        var indicator = Shown(3, Vm.DockIndicatorStyle);
         // Grup karoları yalnız Grafit dock'ta (dikey tam genişlik bugünkü çubuk), "Pencere yaklaşınca" yalnız kapsülde geçerli (DockSettingsMatrix).
         var graphite = DockGraphite.Applies(Vm.DockScope);
         _tiles.Visibility = graphite ? Visibility.Visible : Visibility.Collapsed;
         _styleRow.ColumnDefinitions[1].Width = graphite ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
         Groups[0].Margin = new Thickness(0, 0, graphite ? 4 : 0, 8);
         _proximity.Visibility = Vm.DockStyle == DockStyleMode.FullWidth ? Visibility.Collapsed : Visibility.Visible;
-        // Grafit kendi göstergesini çizer (nokta → çizgi); seçim yalnız bugünkü dock'ta etkili.
-        _indicator.Visibility = DockSettingsMatrix.IsApplicable(nameof(Koy.Core.Settings.DockSettings.IndicatorStyle), Vm.DockScope)
-            ? Visibility.Visible : Visibility.Collapsed;
 
         var scene = KoyGraphitePreview.DockScene(style, proximity);
         var (index, value) = Hover();
@@ -251,10 +238,9 @@ public sealed class DockPageTop : KoyGraphitePageTop
         {
             0 => style == DockStyleMode.FullWidth ? "DockStyleFullDesc" : "DockStyleCapsuleDesc",
             1 => tiles ? "GraphiteTilesOn" : "GraphiteTilesOff",
-            3 => Indicators.First(i => i.Value == indicator).Key,
             _ => scene.FullWidth ? "DockStyleFullDesc" : Proximity.First(p => p.Value == proximity).Note,
         };
-        _preview.Update(scene, tiles && graphite, indicator, Strings.Get(note), hovered: value is not null, animate);
+        _preview.Update(scene, tiles && graphite, Strings.Get(note), hovered: value is not null, animate);
     }
 }
 

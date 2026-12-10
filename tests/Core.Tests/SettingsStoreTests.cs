@@ -119,7 +119,7 @@ public sealed class SettingsStoreTests : IDisposable
     public void Round_trips_with_new_ui_settings()
     {
         var store = NewStore();
-        var settings = new AppSettings { Dock = new DockSettings { IconSize = 24.0, MiddleClickAction = MiddleClickAction.Close, IndicatorStyle = DockIndicatorStyle.Line }, Notch = new NotchSettings { IdleDisplay = IdleDisplayMode.ClockOnly, OpenBehavior = NotchOpenBehavior.Hover, WheelAction = WheelAction.Volume }, Appearance = new AppearanceSettings { Material = MaterialLevel.Frosted } };
+        var settings = new AppSettings { Dock = new DockSettings { IconSize = 24.0, MiddleClickAction = MiddleClickAction.Close }, Notch = new NotchSettings { IdleDisplay = IdleDisplayMode.ClockOnly, OpenBehavior = NotchOpenBehavior.Hover, WheelAction = WheelAction.Volume }, Appearance = new AppearanceSettings { Material = MaterialLevel.Frosted } };
 
         store.Save(settings);
         var loaded = store.Load();
@@ -131,7 +131,6 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(MaterialLevel.Frosted, loaded.Appearance.Material);
         Assert.Equal(WheelAction.Volume, loaded.Notch.WheelAction);
         Assert.Equal(MiddleClickAction.Close, loaded.Dock.MiddleClickAction);
-        Assert.Equal(DockIndicatorStyle.Line, loaded.Dock.IndicatorStyle);
     }
 
     [Fact]

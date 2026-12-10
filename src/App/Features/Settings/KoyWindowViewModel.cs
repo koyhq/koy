@@ -682,16 +682,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
         set => DockProximity = value ? DockProximityMode.AlwaysHidden : DockProximityMode.ReserveSpace;
     }
 
-    // ---- Windows 11 "Görev çubuğu davranışları/öğeleri" (yalnız tam genişlik; Core/Dock/DockSettingsMatrix) ----
-    [ObservableProperty]
-    private TaskbarSearchMode _dockTaskbarSearch = TaskbarSearchMode.Box;
-
-    [ObservableProperty]
-    private bool _dockTaskbarShowTaskView = true;
-
-    [ObservableProperty]
-    private bool _dockTaskbarShowWidgets = true;
-
+    // ---- Windows 11 "Görev çubuğu davranışları" (yalnız tam genişlik; Core/Dock/DockSettingsMatrix) ----
     [ObservableProperty]
     private bool _dockTaskbarShowFlashing = true;
 
@@ -743,16 +734,10 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     private bool _dockGraphiteTiles = true;
 
     [ObservableProperty]
-    private DockIndicatorStyle _dockIndicatorStyle;
-
-    [ObservableProperty]
     private DockLeftClickAction _dockLeftClickAction = DockLeftClickAction.MinimizeIfActive;
 
     [ObservableProperty]
     private DockGroupingMode _dockGroupingMode = DockGroupingMode.Always;
-
-    [ObservableProperty]
-    private DockLabelMode _dockLabelMode = DockLabelMode.Never;
 
     [ObservableProperty]
     private DockWindowMonitorScope _dockWindowMonitorScope = DockWindowMonitorScope.AllMonitors;
@@ -761,25 +746,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     private bool _dockShowBadges = true;
 
     [ObservableProperty]
-    private DockColorSource _dockIndicatorColor = DockColorSource.Accent;
-
-    [ObservableProperty]
-    private string _dockIndicatorCustomColor = "";
-
-    [ObservableProperty]
-    private bool _dockIndicatorOnePerWindow;
-
-    [ObservableProperty]
     private DockBadgeStyle _dockBadgeStyle = DockBadgeStyle.Number;
-
-    [ObservableProperty]
-    private DockBadgeCorner _dockBadgeCorner = DockBadgeCorner.TopRight;
-
-    [ObservableProperty]
-    private DockColorSource _dockBadgeColor = DockColorSource.Accent;
-
-    [ObservableProperty]
-    private string _dockBadgeCustomColor = "";
 
     [ObservableProperty]
     private DockRevealTrigger _dockRevealTrigger = DockRevealTrigger.EdgeHold;
@@ -1311,9 +1278,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             DockInnerPaddingDip = DockLayoutLimits.ClampInnerPaddingDip(s.Dock.InnerPaddingDip);
             DockIconSpacingDip = DockLayoutLimits.ClampIconSpacingDip(s.Dock.IconSpacingDip);
             DockIconAlignment = s.Dock.IconAlignment;
-            DockTaskbarSearch = s.Dock.TaskbarSearch;
-            DockTaskbarShowTaskView = s.Dock.TaskbarShowTaskView;
-            DockTaskbarShowWidgets = s.Dock.TaskbarShowWidgets;
             DockTaskbarShowFlashing = s.Dock.TaskbarShowFlashing;
             DockTaskbarClockSeconds = s.Dock.TaskbarClockSeconds;
             DockTaskbarShowDesktopCorner = s.Dock.TaskbarShowDesktopCorner;
@@ -1334,14 +1298,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             DockThumbnailDelayMs = s.Dock.ThumbnailDelayMs;
             DockDodgeDelayMs = s.Dock.DodgeDelayMs;
             DockIconSize = s.Dock.IconSize > 0 ? s.Dock.IconSize : 28.0;
-            DockIndicatorStyle = s.Dock.IndicatorStyle;
-            DockIndicatorColor = s.Dock.IndicatorColor;
-            DockIndicatorCustomColor = s.Dock.IndicatorCustomColor ?? "";
-            DockIndicatorOnePerWindow = s.Dock.IndicatorOnePerWindow;
             DockBadgeStyle = s.Dock.BadgeStyle;
-            DockBadgeCorner = s.Dock.BadgeCorner;
-            DockBadgeColor = s.Dock.BadgeColor;
-            DockBadgeCustomColor = s.Dock.BadgeCustomColor ?? "";
             DockRevealTrigger = s.Dock.RevealTrigger;
             DockRevealDelayMs = s.Dock.RevealDelayMs;
             DockHiddenEdgeLine = s.Dock.HiddenEdgeLine;
@@ -1351,7 +1308,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
             LoadTrayApps(s.Dock);
             DockLeftClickAction = s.Dock.LeftClickAction;
             DockGroupingMode = s.Dock.GroupingMode;
-            DockLabelMode = s.Dock.LabelMode;
             DockWindowMonitorScope = s.Dock.WindowMonitorScope;
 
             NotchHideInFullscreen = s.Notch.HideInFullscreen;
@@ -1746,9 +1702,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 InnerPaddingDip = DockLayoutLimits.ClampInnerPaddingDip(DockInnerPaddingDip),
                 IconSpacingDip = DockLayoutLimits.ClampIconSpacingDip(DockIconSpacingDip),
                 IconAlignment = DockIconAlignment,
-                TaskbarSearch = DockTaskbarSearch,
-                TaskbarShowTaskView = DockTaskbarShowTaskView,
-                TaskbarShowWidgets = DockTaskbarShowWidgets,
                 TaskbarShowFlashing = DockTaskbarShowFlashing,
                 TaskbarClockSeconds = DockTaskbarClockSeconds,
                 TaskbarShowDesktopCorner = DockTaskbarShowDesktopCorner,
@@ -1769,14 +1722,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 ThumbnailDelayMs = DockThumbnailDelayMs,
                 DodgeDelayMs = DockDodgeDelayMs,
                 IconSize = DockIconSize,
-                IndicatorStyle = DockIndicatorStyle,
-                IndicatorColor = DockIndicatorColor,
-                IndicatorCustomColor = DockIndicatorCustomColor,
-                IndicatorOnePerWindow = DockIndicatorOnePerWindow,
                 BadgeStyle = DockBadgeStyle,
-                BadgeCorner = DockBadgeCorner,
-                BadgeColor = DockBadgeColor,
-                BadgeCustomColor = DockBadgeCustomColor,
                 RevealTrigger = DockRevealTrigger,
                 RevealDelayMs = DockRevealDelayMs,
                 HiddenEdgeLine = DockHiddenEdgeLine,
@@ -1784,7 +1730,6 @@ public sealed partial class KoyWindowViewModel : ObservableObject
                 TrayAppVisibility = TrayAppsForSave(),
                 LeftClickAction = DockLeftClickAction,
                 GroupingMode = DockGroupingMode,
-                LabelMode = DockLabelMode,
                 WindowMonitorScope = DockWindowMonitorScope,
                 MiddleClickAction = MiddleClickAction
             },
