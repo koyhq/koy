@@ -73,7 +73,6 @@ internal static class LegacyValueTranslator
         ["NotchOpenBehavior"] = node => Number(node, "Hover", "Click"),
         ["WheelAction"] = node => Number(node, "SwitchPanel", "Volume"),
         ["MiddleClickAction"] = node => Number(node, "NewWindow", "Close"),
-        ["DockIndicatorStyle"] = node => Number(node, "Dot", "Line"),
     };
 
     private static string? Text(JsonNode node, Dictionary<string, string> map)

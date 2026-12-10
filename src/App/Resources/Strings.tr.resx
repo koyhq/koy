@@ -477,15 +477,6 @@
   <data name="HoverMagnifyTitle" xml:space="preserve">
     <value>Üzerine gelince simgeleri büyüt</value>
   </data>
-  <data name="IndicatorStyleTitle" xml:space="preserve">
-    <value>Gösterge stili</value>
-  </data>
-  <data name="IndicatorDot" xml:space="preserve">
-    <value>Nokta</value>
-  </data>
-  <data name="IndicatorLine" xml:space="preserve">
-    <value>Çizgi</value>
-  </data>
   <data name="DockWindowBehaviorHeader" xml:space="preserve">
     <value>Pencere davranışı</value>
   </data>
@@ -1959,12 +1950,6 @@
   <data name="DockTaskbarSettings" xml:space="preserve">
     <value>Görev çubuğu ayarları</value>
   </data>
-  <data name="DockSearchBox" xml:space="preserve">
-    <value>Ara</value>
-  </data>
-  <data name="DockTaskView" xml:space="preserve">
-    <value>Görev görünümü</value>
-  </data>
   <data name="DockStyleCapsuleDesc" xml:space="preserve">
     <value>Koy'un havada duran kendi dock'u. Pencere yaklaşınca nasıl davranacağını sen seçersin.</value>
   </data>
@@ -1977,32 +1962,8 @@
   <data name="DockTaskbarAlignmentTitle" xml:space="preserve">
     <value>Görev çubuğu hizalaması</value>
   </data>
-  <data name="DockTaskbarItemsHeader" xml:space="preserve">
-    <value>Görev çubuğu öğeleri</value>
-  </data>
   <data name="DockTaskbarBehaviorsHeader" xml:space="preserve">
     <value>Görev çubuğu davranışları</value>
-  </data>
-  <data name="DockTaskbarSearchTitle" xml:space="preserve">
-    <value>Arama</value>
-  </data>
-  <data name="DockSearchHide" xml:space="preserve">
-    <value>Gizle</value>
-  </data>
-  <data name="DockSearchIcon" xml:space="preserve">
-    <value>Yalnızca arama simgesi</value>
-  </data>
-  <data name="DockSearchIconLabel" xml:space="preserve">
-    <value>Arama simgesi ve etiketi</value>
-  </data>
-  <data name="DockSearchBoxOpt" xml:space="preserve">
-    <value>Arama kutusu</value>
-  </data>
-  <data name="DockTaskViewTitle" xml:space="preserve">
-    <value>Görev görünümü</value>
-  </data>
-  <data name="DockWidgetsTitle" xml:space="preserve">
-    <value>Pencere öğeleri</value>
   </data>
   <data name="DockTaskbarAutoHideTitle" xml:space="preserve">
     <value>Görev çubuğunu otomatik olarak gizle</value>
@@ -3078,30 +3039,6 @@
   <data name="ProfileErrorSaveFailed" xml:space="preserve">
     <value>Profil listesi kaydedilemedi. Disk alanını kontrol edip yeniden dene.</value>
   </data>
-  <data name="IndicatorHighlight" xml:space="preserve">
-    <value>Arka plan</value>
-  </data>
-  <data name="IndicatorColorTitle" xml:space="preserve">
-    <value>Gösterge rengi</value>
-  </data>
-  <data name="ColorAccent" xml:space="preserve">
-    <value>Vurgu</value>
-  </data>
-  <data name="ColorNeutral" xml:space="preserve">
-    <value>Nötr</value>
-  </data>
-  <data name="ColorCustom" xml:space="preserve">
-    <value>Özel</value>
-  </data>
-  <data name="ColorCustomHint" xml:space="preserve">
-    <value>Özel renk #RRGGBB biçiminde (geçersizse vurgu rengi kullanılır)</value>
-  </data>
-  <data name="IndicatorOnePerWindowTitle" xml:space="preserve">
-    <value>Pencere başına bir nokta</value>
-  </data>
-  <data name="IndicatorOnePerWindowDesc" xml:space="preserve">
-    <value>Nokta kipinde her açık pencere için bir nokta gösterir (en çok üç).</value>
-  </data>
   <data name="DockBadgesHeader" xml:space="preserve">
     <value>Rozetler</value>
   </data>
@@ -3117,9 +3054,6 @@
   <data name="BadgeDotOnly" xml:space="preserve">
     <value>Yalnız nokta</value>
   </data>
-  <data name="BadgeCornerTitle" xml:space="preserve">
-    <value>Rozet köşesi</value>
-  </data>
   <data name="CornerTopLeft" xml:space="preserve">
     <value>Sol üst</value>
   </data>
@@ -3131,9 +3065,6 @@
   </data>
   <data name="CornerBottomRight" xml:space="preserve">
     <value>Sağ alt</value>
-  </data>
-  <data name="BadgeColorTitle" xml:space="preserve">
-    <value>Rozet rengi</value>
   </data>
   <data name="RevealTriggerTitle" xml:space="preserve">
     <value>Açılma tetikleyicisi</value>
@@ -3497,18 +3428,6 @@
   </data>
   <data name="DockGroupingModeWhenSpaceRunsOut" xml:space="preserve">
     <value>Yer kalmayınca</value>
-  </data>
-  <data name="DockLabelModeTitle" xml:space="preserve">
-    <value>Uygulama etiketleri</value>
-  </data>
-  <data name="DockLabelModeNever" xml:space="preserve">
-    <value>Hiçbir zaman</value>
-  </data>
-  <data name="DockLabelModeAlways" xml:space="preserve">
-    <value>Her zaman</value>
-  </data>
-  <data name="DockLabelModeOnHover" xml:space="preserve">
-    <value>Üzerine gelince</value>
   </data>
   <data name="NavExtensions" xml:space="preserve">
     <value>Eklentiler</value>

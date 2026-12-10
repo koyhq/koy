@@ -48,9 +48,6 @@ public readonly record struct DockSettingsDiff(
                       || before.Appearance.IconPack != after.Appearance.IconPack
                       || before.Appearance.IconPackFolder != after.Appearance.IconPackFolder
                       || !Equals(before.Appearance.AppIconOverrides, after.Appearance.AppIconOverrides)
-                      // Tam genişlik hava öğesi birimi ve konumu kurulurken okur (DockWeatherViewModel).
-                      || before.General.TemperatureUnit != after.General.TemperatureUnit
-                      || before.Weather != after.Weather
                       || power;
 
         return new DockSettingsDiff(rebuild, monitors, appBar, taskbar, tray, power);

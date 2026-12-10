@@ -46,9 +46,7 @@ public static class SettingsPropertyEffects
     private static readonly FrozenSet<string> DockExtra = new[]
     {
         "HideWindowsTaskbar", "BatterySaverReduceMotion", "MiddleClickAction", "Material", "IconPack",
-        "IconPackFolder", "MaterialReadabilityGuard", "AnimationSpeed", "RespectReduceMotion",
-        // Tam genişlik dock'un hava öğesi (DockSettingsDiff yalnız gerçekten değiştiyse yeniden kurar).
-        "TemperatureUnit", "WeatherRefreshInterval"
+        "IconPackFolder", "MaterialReadabilityGuard", "AnimationSpeed", "RespectReduceMotion"
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>Değişince çentik yeniden kurulan özellikler (NotchEnabled hariç, o ayrı açma/kapama yolundan).</summary>

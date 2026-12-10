@@ -221,13 +221,11 @@ public static class SettingsProfileCodec
                     || !Enum.IsDefined(s.Appearance.IconPack) || !double.IsFinite(s.Appearance.BaseFontSize),
                 ProfileSection.Dock =>
                     !Enum.IsDefined(s.Dock.Visibility) || !Enum.IsDefined(s.Dock.Style) || !Enum.IsDefined(s.Dock.IconAlignment)
-                    || !Enum.IsDefined(s.Dock.Proximity) || !Enum.IsDefined(s.Dock.StartIcon) || !Enum.IsDefined(s.Dock.IndicatorStyle)
+                    || !Enum.IsDefined(s.Dock.Proximity) || !Enum.IsDefined(s.Dock.StartIcon)
                     || !Enum.IsDefined(s.Dock.MiddleClickAction) || !double.IsFinite(s.Dock.IconSize)
-                    || !Enum.IsDefined(s.Dock.IndicatorColor) || !Enum.IsDefined(s.Dock.BadgeColor)
-                    || !Enum.IsDefined(s.Dock.BadgeCorner) || !Enum.IsDefined(s.Dock.BadgeStyle) || !Enum.IsDefined(s.Dock.RevealTrigger)
+                    || !Enum.IsDefined(s.Dock.BadgeStyle) || !Enum.IsDefined(s.Dock.RevealTrigger)
                     || !Enum.IsDefined(s.Dock.GroupingMode) || !Enum.IsDefined(s.Dock.WindowMonitorScope)
-                    || !Enum.IsDefined(s.Dock.LeftClickAction) || !Enum.IsDefined(s.Dock.LabelMode)
-                    || !Enum.IsDefined(s.Dock.NewTrayIconVisibility) || !Enum.IsDefined(s.Dock.TaskbarSearch),
+                    || !Enum.IsDefined(s.Dock.LeftClickAction) || !Enum.IsDefined(s.Dock.NewTrayIconVisibility),
                 ProfileSection.Notch =>
                     !Enum.IsDefined(s.Notch.Visibility) || !Enum.IsDefined(s.Notch.Style) || !Enum.IsDefined(s.Notch.OpenBehavior)
                     || !Enum.IsDefined(s.Notch.IdleDisplay) || !Enum.IsDefined(s.Notch.WheelAction)

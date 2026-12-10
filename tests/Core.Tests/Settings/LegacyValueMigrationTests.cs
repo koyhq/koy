@@ -30,7 +30,6 @@ public class LegacyValueMigrationTests
         Assert.Equal(NotchOpenBehavior.Click, s.Notch.OpenBehavior);              // 1
         Assert.Equal(WheelAction.Volume, s.Notch.WheelAction);                         // 1
         Assert.Equal(MiddleClickAction.Close, s.Dock.MiddleClickAction);              // 1
-        Assert.Equal(DockIndicatorStyle.Line, s.Dock.IndicatorStyle);             // 1
 
         // Dönüştürülmeyen alanlar olduğu gibi kalır.
         Assert.Equal("#FF8800", s.Appearance.AccentColor);
@@ -124,12 +123,6 @@ public class LegacyValueMigrationTests
     [InlineData(1, MiddleClickAction.Close)]
     public void Middle_click_ints(int stored, MiddleClickAction expected) =>
         Assert.Equal(expected, LoadWith("MiddleClickAction", stored.ToString(System.Globalization.CultureInfo.InvariantCulture)).Dock.MiddleClickAction);
-
-    [Theory]
-    [InlineData(0, DockIndicatorStyle.Dot)]
-    [InlineData(1, DockIndicatorStyle.Line)]
-    public void Dock_indicator_ints(int stored, DockIndicatorStyle expected) =>
-        Assert.Equal(expected, LoadWith("DockIndicatorStyle", stored.ToString(System.Globalization.CultureInfo.InvariantCulture)).Dock.IndicatorStyle);
 
     [Fact]
     public void An_unknown_value_resets_only_its_own_field_and_keeps_the_rest_of_the_file()

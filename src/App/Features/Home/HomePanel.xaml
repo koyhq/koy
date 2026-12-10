@@ -49,12 +49,6 @@
         </DataTrigger>
       </Style.Triggers>
     </Style>
-    <!-- Albüm kapağı stili: kapağın üstüne kart tonu, onun üstüne koyu perde (#0A0A0B 0,55 → 0,85). BlurEffect yok. -->
-    <LinearGradientBrush x:Key="MusicArtworkVeil" StartPoint="0,0" EndPoint="0,1">
-      <GradientStop Color="#8C0A0A0B" Offset="0" />
-      <GradientStop Color="#D90A0A0B" Offset="1" />
-    </LinearGradientBrush>
-
     <!-- Yuvarlak oynatıcı düğmesi: fare üstünde hafif ışık, basınca hafif küçülme -->
     <Style x:Key="PlayerButtonStyle" TargetType="Button">
       <Setter Property="Background" Value="Transparent" />
@@ -103,12 +97,6 @@
           </ControlTemplate>
         </Setter.Value>
       </Setter>
-      <Style.Triggers>
-        <!-- Grafit: zemini olmayan oynatıcı düğmesi kabarık #2A2729 alır (yerel zemin, ör. beyaz oynat, öncelikli kalır) -->
-        <DataTrigger Binding="{Binding (notch:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
-          <Setter Property="Background" Value="{DynamicResource KoyNotchChip}" />
-        </DataTrigger>
-      </Style.Triggers>
     </Style>
 
     <!-- Kart içi düz düğme: yalnız tıklanabilir yüzey -->
@@ -183,57 +171,11 @@
     <!-- ============================== MÜZİK YÜZÜ ============================== -->
     <notch:NotchTile x:Name="MusicFace" CornerRadius="20" Padding="18" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1"
             MouseLeftButtonDown="MusicCard_MouseLeftButtonDown" RenderOptions.BitmapScalingMode="Linear"
+            Background="{DynamicResource KoyNotchMusicCard}"
             Visibility="{Binding IsMusicPage, Converter={StaticResource BoolToVis}}">
-      <Border.Style>
-        <Style TargetType="Border">
-          <Setter Property="Background" Value="{DynamicResource KoyNotchMusicCard}" />
-          <Style.Triggers>
-            <DataTrigger Binding="{Binding Music.HasTint}" Value="True">
-              <Setter Property="Background" Value="{Binding Music.CardBrush}" />
-            </DataTrigger>
-            <DataTrigger Binding="{Binding Music.HasBackdrop}" Value="True">
-              <Setter Property="Background" Value="{Binding Music.BackdropBrush}" />
-            </DataTrigger>
-            <!-- 0.3 Grafit: kabarık karo (#1C1B1E); kapak rengi aşağıdaki durgun sızıntıyla gelir. Son tetikleyici, öncekileri ezer. -->
-            <DataTrigger Binding="{Binding (notch:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
-              <Setter Property="Background" Value="{DynamicResource KoyNotchMusicCard}" />
-            </DataTrigger>
-          </Style.Triggers>
-        </Style>
-      </Border.Style>
+      <!-- 0.3 Grafit: kabarık karo (#1C1B1E); kapak rengi aşağıdaki durgun sızıntıyla gelir. -->
 
       <Grid>
-        <!-- Albüm kapağı stili: kart zemini büyütülmüş kapak; üstüne kart tonu ve koyu perde. Kenarlara kadar uzanır. -->
-        <Border Margin="-18" CornerRadius="20" IsHitTestVisible="False" Background="{Binding Music.TintOverlayBrush}">
-          <Border.Style>
-            <Style TargetType="Border">
-              <Setter Property="Visibility" Value="{Binding Music.HasBackdrop, Converter={StaticResource BoolToVis}}" />
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding (notch:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
-                  <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </Border.Style>
-          <Border CornerRadius="20" Background="{StaticResource MusicArtworkVeil}" />
-        </Border>
-
-        <!-- Akan kapak rengi (#182): kart kapaktan boyanıyorsa üç leke yavaşça dolaşır (çalarken, 15 fps).
-             Kartta canlı arka plana göre önceliklidir (Burhan, 2026-11-21): o zaman karttaki canlı arka plan çizilmez. -->
-        <Grid Margin="-18" IsHitTestVisible="False">
-          <Grid.Style>
-            <Style TargetType="Grid">
-              <Setter Property="Visibility" Value="{Binding Music.HasTint, Converter={StaticResource BoolToVis}}" />
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding (notch:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
-                  <Setter Property="Visibility" Value="Collapsed" />
-                </DataTrigger>
-              </Style.Triggers>
-            </Style>
-          </Grid.Style>
-          <music:CoverBlobsView Colors="{Binding Music.BlobColors}" IsPlaying="{Binding Music.IsPlaying}" />
-        </Grid>
-
         <!-- 0.3 Grafit: kapak rengi karoya durgun radyal gradyanla sızar (kapağın olduğu soldan). Windows 10'da düz karo. -->
         <Border Margin="-18" CornerRadius="20" IsHitTestVisible="False" Background="{Binding Music.CoverLeakBrush}"
                 Visibility="{Binding (notch:NotchLook.Depth), RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}" />

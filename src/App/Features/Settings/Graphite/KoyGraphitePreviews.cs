@@ -169,19 +169,6 @@ internal static class GraphiteThumbs
         return g;
     }
 
-    public static FrameworkElement Indicator(Koy.Core.Dock.DockIndicatorStyle style)
-    {
-        var g = new Grid { Width = 22, Height = 26, HorizontalAlignment = HorizontalAlignment.Center };
-        if (style == Koy.Core.Dock.DockIndicatorStyle.Highlight)
-            g.Children.Add(GraphiteShapes.Box(22, 22, 6, GraphiteShapes.Raised, va: VerticalAlignment.Top));
-        g.Children.Add(GraphiteShapes.Box(14, 14, 4, GraphiteShapes.Stripes, new Thickness(0, 4, 0, 0), va: VerticalAlignment.Top));
-        if (style == Koy.Core.Dock.DockIndicatorStyle.Dot)
-            g.Children.Add(GraphiteShapes.Box(4, 4, 2, GraphiteShapes.Light, va: VerticalAlignment.Bottom));
-        else if (style == Koy.Core.Dock.DockIndicatorStyle.Line)
-            g.Children.Add(GraphiteShapes.Box(12, 3, 1.5, GraphiteShapes.Light, va: VerticalAlignment.Bottom));
-        return g;
-    }
-
     public static FrameworkElement Theme(AppTheme theme)
     {
         var dark = KoyGraphiteResources.Solid("#1C1B1E");
@@ -424,7 +411,7 @@ public sealed class MiniDockPreview : Border
         _windowBottom = new GraphiteSpring(46, KoyWindowGraphite.PreviewSeconds, v => _window.Margin = new Thickness(70, 34, 110, v), restThreshold: 0.25, distance: 30);
     }
 
-    public void Update(MiniDockScene scene, bool tiles, Koy.Core.Dock.DockIndicatorStyle indicator, string note, bool hovered, bool animate)
+    public void Update(MiniDockScene scene, bool tiles, string note, bool hovered, bool animate)
     {
         _fullWidth = scene.FullWidth;
         _attached = scene.Attached;
@@ -441,11 +428,11 @@ public sealed class MiniDockPreview : Border
         MiniNotchPreview.Move(_dockY, dockY, animate);
         MiniNotchPreview.Move(_windowBottom, windowBottom, animate);
 
-        BuildIcons(tiles && !scene.FullWidth, indicator, scene.FullWidth);
+        BuildIcons(tiles && !scene.FullWidth, scene.FullWidth);
         _caption.Set(note, hovered);
     }
 
-    private void BuildIcons(bool tiles, Koy.Core.Dock.DockIndicatorStyle indicator, bool fullWidth)
+    private void BuildIcons(bool tiles, bool fullWidth)
     {
         _icons.Children.Clear();
         var size = fullWidth ? 14.0 : 16.0;
@@ -456,7 +443,7 @@ public sealed class MiniDockPreview : Border
         {
             var group = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             for (var i = 0; i < count; i++, index++)
-                group.Children.Add(Icon(size, index == active ? indicator : (Koy.Core.Dock.DockIndicatorStyle?)null, index == 2));
+                group.Children.Add(Icon(size, running: index == active || index == 2));
             if (tiles)
             {
                 _icons.Children.Add(GraphiteShapes.WithLight(new Border { Background = GraphiteShapes.Tile, CornerRadius = new CornerRadius(8), Padding = new Thickness(3, 1, 3, 1), Margin = new Thickness(2, 0, 2, 0), Child = group }, KoyGraphiteResources.UsesDepth));
@@ -470,15 +457,12 @@ public sealed class MiniDockPreview : Border
         }
     }
 
-    private static Grid Icon(double size, Koy.Core.Dock.DockIndicatorStyle? indicator, bool running)
+    // Çalışan simgenin altında nokta (etkin olan da nokta; Grafit göstergesi gibi).
+    private static Grid Icon(double size, bool running)
     {
         var g = new Grid { Width = size + 6, Height = 26 };
-        if (indicator == Koy.Core.Dock.DockIndicatorStyle.Highlight)
-            g.Children.Add(GraphiteShapes.Box(size + 6, size + 6, 6, GraphiteShapes.Raised));
         g.Children.Add(GraphiteShapes.Box(size, size, 4, GraphiteShapes.Stripes));
-        if (indicator == Koy.Core.Dock.DockIndicatorStyle.Line)
-            g.Children.Add(GraphiteShapes.Box(10, 2.5, 1.25, GraphiteShapes.Light, va: VerticalAlignment.Bottom));
-        else if (indicator == Koy.Core.Dock.DockIndicatorStyle.Dot || running)
+        if (running)
             g.Children.Add(GraphiteShapes.Box(3, 3, 1.5, GraphiteShapes.Light, va: VerticalAlignment.Bottom));
         return g;
     }

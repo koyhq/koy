@@ -640,17 +640,8 @@
             </StackPanel>
 
             <!-- Orta: Müzik / Ana anahtarı, çentiğin tam ortasında. Parça varken notada yeşil nokta. -->
-            <Border HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="14" Padding="2">
-              <Border.Style>
-                <Style TargetType="Border">
-                  <Setter Property="Background" Value="{DynamicResource KoyNotchChip}" />
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding (local:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
-                      <Setter Property="Background" Value="{DynamicResource KoyNotchTabWell}" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </Border.Style>
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="14" Padding="2"
+                    Background="{DynamicResource KoyNotchTabWell}">
               <Grid>
               <!-- Grafit: oyuğun üst iç kenarı (kardeş katman, yerleşimi etkilemez) -->
               <Border Margin="-2" CornerRadius="14" BorderThickness="0,1,0,0" BorderBrush="{x:Static local:NotchLook.WellEdgeBrush}" IsHitTestVisible="False"
@@ -682,19 +673,8 @@
 
             <!-- Sağ: öbür sekmeler (simge; adı ipucunda, seçiliyken kendi renginde), ince çizgi, bildirim ve açık tut -->
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-              <Border VerticalAlignment="Center" CornerRadius="16" Visibility="{Binding ShowTabBar, Converter={StaticResource BoolToVis}}">
-                <Border.Style>
-                  <Style TargetType="Border">
-                    <Setter Property="Background" Value="Transparent" />
-                    <Setter Property="Padding" Value="0" />
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding (local:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource KoyNotchTabWell}" />
-                        <Setter Property="Padding" Value="2" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </Border.Style>
+              <Border VerticalAlignment="Center" CornerRadius="16" Padding="2" Background="{DynamicResource KoyNotchTabWell}"
+                      Visibility="{Binding ShowTabBar, Converter={StaticResource BoolToVis}}">
               <Grid>
               <Border Margin="-2" CornerRadius="16" BorderThickness="0,1,0,0" BorderBrush="{x:Static local:NotchLook.WellEdgeBrush}" IsHitTestVisible="False"
                       Visibility="{Binding (local:NotchLook.Depth), RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}" />
@@ -715,7 +695,7 @@
                       <Button.Template>
                         <ControlTemplate TargetType="Button">
                           <Grid>
-                            <Border x:Name="Pill" CornerRadius="8" Background="Transparent" />
+                            <Border x:Name="Pill" CornerRadius="13.5" Background="Transparent" />
                             <Border x:Name="Light" CornerRadius="13.5" BorderThickness="0,1,0,0" BorderBrush="{x:Static local:NotchLook.RaisedLightBrush}" Visibility="Collapsed" />
                             <res:KoyIcon x:Name="Glyph" Data="{Binding Icon}" Size="15" HorizontalAlignment="Center" VerticalAlignment="Center"
                                          Foreground="{DynamicResource KoyNotchDim}" />
@@ -729,10 +709,7 @@
                               <Setter TargetName="Pill" Property="Background" Value="{DynamicResource KoyNotchActive}" />
                               <Setter TargetName="Glyph" Property="Foreground" Value="{Binding Accent}" />
                             </DataTrigger>
-                            <!-- Grafit: hap biçimi; seçili sekme kabarık -->
-                            <DataTrigger Binding="{Binding (local:NotchLook.IsGraphite), RelativeSource={RelativeSource Self}}" Value="True">
-                              <Setter TargetName="Pill" Property="CornerRadius" Value="13.5" />
-                            </DataTrigger>
+                            <!-- Grafit: seçili sekme kabarık -->
                             <MultiDataTrigger>
                               <MultiDataTrigger.Conditions>
                                 <Condition Binding="{Binding IsSelected}" Value="True" />
