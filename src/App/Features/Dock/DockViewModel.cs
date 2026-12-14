@@ -350,12 +350,12 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
     /// <summary>Windows 11 görev çubuğu düzeni (sol, orta ve sağ uç); yalnız tam genişlik ve yatay kenarda (Core: TaskbarLayout).</summary>
     public TaskbarLayoutDecision Taskbar => TaskbarLayout.Resolve(
         Status is not null && _settings.Dock.Style == DockStyleMode.FullWidth, IsVertical, _settings.Dock.IconAlignment, HasTray, Status?.HasBattery == true,
-        TaskbarOptions.From(_settings.Dock));
+        _settings.Dock.TaskbarShowDesktopCorner);
 
     /// <summary>Sistem alanı (sağ uç) parçaları.</summary>
     public DockSystemAreaLayout SystemArea => Taskbar.SystemArea;
 
-    /// <summary>Windows düzeni çiziliyor: Başlat, Ara, Görev görünümü ve pencere öğeleri; eski sol bölüm (Başlat + çalan müzik) yerine.</summary>
+    /// <summary>Windows düzeni çiziliyor (yatay tam genişlik); eski sol bölüm (Başlat + çalan müzik) yerine.</summary>
     public bool ShowTaskbar => Taskbar.IsActive;
 
     /// <summary>Eski sol bölüm (kapsül, dikey kenar ve Windows düzeni yokken).</summary>
@@ -673,9 +673,6 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             : _controller.Items;
     public DockStatusViewModel? Status { get; }
 
-    /// <summary>Pencere öğeleri (hava durumu) verisi; yalnız tam genişlik dock'ta vardır.</summary>
-    public DockWeatherViewModel? Weather { get; }
-
     public DockViewModel(
         AppSettings settings,
         DockController controller,
@@ -688,12 +685,10 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         IJumpListService? jumpLists = null,
         StartMenuActions? startMenu = null,
         Func<IPowerService>? acquirePower = null,
-        Action? releasePower = null,
-        DockWeatherViewModel? weather = null)
+        Action? releasePower = null)
     {
         _acquirePower = acquirePower;
         _releasePower = releasePower;
-        Weather = weather;
         Status = status;
         // Tam genişlikte Windows'ta olmayan ya da farklı davranan ayarlar sabitlenir (TaskbarLayout.Effective).
         settings = EffectiveSettings(settings);
@@ -702,8 +697,6 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         _recentFiles = recentFiles;
         JumpLists = jumpLists;
         StartContextMenu = startMenu;
-        if (Status is not null && Weather is not null)
-            Status.MinuteElapsed += Weather.Request;
         _controller = controller;
         _shellActionService = shellActionService;
         _visibilityController = visibilityController;
@@ -1056,14 +1049,6 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         _shellActionService.SendWinKey();
     }
 
-    /// <summary>Tam genişlik "Ara" kutusu: Windows arama (Win+S).</summary>
-    [RelayCommand]
-    private void OpenSearch() => _shellActionService.OpenSearch();
-
-    /// <summary>Tam genişlik "Görev görünümü" düğmesi: Win+Tab.</summary>
-    [RelayCommand]
-    private void OpenTaskView() => _shellActionService.OpenTaskView();
-
     /// <summary>Sağ tık menüsü (tam genişlik): Windows görev çubuğundaki "Görev Yöneticisi".</summary>
     [RelayCommand]
     private void OpenTaskManager() => _shellActionService.Launch("taskmgr.exe");
@@ -1159,11 +1144,9 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             if (_centerWidth <= 0)
                 return;
 
-            // Klasik Windows düzeninde Başlat, Ara, Görev görünümü (ve sol hizada pencere öğeleri) orta sütundadır: şerit kalanı alır.
-            // 0.3 Grafit şeritte orta sütunda yalnız uygulama şeridi durur (Başlat solda, Ara/Görev görünümü yok).
-            var leading = DockGraphite.Applies(_settings.Dock) ? 0.0 : TaskbarLayout.LeadingWidthDip(Taskbar);
-            icon = DockFitMath.FitIconSize(_preferredIconSize, Items.Count, leading, _centerWidth, spacing);
-            maxWidth = DockFitMath.StripMaxWidth(_centerWidth, leading);
+            // Orta sütunda yalnız uygulama şeridi durur (yatayda Grafit şerit: Başlat solda; dikeyde Başlat ayrı satırda).
+            icon = DockFitMath.FitIconSize(_preferredIconSize, Items.Count, 0.0, _centerWidth, spacing);
+            maxWidth = DockFitMath.StripMaxWidth(_centerWidth, 0.0);
         }
         else
         {
@@ -1349,7 +1332,6 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         IsVisible = shouldShow;
         IsEdgeLineVisible = decision.IsEdgeLineVisible;
         Status?.SetActive(shouldShow);
-        Weather?.SetActive(shouldShow);
         SyncClockTimer();
         SyncBatteryText();
 
@@ -2324,9 +2306,6 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         _dodgeHoverTimer.Stop();
         _snapTimer?.Stop();
         SetBatteryPower(false);
-        if (Status is not null && Weather is not null)
-            Status.MinuteElapsed -= Weather.Request;
-        Weather?.Dispose();
         Status?.Dispose();
         if (_clockTimer is not null)
         {

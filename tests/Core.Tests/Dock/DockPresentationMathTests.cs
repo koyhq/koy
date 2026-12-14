@@ -14,35 +14,6 @@ public class DockPresentationMathTests
     public void Delay_is_clamped_to_zero_and_two_seconds(int input, int expected) =>
         Assert.Equal(expected, DockPresentationMath.ClampDelay(input));
 
-    [Fact]
-    public void Indicator_is_none_without_windows()
-    {
-        Assert.Equal(0, DockPresentationMath.IndicatorCount(0, DockIndicatorStyle.Dot, onePerWindow: true));
-        Assert.Equal(0, DockPresentationMath.IndicatorCount(-1, DockIndicatorStyle.Line, onePerWindow: false));
-    }
-
-    [Fact]
-    public void One_dot_per_window_is_capped_at_three()
-    {
-        Assert.Equal(1, DockPresentationMath.IndicatorCount(1, DockIndicatorStyle.Dot, onePerWindow: true));
-        Assert.Equal(2, DockPresentationMath.IndicatorCount(2, DockIndicatorStyle.Dot, onePerWindow: true));
-        Assert.Equal(3, DockPresentationMath.IndicatorCount(3, DockIndicatorStyle.Dot, onePerWindow: true));
-        Assert.Equal(3, DockPresentationMath.IndicatorCount(7, DockIndicatorStyle.Dot, onePerWindow: true));
-    }
-
-    [Theory]
-    [InlineData(DockIndicatorStyle.Dot)]
-    [InlineData(DockIndicatorStyle.Line)]
-    [InlineData(DockIndicatorStyle.Highlight)]
-    public void Without_one_per_window_a_single_indicator_is_drawn(DockIndicatorStyle style) =>
-        Assert.Equal(1, DockPresentationMath.IndicatorCount(5, style, onePerWindow: false));
-
-    [Theory]
-    [InlineData(DockIndicatorStyle.Line)]
-    [InlineData(DockIndicatorStyle.Highlight)]
-    public void Per_window_mode_only_applies_to_dots(DockIndicatorStyle style) =>
-        Assert.Equal(1, DockPresentationMath.IndicatorCount(4, style, onePerWindow: true));
-
     [Theory]
     [InlineData(0, "")]
     [InlineData(-2, "")]
@@ -134,39 +105,16 @@ public class DockPresentationMathTests
     public void Hidden_edge_line_needs_setting_hidden_dock_and_no_fullscreen(bool line, bool hidden, bool fullscreen, bool expected) =>
         Assert.Equal(expected, DockPresentationMath.ShowsHiddenEdgeLine(line, hidden, fullscreen));
 
-    [Theory]
-    [InlineData("#1E90FF", true)]
-    [InlineData("#abcdef", true)]
-    [InlineData("#ABC", false)]
-    [InlineData("1E90FF", false)]
-    [InlineData("#GG0000", false)]
-    [InlineData("", false)]
-    [InlineData(null, false)]
-    public void Hex_color_must_be_six_digits_with_hash(string? text, bool valid) =>
-        Assert.Equal(valid, DockPresentationMath.IsValidHexColor(text));
-
-    [Fact]
-    public void Custom_color_with_invalid_text_falls_back_to_accent()
-    {
-        Assert.Equal(DockColorSource.Accent, DockPresentationMath.EffectiveColorSource(DockColorSource.Custom, "not-a-color"));
-        Assert.Equal(DockColorSource.Custom, DockPresentationMath.EffectiveColorSource(DockColorSource.Custom, "#FF8800"));
-        Assert.Equal(DockColorSource.Neutral, DockPresentationMath.EffectiveColorSource(DockColorSource.Neutral, ""));
-    }
-
     [Fact]
     public void New_dock_settings_have_defaults_that_keep_current_behavior()
     {
         var dock = new DockSettings();
 
-        Assert.Equal(DockColorSource.Accent, dock.IndicatorColor);
-        Assert.Equal(DockColorSource.Accent, dock.BadgeColor);
         Assert.Equal(DockBadgeStyle.Number, dock.BadgeStyle);
-        Assert.Equal(DockBadgeCorner.TopRight, dock.BadgeCorner);
         // Bugünkü dock kenarda ~300 ms bekleyince açılır (EdgeRevealTracker); varsayılan bunu değiştirmemeli.
         Assert.Equal(DockRevealTrigger.EdgeHold, dock.RevealTrigger);
         Assert.Equal((int)EdgeRevealTracker.DefaultDelay.TotalMilliseconds, dock.RevealDelayMs);
         Assert.False(dock.HiddenEdgeLine);
-        Assert.False(dock.IndicatorOnePerWindow);
     }
 
     [Theory]
@@ -177,11 +125,4 @@ public class DockPresentationMathTests
     [InlineData(DockRevealTrigger.ShortcutOnly, 300, 300)]
     public void Edge_reveal_delay_follows_trigger_and_is_clamped(DockRevealTrigger trigger, int ms, int expectedMs) =>
         Assert.Equal(TimeSpan.FromMilliseconds(expectedMs), DockPresentationMath.EdgeRevealDelay(trigger, ms));
-
-    [Theory]
-    [InlineData(DockIndicatorStyle.Dot, true)]
-    [InlineData(DockIndicatorStyle.Line, true)]
-    [InlineData(DockIndicatorStyle.Highlight, false)]
-    public void Only_highlight_style_draws_no_mark(DockIndicatorStyle style, bool expected) =>
-        Assert.Equal(expected, DockPresentationMath.DrawsIndicatorMark(style));
 }

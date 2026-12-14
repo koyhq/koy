@@ -431,48 +431,6 @@
         </Setter>
     </Style>
 
-    <!-- Kenar çubuğu gezinme öğesi (RadioButton): Tag = ikon geometrisi, Content = ad -->
-    <Style x:Key="NavItemStyle" TargetType="RadioButton">
-        <Setter Property="Height" Value="{DynamicResource KoyNavItemHeight}" />
-        <Setter Property="Foreground" Value="{DynamicResource KoyTextSecondary}" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Margin" Value="0,1" />
-        <Setter Property="FocusVisualStyle" Value="{StaticResource KoyFocusVisual}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="RadioButton">
-                    <Grid x:Name="root" Background="Transparent">
-                        <Border x:Name="hover" Background="{DynamicResource KoyBgNavHover}" Opacity="0"
-                                CornerRadius="{DynamicResource KoyRadiusControl}" />
-                        <Border x:Name="active" Background="{DynamicResource KoyBgNavActive}" Opacity="0"
-                                BorderBrush="{DynamicResource KoyBorderHairline}" BorderThickness="1"
-                                CornerRadius="{DynamicResource KoyRadiusControl}" />
-                        <Border x:Name="bar" Width="3" Height="16" CornerRadius="2" HorizontalAlignment="Left"
-                                Margin="1,0,0,0" Background="{DynamicResource KoyAccent}" Opacity="0" />
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,8,0">
-                            <m:KoyIcon x:Name="icon" Data="{TemplateBinding Tag}" Size="16" StrokeWidth="1.9" />
-                            <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="hover" Property="m:Motion.FadeTo" Value="1" />
-                            <Setter Property="Foreground" Value="{DynamicResource KoyTextPrimary}" />
-                        </Trigger>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="active" Property="m:Motion.FadeTo" Value="1" />
-                            <Setter TargetName="bar" Property="m:Motion.FadeTo" Value="1" />
-                            <Setter Property="Foreground" Value="{DynamicResource KoyTextPrimary}" />
-                            <Setter TargetName="icon" Property="Foreground" Value="{DynamicResource KoyAccentText}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
     <!-- Klavye tuş rozeti -->
     <Style x:Key="KeyBadgeStyle" TargetType="Border">
         <Setter Property="MinWidth" Value="24" />

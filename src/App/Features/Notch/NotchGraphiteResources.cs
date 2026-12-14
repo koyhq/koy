@@ -37,10 +37,9 @@ public static class NotchGraphiteResources
     /// <summary>Derinlik (ışık, gölge çizgisi, kapak sızıntısı) bu ortamda çizilsin mi: Windows 11 ve yüksek karşıtlık kapalı.</summary>
     public static bool UsesDepth => NotchGraphite.UsesDepth(OsBuild) && !SystemParameters.HighContrast;
 
-    /// <summary>Grafit görünümünü pencereye uygular: renkler ve kalıtılan <see cref="NotchLook"/> işaretleri.</summary>
+    /// <summary>Grafit görünümünü pencereye uygular: renkler ve kalıtılan <see cref="NotchLook.DepthProperty"/> işareti.</summary>
     public static void Apply(FrameworkElement root)
     {
-        NotchLook.SetIsGraphite(root, true);
         if (SystemParameters.HighContrast)
             return;
 

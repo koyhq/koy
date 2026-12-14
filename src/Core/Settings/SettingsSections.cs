@@ -194,24 +194,11 @@ public sealed record DockSettings
     public int ThumbnailDelayMs { get; set; } = 400;
     public int DodgeDelayMs { get; set; } = 150;
     public double IconSize { get; set; } = 28.0;
-    public DockIndicatorStyle IndicatorStyle { get; set; } = DockIndicatorStyle.Dot;
 
-    /// <summary>Gösterge rengi: Windows vurgu rengi (varsayılan), nötr ya da <see cref="IndicatorCustomColor"/>.</summary>
-    public DockColorSource IndicatorColor { get; set; } = DockColorSource.Accent;
-
-    /// <summary>Özel gösterge rengi (#RRGGBB). Geçersizse vurgu rengi kullanılır.</summary>
-    public string IndicatorCustomColor { get; set; } = "";
-
-    /// <summary>Nokta kipinde her açık pencere için ayrı bir nokta (en çok üç).</summary>
-    public bool IndicatorOnePerWindow { get; set; }
-
-    /// <summary>Rozet rengi (bildirim sayısı vb.).</summary>
-    public DockColorSource BadgeColor { get; set; } = DockColorSource.Accent;
-
-    /// <summary>Özel rozet rengi (#RRGGBB). Geçersizse vurgu rengi kullanılır.</summary>
-    public string BadgeCustomColor { get; set; } = "";
-
-    public DockBadgeCorner BadgeCorner { get; set; } = DockBadgeCorner.TopRight;
+    // 0.3.2'den beri hiçbir dock'ta geçerli olmayan klasik gösterge/etiket/rozet ayarları (IndicatorStyle, IndicatorColor,
+    // IndicatorCustomColor, IndicatorOnePerWindow, LabelMode, BadgeColor, BadgeCustomColor, BadgeCorner) ve Windows 11
+    // Ara/Görev görünümü/Pencere öğeleri ayarları (TaskbarSearch, TaskbarShowTaskView, TaskbarShowWidgets) kaldırıldı.
+    // Eski dosyadaki bu anahtarlar tipli okumada yok sayılır ve ilk kayıtta düşer.
     public DockBadgeStyle BadgeStyle { get; set; } = DockBadgeStyle.Number;
 
     /// <summary>Gizli dock'un çıkma tetikleyicisi: kenarda beklemek (varsayılan, bugünkü davranış), kenara dokunmak ya da yalnız kısayol.</summary>
@@ -235,20 +222,8 @@ public sealed record DockSettings
     /// <summary>Dock simgesine sol tık: etkinse küçült, değilse öne getir (varsayılan, bugünkü davranış) ya da başka bir pencere eylemi.</summary>
     public DockLeftClickAction LeftClickAction { get; set; } = DockLeftClickAction.MinimizeIfActive;
 
-    /// <summary>Dock simgelerinin altındaki uygulama adı etiketi: hiç (varsayılan), her zaman ya da üzerine gelince.</summary>
-    public DockLabelMode LabelMode { get; set; } = DockLabelMode.Never;
-
     /// <summary>Yeni bir tepsi simgesinin varsayılan yeri (uygulamanın kendi kaydı yoksa). Varsayılan taşma menüsü.</summary>
     // ---- Windows 11 "Görev çubuğu davranışları/öğeleri" (yalnız tam genişlik; bkz. Core/Dock/DockSettingsMatrix) ----
-
-    /// <summary>Arama: Gizle / Yalnız arama simgesi / Arama simgesi ve etiketi / Arama kutusu (Windows 11 varsayılanı Arama kutusu).</summary>
-    public TaskbarSearchMode TaskbarSearch { get; set; } = TaskbarSearchMode.Box;
-
-    /// <summary>Görev görünümü düğmesi.</summary>
-    public bool TaskbarShowTaskView { get; set; } = true;
-
-    /// <summary>Pencere öğeleri (hava durumu) düğmesi.</summary>
-    public bool TaskbarShowWidgets { get; set; } = true;
 
     /// <summary>Görev çubuğu uygulamalarında yanıp sönmeyi göster (dikkat bekleyen uygulama).</summary>
     public bool TaskbarShowFlashing { get; set; } = true;
