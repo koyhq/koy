@@ -5,6 +5,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına day
 
 ---
 
+## [0.3.4](https://github.com/koyhq/koy/compare/v0.3.3...v0.3.4) (2026-12-14)
+Öne çıkanlar:
+- **Dock ses simgesi Windows ile aynı:** Varsayılan ses çıkışı değişince (kulaklık, Bluetooth, HDMI) ya da uykudan dönüşte ses sürücüsü yeniden kurulunca dock'taki ses simgesi Windows'un tersini gösterebiliyordu (Hızlı Ayarlar'da sessiz, dock'ta açık ya da tam tersi). Koy artık o anki varsayılan çıkış aygıtını izliyor; dock, çentikteki Kontrol sayfası ve ses göstergesi her zaman Windows ile aynı durumu gösteriyor.
+
+### Düzeltmeler
+
+* **ses:** dock ses simgesi varsayılan çıkış aygıtını izler, Windows ile eşit kalır ([8e59199](https://github.com/koyhq/koy/commit/8e5919984782abe1ac484a74035e0d3c03784065), [edbe954](https://github.com/koyhq/koy/commit/edbe954ebf6dba24953487530377201a30f66020))
+
 ## [0.3.3](https://github.com/koyhq/koy/compare/v0.3.2...v0.3.3) (2026-12-14)
 Öne çıkanlar:
 - **Daha akıcı dock:** Simge yükselmesi, açılış zıplaması, etkin uygulama hapı ve tam ekran ya da büyütülmüş pencere öne gelince dock'un kayması artık yüksek yenilemeli ekranlarda düzenli olarak saniyede 60'tan fazla adımla akıyor (144 Hz'de düzensiz ~40 yerine 72) ve daha az işlemci harcıyor. Simgeler arasında gezinirken ad etiketi her seferinde yeniden kurulmadan açık kalıyor.

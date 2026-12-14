@@ -8,12 +8,12 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 ---
 
 ## [0.3.4](https://github.com/koyhq/koy/compare/v0.3.3...v0.3.4) (2026-12-14)
-
+Highlights:
+- **Dock volume icon in sync with Windows:** the dock's volume icon could show the opposite of Windows' own state (muted in Quick Settings, unmuted in the dock, or the other way round) after the default output device changed (headset, Bluetooth, HDMI) or the audio driver restarted on resume from sleep. Koy now follows the current default output device, so the dock, the notch Control page and the volume indicator always show the same state as Windows.
 
 ### Fixed
 
-* **audio:** follow the default output device so the dock volume icon stays in sync ([edbe954](https://github.com/koyhq/koy/commit/edbe954ebf6dba24953487530377201a30f66020))
-* **audio:** follow the default output device so the dock volume icon stays in sync ([8e59199](https://github.com/koyhq/koy/commit/8e5919984782abe1ac484a74035e0d3c03784065))
+* **audio:** follow the default output device so the dock volume icon stays in sync ([8e59199](https://github.com/koyhq/koy/commit/8e5919984782abe1ac484a74035e0d3c03784065), [edbe954](https://github.com/koyhq/koy/commit/edbe954ebf6dba24953487530377201a30f66020))
 
 ## [0.3.3](https://github.com/koyhq/koy/compare/v0.3.2...v0.3.3) (2026-12-14)
 Highlights:
