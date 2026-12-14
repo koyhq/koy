@@ -52,10 +52,6 @@
                     <ColumnDefinition Width="Auto" Style="{StaticResource DockSideColumnStyle}"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Sol Bölüm (Windows düzeninde): pencere öğeleri, ortada hizada en solda (Windows 11 hava durumu) -->
-                <local:DockWeatherWidget Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="4,0,0,0"
-                                         Visibility="{Binding Taskbar.ShowWidgetsLeading, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}"/>
-
                 <!-- Sol Bölüm (eski düzen): Windows Başlat Düğmesi + Çalan Müzik Hapı -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
                             Visibility="{Binding ShowLegacyLeftSection, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
@@ -111,7 +107,7 @@
                 </StackPanel>
 
                 <!-- Orta Bölüm: uygulamalar, kapsülle aynı şerit ve göstergeler -->
-                <!-- Windows düzeninde bu grup (Başlat, Ara, Görev görünümü, uygulamalar, sol hizada pencere öğeleri) birlikte hizalanır:
+                <!-- Windows düzeninde bu grup (Başlat ve uygulamalar) birlikte hizalanır:
                      Orta'da ekranın ortasında (yan sütunlar eşit), Sol'da sola yaslı. Eski düzende yalnız uygulama şeridi kalır. -->
                 <Grid Grid.Column="1" SizeChanged="OnCenterSizeChanged">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="{Binding CenterGroupAlignment}" VerticalAlignment="Center">
@@ -125,58 +121,8 @@
                             <Image Source="{Binding StartIcon}" Width="20" Height="20" RenderOptions.BitmapScalingMode="HighQuality"/>
                         </Button>
 
-                        <!-- Ara: Windows arama (Win+S). Windows 11 "Arama" ayarı: Arama kutusu (büyüteç ve "Ara"), Arama simgesi ve etiketi,
-                             Yalnız arama simgesi; Gizle'de hiçbiri görünmez. -->
-                        <Button Style="{StaticResource DockPillButtonStyle}" Width="128" Padding="4,0"
-                                Command="{Binding OpenSearchCommand}"
-                                ToolTip="{Binding [DockSearchBox], Source={x:Static res:Loc.Instance}}"
-                                AutomationProperties.Name="{Binding [DockSearchBox], Source={x:Static res:Loc.Instance}}"
-                                Visibility="{Binding Taskbar.ShowSearchBox, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
-                            <Border CornerRadius="16" Height="32" Width="116" Background="{DynamicResource KoyDockPill}">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                    <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14"
-                                               Foreground="{DynamicResource KoyDockGlyph}" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding [DockSearchBox], Source={x:Static res:Loc.Instance}}" FontSize="12.5" Margin="8,0,0,0"
-                                               Foreground="{DynamicResource KoyDockClockText}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                            </Border>
-                        </Button>
-                        <Button Style="{StaticResource DockPillButtonStyle}" Width="80" Padding="0"
-                                Command="{Binding OpenSearchCommand}"
-                                ToolTip="{Binding [DockSearchBox], Source={x:Static res:Loc.Instance}}"
-                                AutomationProperties.Name="{Binding [DockSearchBox], Source={x:Static res:Loc.Instance}}"
-                                Visibility="{Binding Taskbar.ShowSearchLabel, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
-                                           Foreground="{DynamicResource KoyDockGlyph}" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding [DockSearchBox], Source={x:Static res:Loc.Instance}}" FontSize="12.5" Margin="6,0,0,0"
-                                           Foreground="{DynamicResource KoyDockClockText}" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Style="{StaticResource DockPillButtonStyle}" Width="40" Padding="0"
-                                Command="{Binding OpenSearchCommand}"
-                                ToolTip="{Binding [DockSearchBox], Source={x:Static res:Loc.Instance}}"
-                                AutomationProperties.Name="{Binding [DockSearchBox], Source={x:Static res:Loc.Instance}}"
-                                Visibility="{Binding Taskbar.ShowSearchIconOnly, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
-                            <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
-                                       Foreground="{DynamicResource KoyDockGlyph}"/>
-                        </Button>
-
-                        <!-- Görev görünümü: Win+Tab -->
-                        <Button Style="{StaticResource DockPillButtonStyle}" Width="40" Padding="0"
-                                Command="{Binding OpenTaskViewCommand}"
-                                ToolTip="{Binding [DockTaskView], Source={x:Static res:Loc.Instance}}"
-                                AutomationProperties.Name="{Binding [DockTaskView], Source={x:Static res:Loc.Instance}}"
-                                Visibility="{Binding Taskbar.ShowTaskView, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
-                            <TextBlock Text="&#xE7C4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18"
-                                       Foreground="{DynamicResource KoyDockGlyph}"/>
-                        </Button>
-
                         <local:DockItemsStrip HorizontalAlignment="{Binding StripAlignment}" VerticalAlignment="Center"/>
 
-                        <!-- Sol hizada pencere öğeleri uygulamaların sağına geçer (yalnız simge ve sıcaklık) -->
-                        <local:DockWeatherWidget IsCompact="True" VerticalAlignment="Center" Margin="4,0,0,0"
-                                                 Visibility="{Binding Taskbar.ShowWidgetsAfterItems, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}"/>
                     </StackPanel>
                 </Grid>
 

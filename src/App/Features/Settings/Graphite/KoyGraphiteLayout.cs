@@ -13,7 +13,6 @@ namespace Koy.App.Features.Settings.Graphite;
 public sealed record KoyGraphiteHost(
     Window Window,
     Panel PagesHost,
-    FrameworkElement ClassicSidebar,
     ColumnDefinition SidebarColumn,
     Border TitleBar,
     FrameworkElement TitleBrand,
@@ -86,14 +85,13 @@ public sealed class KoyGraphiteLayout
 
     private void ApplyShell()
     {
-        var parent = (Panel)_host.ClassicSidebar.Parent;
+        // Kenar menüsü gövdenin ilk çocuğu olur (eski klasik kenar çubuğunun yeri): içerik ve alt uyarılar üstte çizilir.
         var sidebar = new KoyGraphiteSidebar();
         Grid.SetColumn(sidebar, 0);
-        parent.Children.Insert(parent.Children.IndexOf(_host.ClassicSidebar) + 1, sidebar);
+        _host.BodyGrid.Children.Insert(0, sidebar);
         sidebar.NavigateRequested += Navigate;
         sidebar.SearchKeyDown += _host.SearchKeys;
         _sidebar = sidebar;
-        _host.ClassicSidebar.Visibility = Visibility.Collapsed;
 
         _host.SidebarColumn.Width = new GridLength(KoyWindowGraphite.SidebarWidth);
 

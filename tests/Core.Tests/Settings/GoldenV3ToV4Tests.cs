@@ -73,7 +73,6 @@ public class GoldenV3ToV4Tests
         Assert.Equal(650, S.Dock.ThumbnailDelayMs);
         Assert.Equal(275, S.Dock.DodgeDelayMs);
         Assert.Equal(36.0, S.Dock.IconSize);
-        Assert.Equal(DockIndicatorStyle.Line, S.Dock.IndicatorStyle);
         Assert.Equal(MiddleClickAction.Close, S.Dock.MiddleClickAction);
     }
 

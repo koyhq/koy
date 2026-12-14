@@ -54,22 +54,6 @@
                                 <DataTrigger Binding="{Binding IsActive}" Value="True">
                                     <Setter Property="Background" Value="{Binding DataContext.TileActiveFill, RelativeSource={RelativeSource AncestorType=local:DockItemsStrip}}"/>
                                 </DataTrigger>
-                                <!-- Gösterge stili "Arka plan": çalışan uygulamanın zemini vurgu rengiyle boyanır (nokta/çizgi çizilmez) -->
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding Presentation.IsHighlight}" Value="True"/>
-                                        <Condition Binding="{Binding IsRunning}" Value="True"/>
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter Property="Background" Value="{DynamicResource KoyAccentSubtle}"/>
-                                </MultiDataTrigger>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding Presentation.IsHighlight}" Value="True"/>
-                                        <Condition Binding="{Binding IsRunning}" Value="True"/>
-                                        <Condition Binding="{Binding Presentation.HasIndicatorBrush}" Value="True"/>
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter Property="Background" Value="{Binding Presentation.HighlightBrush}"/>
-                                </MultiDataTrigger>
                                 <DataTrigger Binding="{Binding IsAttention}" Value="True">
                                     <Setter Property="Background" Value="#2EF97316"/>
                                 </DataTrigger>
@@ -138,10 +122,10 @@
                             </Border>
                         </Grid>
 
-                        <!-- Okunmamış Bildirim Rozeti: köşe, renk ve biçim (sayı / yalnız nokta) ayardan; 11px beyaz kalın yazı -->
-                        <Border HorizontalAlignment="{Binding Presentation.BadgeHorizontal}"
-                                VerticalAlignment="{Binding Presentation.BadgeVertical}"
-                                Margin="{Binding Presentation.BadgeMargin}"
+                        <!-- Okunmamış Bildirim Rozeti: sağ üstte, vurgu renginde; biçim (sayı / yalnız nokta) ayardan; 11px beyaz kalın yazı -->
+                        <Border HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,2,2,0"
                                 Visibility="{Binding ShowBadge, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
                             <Border.Style>
                                 <Style TargetType="Border">
@@ -151,9 +135,6 @@
                                     <Setter Property="Padding" Value="4,1"/>
                                     <Setter Property="Background" Value="{DynamicResource KoyAccent}"/>
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Presentation.HasBadgeBrush}" Value="True">
-                                            <Setter Property="Background" Value="{Binding Presentation.BadgeBrush}"/>
-                                        </DataTrigger>
                                         <DataTrigger Binding="{Binding Presentation.BadgeDotOnly}" Value="True">
                                             <Setter Property="MinHeight" Value="10"/>
                                             <Setter Property="MinWidth" Value="10"/>
@@ -171,40 +152,7 @@
                                        VerticalAlignment="Center"/>
                         </Border>
 
-                        <!-- Çoklu Pencere Göstergesi: 3 küçük nokta vurgu rengi (Birden fazla pencere varsa) -->
-                        <!-- Gösterge stili "Arka plan" iken nokta/çizgi hiç çizilmez (DrawsMark) -->
-                        <Grid Visibility="{Binding Presentation.DrawsMark, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
-                        <!-- Pencere başına nokta kipinde sayı (en çok 3) Core'dan gelir (IndicatorCount). -->
-                        <ItemsControl ItemsSource="{Binding IndicatorDots}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Bottom"
-                                      Margin="0,0,0,2"
-                                      IsHitTestVisible="False"
-                                      Visibility="{Binding HasMultiDots, Converter={x:Static local:DockConverters.BoolToVisibilityConverter}}">
-                            <ItemsControl.ItemsPanel>
-                                <ItemsPanelTemplate>
-                                    <StackPanel Orientation="Horizontal"/>
-                                </ItemsPanelTemplate>
-                            </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Width="4" Height="3" CornerRadius="1.5" Margin="1,0">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="{DynamicResource KoyAccent}"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding DataContext.Presentation.HasIndicatorBrush, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True">
-                                                        <Setter Property="Background" Value="{Binding DataContext.Presentation.IndicatorBrush, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <!-- Tekil Pencere / Çalışan Göstergesi (Tek pencere veya odak) -->
+                        <!-- Çalışan Göstergesi: çalışan = kısa gri nokta, etkin = vurgu çizgisi, dikkat = turuncu çizgi -->
                         <Border HorizontalAlignment="Center"
                                 VerticalAlignment="Bottom"
                                 Margin="0,0,0,2">
@@ -219,24 +167,12 @@
                                                 <Condition Binding="{Binding IsRunning}" Value="True"/>
                                                 <Condition Binding="{Binding IsActive}" Value="False"/>
                                                 <Condition Binding="{Binding IsAttention}" Value="False"/>
-                                                <Condition Binding="{Binding HasMultiDots}" Value="False"/>
                                             </MultiDataTrigger.Conditions>
                                             <Setter Property="Visibility" Value="Visible"/>
                                             <Setter Property="Width" Value="6"/>
                                             <Setter Property="Height" Value="3"/>
                                             <Setter Property="CornerRadius" Value="1.5"/>
                                             <Setter Property="Background" Value="{DynamicResource KoyDockIndicator}"/>
-                                        </MultiDataTrigger>
-                                        <!-- Gösterge stili "Çizgi": çalışan uygulama da 16×3 px çizgi alır -->
-                                        <MultiDataTrigger>
-                                            <MultiDataTrigger.Conditions>
-                                                <Condition Binding="{Binding IsRunning}" Value="True"/>
-                                                <Condition Binding="{Binding IsActive}" Value="False"/>
-                                                <Condition Binding="{Binding IsAttention}" Value="False"/>
-                                                <Condition Binding="{Binding HasMultiDots}" Value="False"/>
-                                                <Condition Binding="{Binding Presentation.UseLine}" Value="True"/>
-                                            </MultiDataTrigger.Conditions>
-                                            <Setter Property="Width" Value="16"/>
                                         </MultiDataTrigger>
                                         <!-- Aktif: 16×3 px çizgi vurgu rengi -->
                                         <DataTrigger Binding="{Binding IsActive}" Value="True">
@@ -245,10 +181,6 @@
                                             <Setter Property="Height" Value="3"/>
                                             <Setter Property="CornerRadius" Value="1.5"/>
                                             <Setter Property="Background" Value="{DynamicResource KoyAccent}"/>
-                                        </DataTrigger>
-                                        <!-- Gösterge rengi nötr/özel ise çalışan ve aktif göstergeler bu renkle boyanır (dikkat turuncusu kalır) -->
-                                        <DataTrigger Binding="{Binding Presentation.HasIndicatorBrush}" Value="True">
-                                            <Setter Property="Background" Value="{Binding Presentation.IndicatorBrush}"/>
                                         </DataTrigger>
                                         <!-- Dikkat İstiyor: 16×3 px çizgi #F97316 -->
                                         <DataTrigger Binding="{Binding IsAttention}" Value="True">
@@ -262,36 +194,6 @@
                                 </Style>
                             </Border.Style>
                         </Border>
-                        </Grid>
-
-                        <!-- Uygulama Etiketi (DockLabelMode: Always ya da OnHover) -->
-                        <TextBlock Text="{Binding Title}"
-                                   FontSize="9"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource KoyTextPrimary}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Bottom"
-                                   Margin="2,0,2,1"
-                                   TextTrimming="CharacterEllipsis"
-                                   IsHitTestVisible="False">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Presentation.LabelMode}" Value="Always">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                        <MultiDataTrigger>
-                                            <MultiDataTrigger.Conditions>
-                                                <Condition Binding="{Binding Presentation.LabelMode}" Value="OnHover"/>
-                                                <Condition Binding="{Binding Path=IsMouseOver, RelativeSource={RelativeSource AncestorType=Border, AncestorLevel=1}}" Value="True"/>
-                                            </MultiDataTrigger.Conditions>
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </MultiDataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
                     </Grid>
                 </Border>
             </DataTemplate>

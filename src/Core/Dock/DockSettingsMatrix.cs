@@ -45,9 +45,6 @@ public static class DockSettingsMatrix
 
         // Yalnız tam genişlik: Windows 11 görev çubuğu ayarları
         [nameof(DockSettings.IconAlignment)] = DockSettingScope.FullWidthOnly,
-        [nameof(DockSettings.TaskbarSearch)] = DockSettingScope.FullWidthOnly,
-        [nameof(DockSettings.TaskbarShowTaskView)] = DockSettingScope.FullWidthOnly,
-        [nameof(DockSettings.TaskbarShowWidgets)] = DockSettingScope.FullWidthOnly,
         [nameof(DockSettings.TaskbarShowFlashing)] = DockSettingScope.FullWidthOnly,
         [nameof(DockSettings.TaskbarClockSeconds)] = DockSettingScope.FullWidthOnly,
         [nameof(DockSettings.TaskbarShowDesktopCorner)] = DockSettingScope.FullWidthOnly,
@@ -74,17 +71,9 @@ public static class DockSettingsMatrix
         [nameof(DockSettings.ShowRecents)] = DockSettingScope.CapsuleOnly,
         [nameof(DockSettings.ShowTray)] = DockSettingScope.CapsuleOnly,
         [nameof(DockSettings.SmallTray)] = DockSettingScope.CapsuleOnly,
-        [nameof(DockSettings.IndicatorStyle)] = DockSettingScope.CapsuleOnly,
-        [nameof(DockSettings.IndicatorColor)] = DockSettingScope.CapsuleOnly,
-        [nameof(DockSettings.IndicatorCustomColor)] = DockSettingScope.CapsuleOnly,
-        [nameof(DockSettings.IndicatorOnePerWindow)] = DockSettingScope.CapsuleOnly,
-        [nameof(DockSettings.BadgeColor)] = DockSettingScope.CapsuleOnly,
-        [nameof(DockSettings.BadgeCustomColor)] = DockSettingScope.CapsuleOnly,
-        [nameof(DockSettings.BadgeCorner)] = DockSettingScope.CapsuleOnly,
         [nameof(DockSettings.BadgeStyle)] = DockSettingScope.CapsuleOnly,
         [nameof(DockSettings.GroupingMode)] = DockSettingScope.CapsuleOnly,        // tam genişlikte hep "Her zaman"
         [nameof(DockSettings.LeftClickAction)] = DockSettingScope.CapsuleOnly,
-        [nameof(DockSettings.LabelMode)] = DockSettingScope.CapsuleOnly,
     };
 
     /// <summary>Bilinen bütün ayar adları.</summary>
@@ -103,21 +92,7 @@ public static class DockSettingsMatrix
         _ => style != DockStyleMode.FullWidth
     };
 
-    // 0.3 Grafit dock kendi göstergesini (nokta → çizgi), kabarık etiketini ve rozet yerini çizer; bunlar orada etkisiz.
-    private static readonly HashSet<string> GraphiteReplaces = new(StringComparer.Ordinal)
-    {
-        nameof(DockSettings.IndicatorStyle), nameof(DockSettings.IndicatorColor), nameof(DockSettings.IndicatorCustomColor),
-        nameof(DockSettings.IndicatorOnePerWindow), nameof(DockSettings.LabelMode),
-        nameof(DockSettings.BadgeCorner), nameof(DockSettings.BadgeColor), nameof(DockSettings.BadgeCustomColor),
-    };
-
-    // Klasik Windows 11 görev çubuğunun sol/orta öğeleri (Ara, Görev görünümü, Pencere öğeleri): yalnız klasik yatay tam genişlikte.
-    private static readonly HashSet<string> ClassicTaskbarItems = new(StringComparer.Ordinal)
-    {
-        nameof(DockSettings.TaskbarSearch), nameof(DockSettings.TaskbarShowTaskView), nameof(DockSettings.TaskbarShowWidgets),
-    };
-
-    // Sağ sistem alanı öğeleri (saat saniyesi, masaüstü köşesi): yatay tam genişlikte hem 0.3 Grafit'te hem klasikte çizilir.
+    // Sağ sistem alanı öğeleri (saat saniyesi, masaüstü köşesi): yalnız yatay tam genişlikte (Grafit şerit) çizilir.
     private static readonly HashSet<string> SystemAreaItems = new(StringComparer.Ordinal)
     {
         nameof(DockSettings.TaskbarClockSeconds), nameof(DockSettings.TaskbarShowDesktopCorner),
@@ -125,32 +100,21 @@ public static class DockSettingsMatrix
 
     /// <summary>
     /// Sağ sistem alanı (taşma oku, görünür tepsi simgeleri, Wi-Fi/ses/pil, saat/tarih, bildirim zili, masaüstü köşesi)
-    /// çizilir mi: yatay tam genişlikte (hem 0.3 Grafit hem klasik). Dikey kenarda sistem alanı yoktur.
+    /// çizilir mi: yatay tam genişlikte (Grafit şerit). Dikey kenarda sistem alanı yoktur.
     /// </summary>
     public static bool HasSystemArea(DockSettings dock) =>
         dock.Style == DockStyleMode.FullWidth && dock.Edge is not (DockEdge.Left or DockEdge.Right);
 
     /// <summary>
-    /// Klasik Windows 11 sol/orta görev çubuğu öğeleri (Ara, Görev görünümü, pencere öğeleri) çizilir mi:
-    /// yalnız klasik yatay tam genişlikte (0.3 Grafit şeridin solunda Başlat + müzik durur).
-    /// </summary>
-    public static bool HasWindowsSystemArea(DockSettings dock) =>
-        HasSystemArea(dock) && !DockGraphite.Applies(dock);
-
-    /// <summary>
     /// Ayar bu dock'ta (stil, kenar ve 0.3 tasarımıyla birlikte) geçerli mi. Ayarlar sayfası yalnız geçerli satırları gösterir;
-    /// stile göre karar <see cref="IsApplicable(string, DockStyleMode)"/>, üstüne Grafit'in yerine çizdikleri ve sistem alanı.
+    /// stile göre karar <see cref="IsApplicable(string, DockStyleMode)"/>, üstüne Grafit'e özgü satırlar ve sistem alanı.
     /// </summary>
     public static bool IsApplicable(string setting, DockSettings dock)
     {
         if (!IsApplicable(setting, dock.Style))
             return false;
-        if (DockGraphite.Applies(dock) && GraphiteReplaces.Contains(setting))
-            return false;
         // Grup karoları yalnız Grafit'te; dikey tam genişlik bugünkü çubukla çizilir.
         if (!DockGraphite.Applies(dock) && setting == nameof(DockSettings.GraphiteTiles))
-            return false;
-        if (dock.Style == DockStyleMode.FullWidth && ClassicTaskbarItems.Contains(setting) && !HasWindowsSystemArea(dock))
             return false;
         if (dock.Style == DockStyleMode.FullWidth && SystemAreaItems.Contains(setting) && !HasSystemArea(dock))
             return false;

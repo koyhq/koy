@@ -267,19 +267,14 @@ public class DockSettingsDiffTests
     }
 
     [Fact]
-    public void Temperature_unit_and_weather_location_rebuild_the_dock_weather_item()
+    public void Weather_and_temperature_unit_do_not_rebuild_the_dock()
     {
-        // Tam genişlik dock'un hava öğesi birimi ve konumu kurulurken okur: değişince yeniden kurulmazsa eski değer kalırdı.
+        // Dock'ta hava öğesi yok (Windows 11 pencere öğeleri 0.3.2'den beri çizilmiyordu, kaldırıldı): hava ayarı dock'u kurmaz.
         var before = new AppSettings();
 
-        Assert.True(DockSettingsDiff.Compare(before, before with { General = before.General with { TemperatureUnit = TemperatureUnit.Fahrenheit } }).RebuildViewModels);
-        Assert.True(DockSettingsDiff.Compare(before, before with { Weather = before.Weather with { Latitude = 41.0, Longitude = 29.0 } }).RebuildViewModels);
-        Assert.True(DockSettingsDiff.Compare(before, before with { General = before.General with { Language = "en" } }).IsEmpty);
+        Assert.True(DockSettingsDiff.Compare(before, before with { General = before.General with { TemperatureUnit = TemperatureUnit.Fahrenheit } }).IsEmpty);
+        Assert.True(DockSettingsDiff.Compare(before, before with { Weather = before.Weather with { Latitude = 41.0, Longitude = 29.0 } }).IsEmpty);
+        Assert.False(SettingsPropertyEffects.RebuildsDock("TemperatureUnit"));
+        Assert.False(SettingsPropertyEffects.RebuildsDock("WeatherRefreshInterval"));
     }
-
-    [Theory]
-    [InlineData("TemperatureUnit")]
-    [InlineData("WeatherRefreshInterval")]
-    public void Weather_settings_reach_the_running_dock(string property) =>
-        Assert.True(SettingsPropertyEffects.RebuildsDock(property));
 }

@@ -10,8 +10,11 @@ public static class SettingsKeyMap
     /// <summary>Düz anahtar → (bölüm, bölümdeki yeni ad).</summary>
     public static IReadOnlyDictionary<string, (string Section, string Name)> V3ToV4 { get; } = Build();
 
-    /// <summary>v4'te karşılığı olmayan, bilerek atılan v3 anahtarları (MonitorTarget v2 kalıntısıydı; v2→v3 adımı tüketir).</summary>
-    public static IReadOnlySet<string> Dropped { get; } = new HashSet<string> { "MonitorTarget" };
+    /// <summary>
+    /// v4'te karşılığı olmayan, bilerek atılan v3 anahtarları (MonitorTarget v2 kalıntısıydı; v2→v3 adımı tüketir.
+    /// DockIndicatorStyle: klasik gösterge biçimi hiçbir dock'ta geçerli olmadığı için ayardan kaldırıldı).
+    /// </summary>
+    public static IReadOnlySet<string> Dropped { get; } = new HashSet<string> { "MonitorTarget", "DockIndicatorStyle" };
 
     /// <summary>Bölüme taşınmayan, kökte kalan anahtarlar.</summary>
     public static IReadOnlySet<string> TopLevel { get; } = new HashSet<string> { "Version" };
@@ -47,20 +50,14 @@ public static class SettingsKeyMap
             ["DockEdgeOffsetDip"] = ("Dock", "EdgeOffsetDip"),
             ["DockInnerPaddingDip"] = ("Dock", "InnerPaddingDip"),
             ["DockIconSpacingDip"] = ("Dock", "IconSpacingDip"),
-            ["DockIndicatorColor"] = ("Dock", "IndicatorColor"),
-            ["DockIndicatorCustomColor"] = ("Dock", "IndicatorCustomColor"),
-            ["DockIndicatorOnePerWindow"] = ("Dock", "IndicatorOnePerWindow"),
             ["DockBadgeStyle"] = ("Dock", "BadgeStyle"),
-            ["DockBadgeCorner"] = ("Dock", "BadgeCorner"),
-            ["DockBadgeColor"] = ("Dock", "BadgeColor"),
-            ["DockBadgeCustomColor"] = ("Dock", "BadgeCustomColor"),
             ["DockRevealTrigger"] = ("Dock", "RevealTrigger"),
             ["DockRevealDelayMs"] = ("Dock", "RevealDelayMs"),
             ["DockHiddenEdgeLine"] = ("Dock", "HiddenEdgeLine"),
             ["DockLeftClickAction"] = ("Dock", "LeftClickAction"),
             ["DockWindowMonitorScope"] = ("Dock", "WindowMonitorScope"),
             ["DockGroupingMode"] = ("Dock", "GroupingMode"),
-            ["DockLabelMode"] = ("Dock", "LabelMode"),
+
             ["DockNewTrayIconVisibility"] = ("Dock", "NewTrayIconVisibility"),
             ["UiScalePercent"] = ("Appearance", "UiScalePercent"),
             ["UiFontFamily"] = ("Appearance", "FontFamily"),
@@ -104,8 +101,7 @@ public static class SettingsKeyMap
             "DockStartIcon=StartIcon", "DockStartIconPath=StartIconPath", "DockShowFolders=ShowFolders",
             "DockShowRecents=ShowRecents", "DockShowTray=ShowTray", "DockSmallTray=SmallTray", "DockShowBadges=ShowBadges",
             "DockThumbnailPreview=ThumbnailPreview", "DockThumbnailDelayMs=ThumbnailDelayMs", "DockDodgeDelayMs=DodgeDelayMs",
-            "DockIconSize=IconSize", "DockIndicatorStyle=IndicatorStyle", "MiddleClickAction",
-            "DockTaskbarSearch=TaskbarSearch", "DockTaskbarShowTaskView=TaskbarShowTaskView", "DockTaskbarShowWidgets=TaskbarShowWidgets",
+            "DockIconSize=IconSize", "MiddleClickAction",
             "DockTaskbarShowFlashing=TaskbarShowFlashing", "DockTaskbarClockSeconds=TaskbarClockSeconds",
             "DockTaskbarShowDesktopCorner=TaskbarShowDesktopCorner");
         Add("DockItems", "DockPinnedOrder=PinnedOrder", "DockFolders=Folders");

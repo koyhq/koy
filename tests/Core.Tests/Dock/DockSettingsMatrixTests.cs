@@ -31,8 +31,7 @@ public class DockSettingsMatrixTests
         // Alanlar varsayÄ±landan farklÄ± deÄŸerlere getirilip ApplyWindowsStyle'Ä±n hangilerini deÄŸiÅŸtirdiÄŸine bakÄ±lÄ±r.
         var user = new DockSettings
         {
-            IconSize = 40, IconSpacingDip = 0, HoverMagnify = true, IndicatorStyle = DockIndicatorStyle.Highlight,
-            IndicatorColor = DockColorSource.Custom, IndicatorOnePerWindow = true, LabelMode = DockLabelMode.Always,
+            IconSize = 40, IconSpacingDip = 0, HoverMagnify = true,
             ShowStartButton = false, StartIcon = DockStartIcon.Koy, ShowFolders = true, ShowRecents = true,
             LengthPercent = 60, GroupingMode = DockGroupingMode.Never, LeftClickAction = DockLeftClickAction.CycleWindows, IconAlignment = DockIconAlignment.Right
         };
@@ -64,10 +63,8 @@ public class DockSettingsMatrixTests
             EdgeOffsetDip = 20, InnerPaddingDip = 12, IconSpacingDip = 13, IconSize = 40, HoverMagnify = false,
             EdgeReveal = false, RevealTrigger = DockRevealTrigger.EdgeTouch, RevealDelayMs = 900, HiddenEdgeLine = true, DodgeDelayMs = 900,
             ShowStartButton = false, StartIcon = DockStartIcon.Custom, StartIconPath = @"C:\x.png", ShowFolders = false, ShowRecents = false,
-            ShowTray = false, SmallTray = false, IndicatorStyle = DockIndicatorStyle.Highlight, IndicatorColor = DockColorSource.Custom,
-            IndicatorCustomColor = "#FF0000", IndicatorOnePerWindow = true, BadgeColor = DockColorSource.Custom, BadgeCustomColor = "#00FF00",
-            BadgeCorner = DockBadgeCorner.BottomLeft, BadgeStyle = DockBadgeStyle.DotOnly, GroupingMode = DockGroupingMode.Never,
-            LeftClickAction = DockLeftClickAction.CycleWindows, LabelMode = DockLabelMode.Always,
+            ShowTray = false, SmallTray = false, BadgeStyle = DockBadgeStyle.DotOnly, GroupingMode = DockGroupingMode.Never,
+            LeftClickAction = DockLeftClickAction.CycleWindows,
         };
         var pinned = TaskbarLayout.Effective(user);
         var pinnedDefault = TaskbarLayout.Effective(new DockSettings { Style = DockStyleMode.FullWidth });
@@ -101,42 +98,21 @@ public class DockSettingsMatrixTests
     }
 
     [Theory]
-    // 0.3 Grafit yatay tam genişlik: sağ sistem alanı var (saat saniyesi, masaüstü köşesi); sol/orta Windows öğeleri (Ara/Görev/Pencere) yok.
+    // 0.3 Grafit yatay tam genişlik: sağ sistem alanı var (saat saniyesi, masaüstü köşesi).
     [InlineData(DockEdge.Bottom, true)]
     [InlineData(DockEdge.Top, true)]
     // Dikey tam genişlik: sistem alanı yok.
     [InlineData(DockEdge.Left, false)]
-    public void Windows_taskbar_items_and_system_area_match_dock_surface(DockEdge edge, bool systemArea)
+    public void System_area_settings_match_dock_surface(DockEdge edge, bool systemArea)
     {
         var dock = new DockSettings { Style = DockStyleMode.FullWidth, Edge = edge };
 
-        Assert.False(DockSettingsMatrix.HasWindowsSystemArea(dock));
         Assert.Equal(systemArea, DockSettingsMatrix.HasSystemArea(dock));
-        foreach (var setting in new[] { nameof(DockSettings.TaskbarSearch), nameof(DockSettings.TaskbarShowTaskView), nameof(DockSettings.TaskbarShowWidgets) })
-            Assert.False(DockSettingsMatrix.IsApplicable(setting, dock));
         foreach (var setting in new[] { nameof(DockSettings.TaskbarClockSeconds), nameof(DockSettings.TaskbarShowDesktopCorner) })
             Assert.Equal(systemArea, DockSettingsMatrix.IsApplicable(setting, dock));
 
         // Yanıp sönen uygulama ve hiza Grafit şeritte de geçerli.
         Assert.True(DockSettingsMatrix.IsApplicable(nameof(DockSettings.TaskbarShowFlashing), dock));
-    }
-
-    [Theory]
-    [InlineData(nameof(DockSettings.IndicatorStyle))]
-    [InlineData(nameof(DockSettings.IndicatorColor))]
-    [InlineData(nameof(DockSettings.IndicatorOnePerWindow))]
-    [InlineData(nameof(DockSettings.LabelMode))]
-    [InlineData(nameof(DockSettings.BadgeCorner))]
-    [InlineData(nameof(DockSettings.BadgeColor))]
-    public void Graphite_island_hides_settings_its_own_design_replaces(string setting)
-    {
-        // Grafit kendi göstergesini (nokta → çizgi), kabarık etiketini ve rozetini çizer; bu ayarlar orada etkisiz.
-        // Kapsüle özgü oldukları için dikey tam genişlik çubukta da yoklar.
-        foreach (var edge in new[] { DockEdge.Bottom, DockEdge.Top, DockEdge.Left, DockEdge.Right })
-        {
-            Assert.False(DockSettingsMatrix.IsApplicable(setting, new DockSettings { Edge = edge }));
-            Assert.False(DockSettingsMatrix.IsApplicable(setting, new DockSettings { Style = DockStyleMode.FullWidth, Edge = edge }));
-        }
     }
 
     [Fact]
@@ -156,7 +132,6 @@ public class DockSettingsMatrixTests
     [InlineData(nameof(DockSettings.LengthPercent), false, false)]     // hiÃ§bir stilde gÃ¶sterilmez (Windows'ta yok, kapsÃ¼lde etkisizdi)
     [InlineData(nameof(DockSettings.InnerPaddingDip), true, false)]    // tam geniÅŸlikte etkisizdi: tam geniÅŸlikte gizle
     [InlineData(nameof(DockSettings.HoverMagnify), true, false)]
-    [InlineData(nameof(DockSettings.TaskbarSearch), false, true)]
     [InlineData(nameof(DockSettings.IconAlignment), false, true)]
     [InlineData(nameof(DockSettings.Edge), true, true)]
     [InlineData(nameof(DockSettings.ShowBadges), true, true)]
@@ -177,9 +152,6 @@ public class DockSettingsMatrixTests
     public void Windows_taskbar_settings_default_to_the_windows_defaults()
     {
         var d = new DockSettings();
-        Assert.Equal(TaskbarSearchMode.Box, d.TaskbarSearch);
-        Assert.True(d.TaskbarShowTaskView);
-        Assert.True(d.TaskbarShowWidgets);
         Assert.True(d.TaskbarShowFlashing);
         Assert.False(d.TaskbarClockSeconds);
         Assert.True(d.TaskbarShowDesktopCorner);
@@ -187,63 +159,16 @@ public class DockSettingsMatrixTests
 
     // ---- GÃ¶rev Ã§ubuÄŸu ayarlarÄ±nÄ±n dÃ¼zene etkisi ----
 
-    [Theory]
-    [InlineData(TaskbarSearchMode.Hidden, false)]
-    [InlineData(TaskbarSearchMode.IconOnly, true)]
-    [InlineData(TaskbarSearchMode.IconAndLabel, true)]
-    [InlineData(TaskbarSearchMode.Box, true)]
-    public void Search_modes_decide_visibility_and_width(TaskbarSearchMode mode, bool shown)
-    {
-        var l = TaskbarLayout.Resolve(true, false, DockIconAlignment.Center, true, true, new TaskbarOptions { Search = mode });
-
-        Assert.Equal(shown, l.ShowSearch);
-        Assert.Equal(mode == TaskbarSearchMode.Box, l.ShowSearchBox);
-        Assert.Equal(mode == TaskbarSearchMode.IconAndLabel, l.ShowSearchLabel);
-        Assert.Equal(mode == TaskbarSearchMode.IconOnly, l.ShowSearchIconOnly);
-        Assert.Equal(shown, TaskbarLayout.SearchWidthFor(mode) > 0);
-    }
-
     [Fact]
-    public void Task_view_widgets_and_desktop_corner_follow_their_settings()
+    public void Desktop_corner_follows_its_setting()
     {
-        var off = new TaskbarOptions { Search = TaskbarSearchMode.Box, ShowTaskView = false, ShowWidgets = false, ShowDesktopCorner = false };
-        var l = TaskbarLayout.Resolve(true, false, DockIconAlignment.Center, true, true, off);
+        var off = TaskbarLayout.Resolve(true, false, DockIconAlignment.Center, true, true, showDesktopCorner: false);
 
-        Assert.False(l.ShowTaskView);
-        Assert.Equal(WidgetsPlacement.None, l.Widgets);
-        Assert.False(l.SystemArea.ShowDesktopStrip);
-        Assert.True(l.SystemArea.ShowClock);   // saat ve zil kapatÄ±lamaz
+        Assert.False(off.SystemArea.ShowDesktopStrip);
+        Assert.True(off.SystemArea.ShowClock);   // saat ve zil kapatılamaz
 
         var def = TaskbarLayout.Resolve(true, false, DockIconAlignment.Center, true, true);
-        Assert.True(def.ShowTaskView);
-        Assert.Equal(WidgetsPlacement.Leading, def.Widgets);
         Assert.True(def.SystemArea.ShowDesktopStrip);
-        Assert.Equal(TaskbarSearchMode.Box, def.Search);
-    }
-
-    [Fact]
-    public void Leading_width_shrinks_when_search_and_task_view_are_hidden()
-    {
-        var full = TaskbarLayout.Resolve(true, false, DockIconAlignment.Center, true, true);
-        var slim = TaskbarLayout.Resolve(true, false, DockIconAlignment.Center, true, true,
-            new TaskbarOptions { Search = TaskbarSearchMode.Hidden, ShowTaskView = false, ShowWidgets = true, ShowDesktopCorner = true });
-
-        Assert.Equal(TaskbarLayout.ButtonWidthDip, TaskbarLayout.LeadingWidthDip(slim));
-        Assert.True(TaskbarLayout.LeadingWidthDip(full) > TaskbarLayout.LeadingWidthDip(slim));
-    }
-
-    [Fact]
-    public void Options_are_read_from_the_dock_settings()
-    {
-        var o = TaskbarOptions.From(new DockSettings
-        {
-            TaskbarSearch = TaskbarSearchMode.IconOnly, TaskbarShowTaskView = false, TaskbarShowWidgets = false, TaskbarShowDesktopCorner = false
-        });
-
-        Assert.Equal(TaskbarSearchMode.IconOnly, o.Search);
-        Assert.False(o.ShowTaskView);
-        Assert.False(o.ShowWidgets);
-        Assert.False(o.ShowDesktopCorner);
     }
 
     [Fact]

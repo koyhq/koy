@@ -154,14 +154,9 @@ public sealed partial class DockStatusViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ShowDesktop() => _shell.ShowDesktop();
 
-    /// <summary>Dakika başında (saatle aynı tik) tetiklenir: hava durumu gibi önbellekli veriler yeni zamanlayıcı kurmadan buna bağlanır.</summary>
-    public event Action? MinuteElapsed;
-
     private void OnClockTick(object? sender, EventArgs e)
     {
         UpdateClock();
-        if (!_clockSeconds || DateTime.Now.Second == 0)
-            MinuteElapsed?.Invoke();
         ScheduleNextTick();
     }
 

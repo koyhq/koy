@@ -19,7 +19,7 @@ public partial class KoyWindow
     private void ApplyGraphite()
     {
         _graphite = new KoyGraphiteLayout(
-            new KoyGraphiteHost(this, PagesHost, ClassicSidebar, SidebarColumn, TitleBar, TitleBrand, BodyGrid, ContentScrollViewer, OpenResult, SettingsSearchBox_PreviewKeyDown),
+            new KoyGraphiteHost(this, PagesHost, SidebarColumn, TitleBar, TitleBrand, BodyGrid, ContentScrollViewer, OpenResult, SettingsSearchBox_PreviewKeyDown),
             ViewModel);
         _graphite.Apply();
 

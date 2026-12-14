@@ -128,12 +128,6 @@ public partial class KoyWindow : Window, IDisposable
             .ToList();
     }
 
-    private void SearchResult_Click(object sender, RoutedEventArgs e)
-    {
-        if ((sender as FrameworkElement)?.Tag is SettingsSearchResult result)
-            OpenResult(result);
-    }
-
     private void SettingsSearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape && ViewModel.IsSettingsSearching)
@@ -196,13 +190,6 @@ public partial class KoyWindow : Window, IDisposable
         if (_highlighted is not null)
             SettingsRowState.SetIsHighlighted(_highlighted, false);
         _highlighted = null;
-    }
-
-    private void ChangedOnlyLabel_Click(object sender, MouseButtonEventArgs e)
-    {
-        // Kutunun kendisine tıklama zaten çevirir; yalnız metne tıklama buraya gelir.
-        if (e.OriginalSource is System.Windows.Controls.TextBlock)
-            ViewModel.ShowChangedOnly = !ViewModel.ShowChangedOnly;
     }
 
     private Dictionary<FrameworkElement, List<SettingsRow>>? _sectionRows;
@@ -694,12 +681,6 @@ public partial class KoyWindow : Window, IDisposable
             ViewModel.KeepSettingsOnUninstall = !ViewModel.KeepSettingsOnUninstall;
     }
 
-    private void Navigate(int index)
-    {
-        ViewModel.SelectPage(index);
-        ContentScrollViewer?.ScrollToTop();
-    }
-
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (e.ButtonState == MouseButtonState.Pressed)
@@ -740,18 +721,6 @@ public partial class KoyWindow : Window, IDisposable
         ViewModel.SyncFromDisk();
         ViewModel.SaveSettingsCommand.Execute(null);
     }
-
-    private void NavGenel_Click(object sender, RoutedEventArgs e) => Navigate(0);
-    private void NavCentik_Click(object sender, RoutedEventArgs e) => Navigate(1);
-    private void NavDock_Click(object sender, RoutedEventArgs e) => Navigate(2);
-    private void NavEkranlar_Click(object sender, RoutedEventArgs e) => Navigate(3);
-    private void NavGorunum_Click(object sender, RoutedEventArgs e) => Navigate(4);
-    private void NavKisayollar_Click(object sender, RoutedEventArgs e) => Navigate(5);
-    private void NavDikte_Click(object sender, RoutedEventArgs e) => Navigate(6);
-    private void NavPerformans_Click(object sender, RoutedEventArgs e) => Navigate(7);
-    private void NavHakkinda_Click(object sender, RoutedEventArgs e) => Navigate(8);
-    private void NavGelismis_Click(object sender, RoutedEventArgs e) => Navigate(KoyWindowViewModel.AdvancedPageIndex);
-    private void NavEklentiler_Click(object sender, RoutedEventArgs e) => Navigate(KoyWindowViewModel.ExtensionsPageIndex);
 
     // --- settings.json canlı yeniden yükleme (issue #69) ---
     // İzleyici yalnız Koy penceresi görünürken vardır; gizlenince bırakılır. Olaylar kısa bir tek atımlık zamanlayıcıyla

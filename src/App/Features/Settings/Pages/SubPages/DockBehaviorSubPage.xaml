@@ -185,64 +185,6 @@
 
         </StackPanel>
         <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=@FullWidth}">
-            <!-- Ara, Görev görünümü, pencere öğeleri, saniyeler ve masaüstü köşesi yalnız Windows 11 sistem alanlı çubukta çizilir
-                 (0.3 Grafit şeritte ve dikeyde yok: DockSettingsMatrix.HasWindowsSystemArea). -->
-            <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=TaskbarSearch}">
-            <TextBlock Text="{Binding [DockTaskbarItemsHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
-            <Border Style="{StaticResource SettingRowStyle}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="{Binding [DockTaskbarSearchTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                </StackPanel>
-                <Border Grid.Column="1" Style="{StaticResource SegmentContainerStyle}">
-                    <StackPanel Orientation="Horizontal">
-                        <RadioButton Content="{Binding [DockSearchHide], Source={x:Static res:Loc.Instance}}" GroupName="DockTaskbarSearch"
-                                     IsChecked="{Binding DockTaskbarSearch, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=Hidden}"
-                                     Style="{StaticResource SegRadioStyle}" />
-                        <RadioButton Content="{Binding [DockSearchIcon], Source={x:Static res:Loc.Instance}}" GroupName="DockTaskbarSearch"
-                                     IsChecked="{Binding DockTaskbarSearch, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=IconOnly}"
-                                     Style="{StaticResource SegRadioStyle}" />
-                        <RadioButton Content="{Binding [DockSearchIconLabel], Source={x:Static res:Loc.Instance}}" GroupName="DockTaskbarSearch"
-                                     IsChecked="{Binding DockTaskbarSearch, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=IconAndLabel}"
-                                     Style="{StaticResource SegRadioStyle}" />
-                        <RadioButton Content="{Binding [DockSearchBoxOpt], Source={x:Static res:Loc.Instance}}" GroupName="DockTaskbarSearch"
-                                     IsChecked="{Binding DockTaskbarSearch, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=Box}"
-                                     Style="{StaticResource SegRadioStyle}" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-        </Border>
-            <Border Style="{StaticResource SettingRowStyle}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="{Binding [DockTaskViewTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                </StackPanel>
-                <CheckBox Grid.Column="1" AutomationProperties.Name="{Binding [DockTaskViewTitle], Source={x:Static res:Loc.Instance}}" IsChecked="{Binding DockTaskbarShowTaskView}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                          Style="{StaticResource ToggleSwitchStyle}" />
-            </Grid>
-        </Border>
-            <Border Style="{StaticResource SettingRowStyle}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="{Binding [DockWidgetsTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                </StackPanel>
-                <CheckBox Grid.Column="1" AutomationProperties.Name="{Binding [DockWidgetsTitle], Source={x:Static res:Loc.Instance}}" IsChecked="{Binding DockTaskbarShowWidgets}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                          Style="{StaticResource ToggleSwitchStyle}" />
-            </Grid>
-        </Border>
-            </StackPanel>
             <TextBlock Text="{Binding [DockTaskbarBehaviorsHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
             <Border Style="{StaticResource SettingRowStyle}">
             <Grid>
@@ -555,32 +497,6 @@
                 </Grid>
             </Border>
 
-        </StackPanel>
-        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=LabelMode}">
-            <Border Style="{StaticResource SettingRowStyle}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                        <TextBlock Text="{Binding [DockLabelModeTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    </StackPanel>
-                    <Border Grid.Column="1" Style="{StaticResource SegmentContainerStyle}">
-                        <StackPanel Orientation="Horizontal">
-                            <RadioButton Content="{Binding [DockLabelModeNever], Source={x:Static res:Loc.Instance}}" GroupName="DockLabelMode"
-                                         IsChecked="{Binding DockLabelMode, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=Never}"
-                                         Style="{StaticResource SegRadioStyle}" />
-                            <RadioButton Content="{Binding [DockLabelModeAlways], Source={x:Static res:Loc.Instance}}" GroupName="DockLabelMode"
-                                         IsChecked="{Binding DockLabelMode, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=Always}"
-                                         Style="{StaticResource SegRadioStyle}" />
-                            <RadioButton Content="{Binding [DockLabelModeOnHover], Source={x:Static res:Loc.Instance}}" GroupName="DockLabelMode"
-                                         IsChecked="{Binding DockLabelMode, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=OnHover}"
-                                         Style="{StaticResource SegRadioStyle}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </Border>
         </StackPanel>
     </StackPanel>
 </UserControl>

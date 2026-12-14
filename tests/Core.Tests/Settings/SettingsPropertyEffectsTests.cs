@@ -108,7 +108,7 @@ public class SettingsPropertyEffectsTests
     {
         Assert.Equal(58, SettingsPropertyEffects.NotSaved.Count);
         Assert.Equal(21, SettingsPropertyEffects.AppliesTheme.Count);
-        Assert.Equal(11, SettingsPropertyEffects.DockExtraNames.Count);
+        Assert.Equal(9, SettingsPropertyEffects.DockExtraNames.Count);    // dock hava öğesi kaldırıldı (TemperatureUnit, WeatherRefreshInterval)
         Assert.Equal(68, SettingsPropertyEffects.RebuildsNotch.Count);   // NotchGraphiteDesign kaldırıldı (0.3 tek tasarım)
     }
 }
