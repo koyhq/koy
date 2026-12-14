@@ -71,10 +71,86 @@ internal static class DockMotionMeasure
         var layouts = 0;
         window.LayoutUpdated += (_, _) => layouts++;
 
+        // Kare aralığı (takılma): izlenen özelliğin her değişiminin zamanı. Ekranda görünen adım hızı ve en uzun boşluk.
+        var stepTimes = new List<double>();
+        var pacingClock = System.Diagnostics.Stopwatch.StartNew();
+        System.ComponentModel.PropertyChangedEventHandler? tracker = null;
+        void Track(System.ComponentModel.INotifyPropertyChanged source, params string[] names)
+        {
+            tracker = (_, e) =>
+            {
+                if (names.Contains(e.PropertyName))
+                {
+                    var now = pacingClock.Elapsed.TotalMilliseconds;
+                    if (stepTimes.Count == 0 || now - stepTimes[^1] > 0.5)
+                        stepTimes.Add(now);
+                }
+            };
+            source.PropertyChanged += tracker;
+        }
+
+        void Untrack(System.ComponentModel.INotifyPropertyChanged source)
+        {
+            if (tracker is not null)
+                source.PropertyChanged -= tracker;
+            tracker = null;
+        }
+
+        var pacing = new List<double>();
+        var rawTimes = new List<double>();
+        var rawGaps = new List<double>();
+        void Collect()
+        {
+            for (var i = 1; i < stepTimes.Count; i++)
+                pacing.Add(stepTimes[i] - stepTimes[i - 1]);
+            stepTimes.Clear();
+            for (var i = 1; i < rawTimes.Count; i++)
+                rawGaps.Add(rawTimes[i] - rawTimes[i - 1]);
+            rawTimes.Clear();
+        }
+
+        Dictionary<string, object> Pacing()
+        {
+            var sorted = pacing.OrderBy(x => x).ToList();
+            var result = sorted.Count == 0
+                ? new Dictionary<string, object> { ["steps"] = 0 }
+                : new Dictionary<string, object>
+                {
+                    ["steps"] = sorted.Count,
+                    ["stepFps"] = Math.Round(1000 / sorted.Average(), 1),
+                    ["p50Ms"] = Math.Round(sorted[sorted.Count / 2], 1),
+                    ["p90Ms"] = Math.Round(sorted[(int)(sorted.Count * 0.9)], 1),
+                    ["maxMs"] = Math.Round(sorted[^1], 1),
+                    // Aralığın ortancadan %40'tan çok sapması: göze takılan düzensiz kare.
+                    ["unevenPct"] = Math.Round(100.0 * sorted.Count(x => Math.Abs(x - sorted[sorted.Count / 2]) > sorted[sorted.Count / 2] * 0.4) / sorted.Count, 1),
+                };
+            pacing.Clear();
+            if (rawGaps.Count > 0)
+            {
+                var raw = rawGaps.OrderBy(x => x).ToList();
+                result["renderingFps"] = Math.Round(1000 / raw.Average(), 1);
+                result["renderingP10Ms"] = Math.Round(raw[raw.Count / 10], 1);
+                result["renderingP50Ms"] = Math.Round(raw[raw.Count / 2], 1);
+                result["renderingP90Ms"] = Math.Round(raw[(int)(raw.Count * 0.9)], 1);
+                // Kaba dağılım: 1 ms'lik kovalar, en sık 6.
+                result["renderingHist"] = raw.GroupBy(x => Math.Round(x)).OrderByDescending(g => g.Count()).Take(6)
+                    .Select(g => $"{g.Key}ms:{g.Count()}").ToArray();
+            }
+
+            rawGaps.Clear();
+            return result;
+        }
+
         (double Ms, double Pct, int Frames) Animate(Action start)
         {
             var frames = 0;
-            void Count(object? s, EventArgs e) => frames++;
+            void Count(object? s, EventArgs e)
+            {
+                frames++;
+                var t = ((RenderingEventArgs)e).RenderingTime.TotalMilliseconds;
+                if (rawTimes.Count == 0 || t != rawTimes[^1])
+                    rawTimes.Add(t);
+            }
             CompositionTarget.Rendering += Count;
             var c0 = CpuMs();
             var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -128,9 +204,61 @@ internal static class DockMotionMeasure
                 var index = apps[r % apps.Count];
                 var entry = model.Items[index];
                 var element = Item(index);
+                Track(entry.GraphiteMotion, nameof(DockGraphiteMotion.LiftY), nameof(DockGraphiteMotion.LiftX));
                 rounds.Add(Animate(() => model.Graphite.OnHover(entry.GraphiteMotion, entry.Title, element)));
+                Untrack(entry.GraphiteMotion);
+                Collect();
                 Pump(TimeSpan.FromMilliseconds(200));
+                Track(entry.GraphiteMotion, nameof(DockGraphiteMotion.LiftY), nameof(DockGraphiteMotion.LiftX));
                 rounds.Add(Animate(() => model.Graphite.OnHoverEnd(entry.GraphiteMotion)));
+                Untrack(entry.GraphiteMotion);
+                Collect();
+                Pump(TimeSpan.FromMilliseconds(200));
+            }
+
+            return rounds;
+        }
+
+        // Gizlen / görün: büyütülmüş ya da tam ekran pencere öne gelir, sonra çekilir (dock kayarak iner ve çıkar).
+        List<(double, double, int)> HideShowRounds(DockViewModel model, bool fullscreen)
+        {
+            var rounds = new List<(double, double, int)>();
+            var bounds = primary?.Bounds ?? new Koy.Core.Shell.WindowRect(0, 0, 1920, 1080);
+            var small = new Koy.Core.Shell.WindowRect(bounds.Left + 100, bounds.Top + 100, bounds.Left + 600, bounds.Top + 500);
+            for (var r = 0; r < 8; r++)
+            {
+                Track(model, nameof(DockViewModel.TranslationY), nameof(DockViewModel.TranslationX), nameof(DockViewModel.Opacity));
+                rounds.Add(Animate(() => model.UpdateForegroundWindow(bounds, isMaximized: true, isFullscreen: fullscreen)));
+                Collect();
+                Pump(TimeSpan.FromMilliseconds(250));
+                rounds.Add(Animate(() => model.UpdateForegroundWindow(small, isMaximized: false)));
+                Untrack(model);
+                Collect();
+                Pump(TimeSpan.FromMilliseconds(250));
+            }
+
+            return rounds;
+        }
+
+        // Tam genişlikte etkin uygulama değişimi: gösterge çizgisi ve ad hapı (yerleşim her karede değişir).
+        List<(double, double, int)> ActivateRounds(DockViewModel model)
+        {
+            var rounds = new List<(double, double, int)>();
+            var apps = model.Items.OfType<DockItemViewModel>().ToList();
+            for (var r = 0; r < 10; r++)
+            {
+                var next = apps[r % apps.Count];
+                Track(next.GraphiteMotion, nameof(DockGraphiteMotion.ActiveProgress));
+                rounds.Add(Animate(() =>
+                {
+                    foreach (var app in apps)
+                    {
+                        app.IsRunning = true;
+                        app.IsActive = ReferenceEquals(app, next);
+                    }
+                }));
+                Untrack(next.GraphiteMotion);
+                Collect();
                 Pump(TimeSpan.FromMilliseconds(200));
             }
 
@@ -150,6 +278,7 @@ internal static class DockMotionMeasure
         results["idlePrivateMb"] = PrivateMb();
 
         results["floatingHover"] = Summary(HoverRounds(vm));
+        results["floatingHoverPacing"] = Pacing();
         {
             var bounces = new List<(double, double, int)>();
             for (var r = 0; r < 13; r++)
@@ -164,6 +293,18 @@ internal static class DockMotionMeasure
 
         Pump(TimeSpan.FromSeconds(2));
         results["floatingAfterIdle"] = Idle(TimeSpan.FromSeconds(5));
+        {
+            window.Close();
+            vm.Dispose();
+            vm = DockGraphiteSnapshots.CreateViewModel(fullWidth: false, tiles: true, music: false, proximity: Koy.Core.Dock.DockProximityMode.Dodge);
+            window = new DockWindow { DataContext = vm };
+            if (primary is not null)
+                window.SetTargetMonitor(primary);
+            window.Show();
+            Pump(TimeSpan.FromSeconds(2));
+            results["floatingDodgeHideShow"] = Summary(HideShowRounds(vm, fullscreen: false));
+            results["floatingDodgeHideShowPacing"] = Pacing();
+        }
         results["floatingPrivateMb"] = PrivateMb();
 
         // Tam genişlik: uygulamanın tam genişlikte açılışı gibi yeni pencere. Aynı pencerede SetViewModel ile yüzenden tam
@@ -181,6 +322,11 @@ internal static class DockMotionMeasure
         results["fullWidthWindowDip"] = new[] { Math.Round(window.ActualWidth), Math.Round(window.ActualHeight) };
         results["fullWidthHwndPx"] = new[] { rc.R - rc.L, rc.B - rc.T };
         results["fullWidthHover"] = Summary(HoverRounds(full));
+        results["fullWidthHoverPacing"] = Pacing();
+        results["fullWidthActivate"] = Summary(ActivateRounds(full));
+        results["fullWidthActivatePacing"] = Pacing();
+        results["fullWidthFullscreenHideShow"] = Summary(HideShowRounds(full, fullscreen: true));
+        results["fullWidthFullscreenHideShowPacing"] = Pacing();
         Pump(TimeSpan.FromSeconds(3));
         results["afterIdle"] = Idle(TimeSpan.FromSeconds(5));
         results["afterPrivateMb"] = PrivateMb();

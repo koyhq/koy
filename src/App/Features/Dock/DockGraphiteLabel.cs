@@ -18,7 +18,7 @@ public static class DockGraphiteLabel
 {
     public static Popup Create(FrameworkElement owner)
     {
-        var popup = new Popup
+        var popup = new LabelPopup
         {
             AllowsTransparency = true,
             StaysOpen = true,
@@ -84,6 +84,24 @@ public static class DockGraphiteLabel
             _ => new Point((targetSize.Width - popupSize.Width) / 2, -popupSize.Height - gap),
         };
         return [new CustomPopupPlacement(point, PopupPrimaryAxis.None)];
+    }
+
+    /// <summary>
+    /// Açıkken hedefi değişen (komşu simgeye geçilen) etiket yeni simgenin üstüne taşınır. Popup hedef değişince kendini
+    /// yeniden yerleştirmez; kayma değerinin değişmesi yerleşimi yeniler (pencere yıkılmadan).
+    /// </summary>
+    private sealed class LabelPopup : Popup
+    {
+        protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+        {
+            base.OnPropertyChanged(e);
+            if (e.Property == PlacementTargetProperty && IsOpen && e.NewValue is not null)
+            {
+                var offset = HorizontalOffset;
+                HorizontalOffset = offset + 0.01;
+                HorizontalOffset = offset;
+            }
+        }
     }
 
     // Etiket ekranın ortasından gelir: alt kenarda aşağıdan yukarı, üst kenarda yukarıdan aşağı kayar.

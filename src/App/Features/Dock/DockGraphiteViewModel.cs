@@ -21,6 +21,8 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
     private readonly HashSet<DockItemViewModel> _tracked = [];
     private DockGraphiteMotion? _hovered;
     private double _labelElapsed = -1;
+    // Simgeden ayrıldıktan sonra etiketin kapanmasına kalan süre (sn); beklemiyorsa negatif.
+    private double _labelCloseIn = -1;
 
     public DockGraphiteViewModel(DockViewModel owner, Koy.Core.Settings.DockSettings dock, int osBuild)
     {
@@ -229,6 +231,18 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
     public DockGraphiteMotion TrayMotion { get; } = new();
     public DockGraphiteMotion KoyMotion { get; } = new();
 
+    private double _pixelScale = 1;
+
+    /// <summary>Ekran ölçeği değişti (dock başka ekrana geçti): bütün yükselmeler o ölçeğin tam pikseline oturur.</summary>
+    public void SetPixelScale(double scale)
+    {
+        _pixelScale = scale > 0 ? scale : 1;
+        foreach (var motion in FixedMotions)
+            motion.PixelScale = _pixelScale;
+        foreach (var entry in _owner.Items)
+            entry.GraphiteMotion.PixelScale = _pixelScale;
+    }
+
     private IEnumerable<DockGraphiteMotion> FixedMotions => [StartMotion, MusicMotion, DownloadsMotion, RecentsMotion, TrayMotion, KoyMotion];
 
     // ---- Hover etiketi ----
@@ -269,9 +283,13 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
 
         if (!string.IsNullOrWhiteSpace(label) && !_owner.IsPreviewPopupOpen)
         {
+            // Etiket zaten açıksa (komşu simgeden gelindi) açık kalır: yalnız metin ve yer değişir, solma baştan başlamaz.
+            var switching = IsLabelOpen;
+            _labelCloseIn = -1;
             LabelText = label;
             LabelTarget = target;
-            _labelElapsed = _owner.ReduceMotion ? DockGraphite.LabelDelaySeconds + 1 : 0;
+            if (!switching)
+                _labelElapsed = _owner.ReduceMotion ? DockGraphite.LabelDelaySeconds + 1 : 0;
             ApplyLabel();
             IsLabelOpen = true;
         }
@@ -293,7 +311,11 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
         if (ReferenceEquals(_hovered, motion))
         {
             _hovered = null;
-            CloseLabel();
+            // Hemen kapanmaz: kısa sürede komşu simgeye geçilirse aynı etiket kullanılır.
+            if (IsLabelOpen)
+                _labelCloseIn = DockGraphite.LabelSwitchGraceSeconds;
+            else
+                CloseLabel();
         }
 
         _owner.RequestAnimation();
@@ -312,6 +334,7 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
     private void CloseLabel()
     {
         _labelElapsed = -1;
+        _labelCloseIn = -1;
         IsLabelOpen = false;
         LabelTarget = null;
     }
@@ -345,6 +368,15 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
             moving = true;
         }
 
+        if (_labelCloseIn >= 0)
+        {
+            _labelCloseIn -= dt;
+            if (_labelCloseIn <= 0)
+                CloseLabel();
+            else
+                moving = true;
+        }
+
         return moving;
     }
 
@@ -363,7 +395,10 @@ public sealed partial class DockGraphiteViewModel : ObservableObject, IDisposabl
 
         var direction = DockGraphite.LiftDirection(_owner.Edge);
         foreach (var entry in _owner.Items)
+        {
+            entry.GraphiteMotion.PixelScale = _pixelScale;
             entry.GraphiteMotion.SetDirection(direction);
+        }
 
         foreach (var item in current)
         {

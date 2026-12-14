@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Koy.Core.Display;
+using Koy.Core.Animation;
 using Koy.Core.Dock;
 using Koy.Platform.Shell;
 
@@ -14,8 +15,9 @@ public partial class DockWindow : Window
 {
     public DockViewModel? ViewModel => DataContext as DockViewModel;
     private bool _isRenderingHooked;
-    private TimeSpan _lastRenderTime;
-    private double _pendingDt;
+    // Grafit: en az 60 adım/sn, yenilemenin tam katında (144 Hz'de 72). Bugünkü dikey çubuk her karede adım atar.
+    private readonly FramePacer _graphitePacer = new(DockGraphite.MinFramesPerSecond);
+    private readonly FramePacer _everyFramePacer = new(int.MaxValue);
     private DisplayMonitor? _targetMonitor;
 
     public DisplayMonitor? TargetMonitor => _targetMonitor;
@@ -376,8 +378,8 @@ public partial class DockWindow : Window
             return;
 
         _isRenderingHooked = true;
-        _lastRenderTime = TimeSpan.Zero;
-        _pendingDt = 0;
+        _graphitePacer.Reset();
+        _everyFramePacer.Reset();
         CompositionTarget.Rendering += OnRendering;
     }
 
@@ -395,27 +397,11 @@ public partial class DockWindow : Window
         if (e is not RenderingEventArgs args)
             return;
 
-        if (_lastRenderTime == TimeSpan.Zero)
-        {
-            _lastRenderTime = args.RenderingTime;
+        // Aynı karenin tekrarı atlanır (eskiden sahte 16 ms ekleyip hareketi ileri sıçratıyordu); Grafit'te adım yenilemenin
+        // tam katında atılır, kare aralığı düzenli kalır.
+        var pacer = ViewModel?.Graphite.IsEnabled == true ? _graphitePacer : _everyFramePacer;
+        if (pacer.Tick(args.RenderingTime) is not { } dt)
             return;
-        }
-
-        var dt = (args.RenderingTime - _lastRenderTime).TotalSeconds;
-        _lastRenderTime = args.RenderingTime;
-
-        if (dt <= 0 || dt > 0.1)
-            dt = 0.016;
-
-        // Grafit: en çok 60 kare/sn (yazılımla çizimde maliyet kare sayısıyla orantılı; 144 Hz ekranda %25 bütçesi).
-        if (ViewModel?.Graphite.IsEnabled == true)
-        {
-            _pendingDt += dt;
-            if (_pendingDt < DockGraphite.MinFrameInterval)
-                return;
-            dt = Math.Min(_pendingDt, 0.1);
-            _pendingDt = 0;
-        }
 
         ViewModel?.UpdateSprings(dt);
     }

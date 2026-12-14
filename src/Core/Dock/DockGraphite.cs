@@ -53,6 +53,12 @@ public static class DockGraphite
     public const double LabelRiseSeconds = 0.22;
     public const double LabelRiseDip = 4;
 
+    /// <summary>
+    /// Simgeden ayrılınca etiketin kapanmadan beklediği süre (sn): bu sürede komşu simgeye geçilirse etiket açık kalır, yalnız
+    /// yeri ve metni değişir (açılır pencere her geçişte yıkılıp yeniden kurulmaz, yeniden de solmaz).
+    /// </summary>
+    public const double LabelSwitchGraceSeconds = 0.08;
+
     /// <summary>Etiketin simgeden uzaklığı (DIP): yüzen adada karonun dışına, tam genişlikte şeridin dışına çıkar.</summary>
     public const double LabelGapFloatingDip = 18;
     public const double LabelGapFullWidthDip = 12;
@@ -66,11 +72,11 @@ public static class DockGraphite
     /// <summary>Gösterge genişliği ve etkin hap yayı: kritik sönümlü, ~380 ms (tasarımdaki 380 ms geçiş).</summary>
     public const double IndicatorStiffness = 156;
 
-    /// <summary>Animasyonda en çok kare hızı (çentikle aynı): yazılımla çizimde maliyet kare sayısıyla orantılı.</summary>
-    public const int MaxFramesPerSecond = 60;
-
-    /// <summary>Kare sınırının alt eşiği (sn): yenileme zamanlaması titrese de 60 Hz ekranda kare atlanmasın.</summary>
-    public static double MinFrameInterval => 1.0 / MaxFramesPerSecond - 0.002;
+    /// <summary>
+    /// Animasyonda en az adım hızı: yazılımla çizimde maliyet kare sayısıyla orantılı olduğundan yüksek yenilemeli ekranda
+    /// her kare çizilmez, ama adım yenilemenin tam katında atılır (<see cref="Animation.FramePacer"/>; 144 Hz'de 72/sn).
+    /// </summary>
+    public const int MinFramesPerSecond = 60;
 
     /// <summary>
     /// Grafit bu ayarda çizilir mi. Tam genişlik şerit tasarımı yalnız yatay kenar için var: dikey kenarda tam genişlik
