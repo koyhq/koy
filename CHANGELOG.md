@@ -7,6 +7,14 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 
 ---
 
+## [0.3.3](https://github.com/koyhq/koy/compare/v0.3.2...v0.3.3) (2026-12-14)
+
+
+### Performance
+
+* **dock:** pace animation frames on refresh multiples and snap motion to pixels ([25131db](https://github.com/koyhq/koy/commit/25131db4ae428bfd5222faf429b1c7680fca904b))
+* **dock:** smooth frame pacing and pixel-snapped motion ([d4aa310](https://github.com/koyhq/koy/commit/d4aa310ae06f13d10f5c369748ab2171631e8531))
+
 ## [0.3.2](https://github.com/koyhq/koy/compare/v0.3.1...v0.3.2) (2026-12-04)
 Highlights:
 - **0.3 is the only design:** the three "0.3 look (preview)" switches (Notch, Dock, Koy window) are gone, along with the "0.3" badge in the Koy window sidebar. Your settings carry over; the old switches are removed from the settings file automatically.
