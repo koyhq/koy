@@ -1125,9 +1125,13 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         KoyWindow.ShowInstance(2);
     }
 
+    /// <summary>Dock'un ekranındaki DIP → piksel ölçeği (kaymalar tam piksele oturur).</summary>
+    public double PixelScale => _currentMonitor?.DpiScaleY is > 0 and var s ? s : 1.0;
+
     public void SetMonitor(DisplayMonitor? monitor)
     {
         _currentMonitor = monitor;
+        Graphite.SetPixelScale(PixelScale);
         RecomputeFit();
         EvaluatePosition(_lastContentWidth);
     }
@@ -1376,8 +1380,12 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
             _opacitySpring.Target = targetOpacity;
         }
 
-        _isAnimating = true;
-        AnimationNeeded?.Invoke(this, EventArgs.Empty);
+        // Fare girişi/çıkışı ve ön plan değişimi bu yoldan sık geçer: hedef değişmediyse kare döngüsü boşuna bağlanmaz.
+        if (!_translateXSpring.IsAtRest || !_translateYSpring.IsAtRest || !_opacitySpring.IsAtRest)
+        {
+            _isAnimating = true;
+            AnimationNeeded?.Invoke(this, EventArgs.Empty);
+        }
 
         RequestReposition?.Invoke();
     }
@@ -1773,8 +1781,9 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         var tyMoving = _translateYSpring.Step(deltaSeconds);
         var oMoving = _opacitySpring.Step(deltaSeconds);
 
-        TranslationX = _translateXSpring.Value;
-        TranslationY = _translateYSpring.Value;
+        // Tam piksele oturur: yazılımla çizimde kesirli kayma bütün şeridi her karede yeniden örnekletiyordu.
+        TranslationX = PixelSnap.Round(_translateXSpring.Value, PixelScale);
+        TranslationY = PixelSnap.Round(_translateYSpring.Value, PixelScale);
         Opacity = Math.Clamp(_opacitySpring.Value, 0.0, 1.0);
 
         var scaleMoving = false;

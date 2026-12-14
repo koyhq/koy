@@ -26,9 +26,12 @@ public sealed class DockGraphiteMotion : ObservableObject
 
     private double Offset => _lift.Value + DockGraphite.BounceHeight(_bounceElapsed);
 
-    /// <summary>Simgenin yükselme kayması (DIP): ekran ortasına doğru.</summary>
-    public double LiftX => _direction.X * Offset;
-    public double LiftY => _direction.Y * Offset;
+    /// <summary>Ekran ölçeği: yükselme tam piksele oturur (simge her karede yeniden örneklenmez, bulanıklaşmaz).</summary>
+    public double PixelScale { get; set; } = 1;
+
+    /// <summary>Simgenin yükselme kayması (DIP): ekran ortasına doğru, tam pikselde.</summary>
+    public double LiftX => PixelSnap.Round(_direction.X * Offset, PixelScale);
+    public double LiftY => PixelSnap.Round(_direction.Y * Offset, PixelScale);
 
     /// <summary>Gösterge genişliği (DIP): 5 nokta, 16 çizgi.</summary>
     public double IndicatorWidth => _indicator.Value;
@@ -113,12 +116,18 @@ public sealed class DockGraphiteMotion : ObservableObject
         if (liftMoving || bouncing)
             NotifyLift();
 
-        var stateMoving = !_indicator.IsAtRest || !_active.IsAtRest;
-        if (stateMoving)
+        // Yalnız hareket eden yay bildirir: hap ve ad (MaxWidth, Margin) yerleşimi değiştirir, gösterge yayı yürürken
+        // onları tazelemek boşuna yerleşim geçişi demek.
+        if (!_indicator.IsAtRest)
         {
             _indicator.Step(dt);
+            OnPropertyChanged(nameof(IndicatorWidth));
+        }
+
+        if (!_active.IsAtRest)
+        {
             _active.Step(dt);
-            NotifyState();
+            NotifyActive();
         }
 
         return IsMoving;
@@ -133,6 +142,11 @@ public sealed class DockGraphiteMotion : ObservableObject
     private void NotifyState()
     {
         OnPropertyChanged(nameof(IndicatorWidth));
+        NotifyActive();
+    }
+
+    private void NotifyActive()
+    {
         OnPropertyChanged(nameof(ActiveProgress));
         OnPropertyChanged(nameof(NameMaxWidth));
         OnPropertyChanged(nameof(PillPadding));
