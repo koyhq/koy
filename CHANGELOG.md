@@ -8,12 +8,12 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 ---
 
 ## [0.3.3](https://github.com/koyhq/koy/compare/v0.3.2...v0.3.3) (2026-12-14)
-
+Highlights:
+- **Smoother dock:** hover lift, launch bounce, the active-app pill and the slide when a fullscreen or maximized window comes forward now run at a steady 60+ steps per second on high refresh rate screens (72 on 144 Hz, up from an uneven ~40), with less CPU. Moving between icons keeps the name label open instead of rebuilding it each time.
 
 ### Performance
 
-* **dock:** pace animation frames on refresh multiples and snap motion to pixels ([25131db](https://github.com/koyhq/koy/commit/25131db4ae428bfd5222faf429b1c7680fca904b))
-* **dock:** smooth frame pacing and pixel-snapped motion ([d4aa310](https://github.com/koyhq/koy/commit/d4aa310ae06f13d10f5c369748ab2171631e8531))
+* **dock:** step animations on whole refresh multiples, ignore repeated frame events, snap the slide and icon lift to whole pixels and keep the hover label open between icons ([25131db](https://github.com/koyhq/koy/commit/25131db4ae428bfd5222faf429b1c7680fca904b), [d4aa310](https://github.com/koyhq/koy/commit/d4aa310ae06f13d10f5c369748ab2171631e8531))
 
 ## [0.3.2](https://github.com/koyhq/koy/compare/v0.3.1...v0.3.2) (2026-12-04)
 Highlights:
