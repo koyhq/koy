@@ -37,6 +37,7 @@ IMMDeviceEnumerator
 IMMDevice
 IAudioEndpointVolume
 IAudioEndpointVolumeCallback
+IMMNotificationClient
 AUDIO_VOLUME_NOTIFICATION_DATA
 EDataFlow
 ERole
