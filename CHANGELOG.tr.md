@@ -5,6 +5,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına day
 
 ---
 
+## [0.3.3](https://github.com/koyhq/koy/compare/v0.3.2...v0.3.3) (2026-12-14)
+Öne çıkanlar:
+- **Daha akıcı dock:** Simge yükselmesi, açılış zıplaması, etkin uygulama hapı ve tam ekran ya da büyütülmüş pencere öne gelince dock'un kayması artık yüksek yenilemeli ekranlarda düzenli olarak saniyede 60'tan fazla adımla akıyor (144 Hz'de düzensiz ~40 yerine 72) ve daha az işlemci harcıyor. Simgeler arasında gezinirken ad etiketi her seferinde yeniden kurulmadan açık kalıyor.
+
+### Performans
+
+* **dock:** animasyon adımları ekran yenilemesinin tam katında atılır, tekrar eden kare olayları sayılmaz, kayma ve simge yükselmesi tam piksele oturur, hover etiketi simgeler arasında açık kalır ([25131db](https://github.com/koyhq/koy/commit/25131db4ae428bfd5222faf429b1c7680fca904b), [d4aa310](https://github.com/koyhq/koy/commit/d4aa310ae06f13d10f5c369748ab2171631e8531))
+
 ## [0.3.2](https://github.com/koyhq/koy/compare/v0.3.1...v0.3.2) (2026-12-04)
 Öne çıkanlar:
 - **Tek tasarım 0.3:** Çentik, Dock ve Koy penceresindeki üç "0.3 görünümü (önizleme)" anahtarı ve Koy penceresi kenar menüsündeki "0.3" rozeti kaldırıldı. Ayarların korunur; eski anahtarlar ayar dosyasından kendiliğinden silinir.
