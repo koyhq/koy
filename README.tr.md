@@ -23,9 +23,9 @@
 
 <br />
 
-<img alt="Koy tanıtımı: çentik yayla açılır, Takvim ve Kontrol Merkezi, Raf, dock" src="docs/screenshots/koy-tanitim.gif" width="720">
+<img alt="Koy tanıtımı. Müzik çentiği, Takvim, Kontrol Merkezi, Raf ve Dock" src="docs/screenshots/koy-tanitim.gif" width="720">
 
-<sub>22 saniyelik tanıtım: çentik üst kenardan yayla açılır, Takvim ve Kontrol Merkezi, Raf'a dosya bırakma ve dock.</sub>
+<sub>22 saniyede Koy’u keşfet. Müzik çentikten yönetilir, dosyalar Raf’ta bekler, uygulamalar Dock’tan açılır.</sub>
 
 </div>
 
@@ -33,12 +33,16 @@
 
 ## Ekran Görüntüleri
 
+<p align="center">
+  <a href="https://koyhq.github.io/koy/?lang=tr"><img alt="Koy ile Windows masaüstünde müzik çentiği ve Dock" src="docs/screenshots/koy-desktop-tr.webp" width="800"></a>
+</p>
+
 | | |
 | :---: | :---: |
 | <img alt="Kapalı çentik, müzik çalarken" src="docs/screenshots/centik-kapali.png" width="360"><br><sub>Kapalı çentik: müzik çalarken ilerleme halkalı kapak ve dalga</sub> | <img alt="Dock" src="docs/screenshots/dock.png" width="420"><br><sub>Dock: Windows görev çubuğunun yerine</sub> |
-| <img alt="Çentik: Ana sayfa" src="docs/screenshots/centik-ana.png" width="420"><br><sub>Ana: tarih ve hava, sıradaki etkinlikler, odak sayacı, kulaklık pili, sistem ve ağ, hızlı başlat</sub> | <img alt="Çentik: Müzik sayfası" src="docs/screenshots/centik-muzik.png" width="420"><br><sub>Müzik: akan kapak renkleri üstünde kapak renginde ayna dalga, plak ve sözler düğmeleri</sub> |
+| <img alt="Çentik: Ana sayfa" src="docs/screenshots/centik-ana.png" width="420"><br><sub>Ana: tarih ve hava, sıradaki etkinlikler, odak sayacı, kulaklık pili, sistem ve ağ, hızlı başlat</sub> | <img alt="Çentik: Müzik sayfası" src="docs/screenshots/centik-muzik.png" width="420"><br><sub>Müzik: kapak renginde dalga, dalga üzerinde ilerleyen nokta, plak ve şarkı sözleri</sub> |
 | <img alt="Kontrol Merkezi" src="docs/screenshots/centik-kontrol.png" width="420"><br><sub>Kontrol Merkezi: Wi-Fi, Bluetooth, ses, parlaklık</sub> | <img alt="Takvim" src="docs/screenshots/centik-takvim.png" width="420"><br><sub>Takvim: ay, hafta ve gün görünümü, etkinlikler</sub> |
-| <img alt="Wi-Fi listesi" src="docs/screenshots/centik-wifi.png" width="420"><br><sub>Wi-Fi listesi: Windows'taki gibi ağ seçimi</sub> | |
+| <img alt="Wi-Fi listesi" src="docs/screenshots/centik-wifi.png" width="420"><br><sub>Wi-Fi listesi: Windows'taki gibi ağ seçimi</sub> | <img alt="Dosya ve metinlerin bulunduğu Raf" src="docs/screenshots/centik-raf.png" width="420"><br><sub>Raf’ta dosyaları, klasörleri ve kopyaladığın metni bir arada tut.</sub> |
 
 **Canlı arka planlar:** Açık çentiğin arkasında 17 hareketli arka plan oynar (istersen kendi resmini, GIF'ini ya da videonu seç).
 
@@ -46,9 +50,9 @@
 
 **Müzik sayfası:** çentik yayla açılır ve sayfa parça parça girer; parça değişince kapak kayar, plak modu kapağı dönen bir plağa çevirir (duraklatınca kol kalkar), eşzamanlı sözlerde çalan satır ortada durur.
 
-<p align="center"><img alt="Müzik sayfası: açılış, ayna dalga, parça geçişi, plak modu, eşzamanlı sözler ve kapanış" src="docs/screenshots/koy-muzik.gif" width="640"></p>
+<p align="center"><img alt="Müzik sayfası: açılış, dalga üzerinde ilerleme, parça geçişi, plak modu, eşzamanlı sözler ve kapanış" src="docs/screenshots/koy-muzik.gif" width="640"></p>
 
-<sub>Çentik görüntüleri örnek verilerle çizildi (`tools/Koy.UiSnapshots`); dock görüntüsü gerçek ekrandan.</sub>
+<sub>Çentik ve Dock görüntülerini <code>tools/Koy.UiSnapshots</code> ile örnek veriler ve yerel uygulama simgeleri kullanarak oluşturduk.</sub>
 
 ---
 
@@ -76,7 +80,7 @@ Ekranın üst ortasında (`Top = 0`), içbükey (*concave*) üst kulaklara sahip
 - **OSD HUD Göstergeleri (260×40 px):** Sistem sesi veya ekran parlaklığı değiştiğinde 1,5 saniye boyunca çentikte beliren akıcı gösterge (ses için beyaz `#F4F4F5`, parlaklık için sarı `#FACC15`). Sistem sesi (CoreAudio) ve parlaklık (WMI / DDC-CI) değişimlerine bağlıdır; Koy penceresinden ayrı ayrı kapatılır. Parlaklık göstergesi yalnız parlaklığı okunabilen ekranlarda çalışır.
 - **Pil ve Bluetooth Bildirimleri:** şarja takma/çıkarma, %20 ve %10 altı, dolu pil; eşleşmiş Bluetooth cihazı bağlanınca ya da ayrılınca adı ve pili çentikte kısa süre görünür.
 - **Genişleyen 7 Sekmeli Panel:** Alttaki sekme çubuğundan (Ana, Odak, Takvim, Raf, Pano, Sistem, Kontrol; ayarlarda açık olanlar, ayardaki sırayla) ya da fare tekerleğiyle paneller arasında geçilir.
-  - **Müzik:** `GlobalSystemMediaTransportControls` ile Spotify, YouTube (Edge/Chrome/Firefox) ve medya oynatıcılar için kapak resmi, şarkı/sanatçı bilgisi, interaktif zaman çubuğu (`Seek`) ve çoklu oturum geçişi. Kendi sayfasında parça geçişi, kapak renginde ayna dalga, kartın arkasında akan kapak renkleri, plak modu ve eşzamanlı sözler var. Hiçbir animasyon shader efekti kullanmaz; çentik kapanınca ya da müzik duraklayınca durur.
+  - **Müzik:** `GlobalSystemMediaTransportControls` ile Spotify, YouTube (Edge/Chrome/Firefox) ve medya oynatıcılar için kapak resmi, şarkı/sanatçı bilgisi, interaktif zaman çubuğu (`Seek`) ve çoklu oturum geçişi. Kendi sayfasında parça geçişi, kapak rengindeki dalga üzerinde ilerleyen bir nokta, kartın arkasında akan kapak renkleri, plak modu ve eşzamanlı sözler var. Hiçbir animasyon shader efekti kullanmaz; çentik kapanınca ya da müzik duraklayınca durur.
   - **Takvim & Pomodoro:** Pazartesi başlangıçlı ay görünümü ve çalışma/kısa mola/uzun mola durum makineli **Pomodoro** sayacı (süre bitiminde yay titreşimli Peek bildirimi).
   - **Raf (Shelf):** Dosya veya metinleri çentiğe sürükleyip bırakma (`%AppData%\Koy\shelf.json`). Bir dosyayı çentiğin üzerine sürüklediğinizde çentik kendiliğinden açılır ve Raf sekmesine geçer.
   - **Kontrol Merkezi:** CoreAudio ses seviyesi, WMI (dahili) ve DDC/CI (harici monitör) donanım parlaklık kaydırıcıları, Rahatsız Etme durumu ve gerçekten açıp kapatan Wi-Fi ve Bluetooth anahtarları (radyo yoksa, kapalıysa ya da Windows izin vermiyorsa döşeme bunu söyler ve Windows ayarlarını açar).

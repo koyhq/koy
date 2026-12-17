@@ -20,7 +20,7 @@
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Koy: a Turkish tagline on a blue background">
+  <meta property="og:image:alt" content="Koy music controls and Dock on a Windows desktop">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="tr_TR">
   <meta name="twitter:card" content="summary_large_image">
@@ -34,9 +34,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500;600&display=swap">
-  <link rel="stylesheet" href="style.css?v=20261209">
-  <script>document.documentElement.classList.add('js')</script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="style.css?v=035">
+  <link rel="stylesheet" href="intro.css?v=035">
 </head>
 <body>
   <a class="skip" href="#icerik" data-i18n="skip">Skip to content</a>
@@ -61,58 +61,57 @@
   </header>
 
   <main id="icerik">
-    <!-- HERO: 2.5D derinlikli koy sahnesi; üstte gerçek v0.3 Grafit çentik, altta gerçek dock -->
-    <section class="hero" data-depth-stage>
-      <div class="backdrop backdrop--hero" aria-hidden="true">
-        <img class="backdrop__img" src="img/scene-hero.webp?v=20261209" width="1344" height="756" alt="" fetchpriority="high" data-parallax-bg>
-      </div>
-
-      <div class="stage stage--hero" data-notch="hero">
-        <img data-i18n-attr="src:img.kapali" class="stage__closed" src="img/centik-kapali.webp?v=20261209" width="408" height="51" alt="">
-        <img class="stage__open" id="hero-open" src="img/centik-ana.webp?v=20261209" width="918" height="528" fetchpriority="low"
-             alt="The open Koy 0.3 Graphite notch: date and weather, upcoming events, focus timer, headphone battery, system status and quick launch" data-i18n-attr="alt:hero.openAlt,src:img.ana">
-        <button class="stage__zone" type="button" data-notch-zone aria-expanded="false" aria-controls="hero-open" aria-label="Open or close the notch" data-i18n-attr="aria-label:hero.zone"></button>
-      </div>
-
-      <p class="hero__hint" aria-hidden="true">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-        <span class="hint--mouse" data-i18n="hero.hint">Point at the top edge</span>
-        <span class="hint--touch" data-i18n="hero.hintTouch">Tap the notch</span>
-      </p>
-
-      <div class="hero__body">
-        <h1 class="hero__title">
-          <span class="line"><span data-i18n="hero.line1">Your desktop,</span></span>
-          <span class="line line--muted"><span data-i18n="hero.line2">a lighter touch.</span></span>
-        </h1>
-        <p class="hero__sub" data-i18n="hero.sub">A Graphite spring-animated notch and a dock that replaces the taskbar. One process, no browser engine, easy on the CPU at idle.</p>
-        <div class="cta">
-          <a class="btn btn--light" href="https://github.com/koyhq/koy/releases/latest">
-            <span data-i18n="cta.download">Download Koy</span>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-          <a class="link link--light" href="https://github.com/koyhq/koy">
-            <span data-i18n="cta.source">Source code</span>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-          </a>
+    <section class="intro" aria-labelledby="headline" data-journey>
+      <div class="intro__pin">
+        <canvas class="ribbon" aria-hidden="true"></canvas>
+        <div class="intro__layout">
+          <div class="intro__copy">
+            <a class="version" id="surum" href="https://github.com/koyhq/koy/releases/latest">
+              <span id="surum-no">v0.3.5</span>
+              <span data-i18n="badge.notes">Release notes</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </a>
+            <h1 id="headline">
+              <span class="line"><span data-i18n="hero.line1">Your desktop,</span></span>
+              <span class="line"><span data-i18n="hero.line2">a lighter touch.</span></span>
+            </h1>
+            <p class="intro__sub" data-i18n="hero.sub">Music and calendar in the notch. Your favorite apps in the Dock. More room on your desktop for what you’re doing.</p>
+            <div class="intro__actions">
+              <a class="btn btn--light" href="https://github.com/koyhq/koy/releases/latest/download/Koy-win-Setup.exe">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M0 0h9v9H0zm11 0h9v9h-9zM0 11h9v9H0zm11 0h9v9h-9z"/></svg>
+                <span data-i18n="cta.download">Download Koy</span>
+              </a>
+              <a class="link link--light" href="https://github.com/koyhq/koy">
+                <span data-i18n="cta.source">Source code</span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+              </a>
+            </div>
+            <p class="intro__facts" data-i18n="hero.facts">Windows 10 / 11 · Free and open source (GPLv3)</p>
+          </div>
+          <div class="desktop" data-desktop>
+            <img class="desktop__land" src="img/scene-hero.webp" width="1344" height="756" alt="" fetchpriority="high">
+            <button type="button" class="desktop__notch" aria-expanded="true" aria-controls="album"
+                    data-i18n-attr="aria-label:hero.zone" aria-label="Open or close the notch">
+              <img class="desktop__small" src="img/centik-kapali.webp?v=035" width="544" height="68" alt="" data-i18n-attr="src:img.kapali">
+              <img id="album" src="img/centik-muzik.webp?v=035" width="1224" height="704" fetchpriority="high"
+                   alt="Music and playback controls in the notch" data-i18n-attr="src:img.muzik,alt:shot.music">
+            </button>
+            <img class="desktop__dock" src="img/dock.webp?v=035" width="1440" height="190" alt="Koy Dock" data-i18n-attr="alt:demo.dockAlt">
+            <span class="desktop__dot" aria-hidden="true"></span>
+          </div>
         </div>
-        <div class="hero__meta">
-          <a class="badge" id="surum" href="https://github.com/koyhq/koy/releases/latest" hidden>
-            <span class="badge__chip" id="surum-no"></span>
-            <span data-i18n="badge.notes">See the release notes</span>
-          </a>
-          <p class="hero__facts" data-i18n="hero.facts">Windows 10 / 11 · Free and open source (GPLv3)</p>
-        </div>
+        <a class="scroll-link" href="#centik">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>
+          <span data-i18n="hero.explore">Explore Koy</span>
+        </a>
       </div>
-
-      <img class="dock-img hero__dock" src="img/dock.webp?v=20261209" width="1334" height="168" alt="">
     </section>
 
     <!-- ÇENTİK -->
     <section class="section" id="centik">
       <div class="wrap">
         <div class="section__head" data-reveal>
-          <h2 data-i18n="notch.title">Put the top of your screen to work.</h2>
+          <h2 data-i18n="notch.title">A little room at the top.</h2>
           <p class="lead" data-i18n="notch.lead">Move the mouse to the top edge and the Graphite notch springs open. Music, focus, calendar, clipboard, controls and system status, all in one place.</p>
         </div>
 
@@ -130,7 +129,7 @@
             </div>
             <div class="panels">
               <p class="panel" role="tabpanel" id="panel-ana" aria-labelledby="tab-ana" data-key="ana" data-i18n="panel.home">Date and weather, your next events, a focus starter, headphone battery, CPU and memory, network speed and quick launch at a glance.</p>
-              <p class="panel" role="tabpanel" id="panel-muzik" aria-labelledby="tab-muzik" data-key="muzik" data-i18n="panel.music" hidden>Cover art, mirror waveform, vinyl mode and synced lyrics on a page of their own. Music comes from Spotify, your browser or Windows Media Player.</p>
+              <p class="panel" role="tabpanel" id="panel-muzik" aria-labelledby="tab-muzik" data-key="muzik" data-i18n="panel.music" hidden>Drag the album-colored wave to seek. The dot follows the music. Switch to vinyl or follow the lyrics as the song plays.</p>
               <p class="panel" role="tabpanel" id="panel-odak" aria-labelledby="tab-odak" data-key="odak" data-i18n="panel.focus" hidden>Pomodoro, break, timer and stopwatch beside your daily tasks. Timed tasks nudge you with a notch card right on schedule.</p>
               <p class="panel" role="tabpanel" id="panel-takvim" aria-labelledby="tab-takvim" data-key="takvim" data-i18n="panel.calendar" hidden>Month, week and day views with quick event entry. Events stay on your computer, with optional read-only Google Calendar sync.</p>
               <p class="panel" role="tabpanel" id="panel-pano" aria-labelledby="tab-pano" data-key="pano" data-i18n="panel.clipboard" hidden>Searchable history for text, links, hex/rgb colors and code snippets. Pin what you reuse, filter by type, and keep everything local.</p>
@@ -143,17 +142,20 @@
 
           <div class="scene" data-depth-stage>
             <div class="backdrop backdrop--scene" aria-hidden="true">
-              <img class="backdrop__img" src="img/scene-notch.webp?v=20261209" width="1344" height="756" loading="lazy" alt="" data-parallax-bg>
+              <img class="backdrop__img" src="img/scene-notch.webp?v=035" width="1344" height="756" loading="lazy" alt="" data-parallax-bg>
             </div>
             <div class="stage stage--shots">
-              <img class="shot is-active" data-key="ana" src="img/centik-ana.webp?v=20261209" width="918" height="528" loading="lazy" alt="Notch Home page: weather, events, focus, headphones, system and quick launch" data-i18n-attr="alt:shot.home,src:img.ana">
-              <img class="shot" data-key="muzik" src="img/centik-muzik.webp?v=20261121" width="720" height="410" loading="lazy" alt="Notch Music page: track change, mirror wave, vinyl mode and synced lyrics" data-i18n-attr="alt:shot.music,src:img.muzik">
-              <img class="shot" data-key="odak" src="img/centik-odak.webp?v=20261209" width="918" height="528" loading="lazy" alt="Notch Focus page: Pomodoro timer and today's tasks" data-i18n-attr="alt:shot.focus,src:img.odak">
-              <img class="shot" data-key="takvim" src="img/centik-takvim.webp?v=20261209" width="918" height="528" loading="lazy" alt="Notch Calendar page: month view and upcoming events" data-i18n-attr="alt:shot.calendar,src:img.takvim">
-              <img class="shot" data-key="pano" src="img/centik-pano.webp?v=20261209" width="918" height="528" loading="lazy" alt="Notch Clipboard page: searchable links, colors, code and text history" data-i18n-attr="alt:shot.clipboard,src:img.pano">
-              <img class="shot" data-key="kontrol" src="img/centik-kontrol.webp?v=20261209" width="918" height="528" loading="lazy" alt="Control Center: Wi-Fi, Bluetooth, Do Not Disturb, Keep Awake, volume and brightness" data-i18n-attr="alt:shot.control,src:img.kontrol">
-              <img class="shot" data-key="sistem" src="img/centik-sistem.webp?v=20261209" width="918" height="528" loading="lazy" alt="Notch System page: CPU, memory, network speed and Koy's own footprint" data-i18n-attr="alt:shot.system,src:img.sistem">
-              <img class="shot" data-key="arkaplan" src="img/centik-arkaplan.webp?v=20261114" width="720" height="409" loading="lazy" alt="The open notch cycling through its live backgrounds" data-i18n-attr="alt:shot.backgrounds,src:img.arkaplan">
+              <img class="shot is-active" data-key="ana" src="img/centik-ana.webp?v=035" width="918" height="528" loading="lazy" alt="Notch Home page: weather, events, focus, headphones, system and quick launch" data-i18n-attr="alt:shot.home,src:img.ana">
+              <img class="shot" data-key="muzik" src="img/centik-muzik.webp?v=035" width="1224" height="704" loading="lazy" alt="The Now Playing panel with its album-colored seek wave" data-i18n-attr="alt:shot.music,src:img.muzik">
+              <img class="shot" data-key="odak" src="img/centik-odak.webp?v=035" width="918" height="528" loading="lazy" alt="Notch Focus page: Pomodoro timer and today's tasks" data-i18n-attr="alt:shot.focus,src:img.odak">
+              <img class="shot" data-key="takvim" src="img/centik-takvim.webp?v=035" width="918" height="528" loading="lazy" alt="Notch Calendar page: month view and upcoming events" data-i18n-attr="alt:shot.calendar,src:img.takvim">
+              <img class="shot" data-key="pano" src="img/centik-pano.webp?v=035" width="918" height="528" loading="lazy" alt="Notch Clipboard page: searchable links, colors, code and text history" data-i18n-attr="alt:shot.clipboard,src:img.pano">
+              <img class="shot" data-key="kontrol" src="img/centik-kontrol.webp?v=035" width="918" height="528" loading="lazy" alt="Control Center: Wi-Fi, Bluetooth, Do Not Disturb, Keep Awake, volume and brightness" data-i18n-attr="alt:shot.control,src:img.kontrol">
+              <img class="shot" data-key="sistem" src="img/centik-sistem.webp?v=035" width="918" height="528" loading="lazy" alt="Notch System page: CPU, memory, network speed and Koy's own footprint" data-i18n-attr="alt:shot.system,src:img.sistem">
+              <picture>
+                <source media="not all" srcset="img/centik-arkaplan.webp?v=035" data-i18n-attr="srcset:img.arkaplan">
+                <img class="shot" data-key="arkaplan" src="img/centik-durgun.webp?v=035" width="918" height="528" loading="lazy" alt="Live background behind the open notch" data-i18n-attr="alt:shot.backgrounds,src:img.durgun">
+              </picture>
             </div>
           </div>
         </div>
@@ -164,26 +166,26 @@
     <section class="section section--tint" id="dock">
       <div class="wrap split">
         <div data-reveal>
-          <h2 data-i18n="dock.title">Replaces the taskbar. Doesn't copy it.</h2>
-          <p class="lead" data-i18n="dock.lead">A floating Graphite capsule or a 48 DIP full-width bar with the Windows system area. The taskbar hides cleanly and the dock takes over.</p>
+          <h2 data-i18n="dock.title">Your most-used apps, within reach.</h2>
+          <p class="lead" data-i18n="dock.lead">Choose a floating Dock or a full-width bar with the Windows system tray. Koy restores the taskbar when you exit.</p>
           <ul class="features">
             <li data-i18n-html="dock.f1"><strong>Reacts to your windows.</strong> Reserve space, dock down, dodge or stay hidden. It never appears in fullscreen or games.</li>
             <li data-i18n-html="dock.f2"><strong>Previews over icons.</strong> Hover to see a live thumbnail of an open window, with smooth hover lift and launch bounce.</li>
             <li data-i18n-html="dock.f3"><strong>System tray on the dock.</strong> Tray icons and menus of apps like Discord and Steam work right from the dock.</li>
-            <li data-i18n-html="dock.f4"><strong>Drag to reorder.</strong> Group tiles or a single island; your pinned order survives restarts.</li>
+            <li data-i18n-html="dock.f4"><strong>Organize apps into folders.</strong> Click a folder title to rename it. Click outside to close it.</li>
           </ul>
         </div>
         <figure class="demo" data-reveal style="--d:.12s">
           <div class="scene scene--tall" data-depth-stage>
             <div class="backdrop backdrop--scene" aria-hidden="true">
-              <img class="backdrop__img" src="img/scene-dock.webp?v=20261209" width="1152" height="864" loading="lazy" alt="" data-parallax-bg>
+              <img class="backdrop__img" src="img/scene-dock.webp?v=035" width="1152" height="864" loading="lazy" alt="" data-parallax-bg>
             </div>
             <div class="stage stage--demo" data-notch="demo">
-              <img data-i18n-attr="src:img.kapali" class="stage__closed" src="img/centik-kapali.webp?v=20261209" width="408" height="51" loading="lazy" alt="">
-              <img class="stage__open" id="demo-open" src="img/centik-ana.webp?v=20261209" width="918" height="528" loading="lazy" alt="The opened notch: weather, events, headphone battery, system and quick launch" data-i18n-attr="alt:demo.openAlt,src:img.ana">
+              <img data-i18n-attr="src:img.kapali" class="stage__closed" src="img/centik-kapali.webp?v=035" width="408" height="51" loading="lazy" alt="">
+              <img class="stage__open" id="demo-open" src="img/centik-ana.webp?v=035" width="918" height="528" loading="lazy" alt="The opened notch: weather, events, headphone battery, system and quick launch" data-i18n-attr="alt:demo.openAlt,src:img.ana">
               <button class="stage__zone" type="button" data-notch-zone aria-expanded="false" aria-controls="demo-open" aria-label="Open or close the notch" data-i18n-attr="aria-label:hero.zone"></button>
             </div>
-            <img class="dock-img scene__dock" src="img/dock.webp?v=20261209" width="1334" height="168" loading="lazy" alt="The Koy dock at the bottom of the screen: pinned apps and open windows" data-i18n-attr="alt:demo.dockAlt">
+            <img class="dock-img scene__dock" src="img/dock.webp?v=035" width="1440" height="190" loading="lazy" alt="The Koy dock at the bottom of the screen: pinned apps and open windows" data-i18n-attr="alt:demo.dockAlt">
           </div>
           <figcaption class="hint" data-i18n="demo.hint">Move the mouse over the notch and it springs open. On touch screens, tap it.</figcaption>
         </figure>
@@ -193,13 +195,13 @@
     <!-- HAFİFLİK -->
     <section class="section section--dark" id="hafiflik">
       <div class="backdrop backdrop--dark" aria-hidden="true">
-        <img class="backdrop__img" src="img/scene-lightness.webp?v=20261209" width="1344" height="756" loading="lazy" alt="" data-parallax-bg>
+        <img class="backdrop__img" src="img/scene-lightness.webp?v=035" width="1344" height="756" loading="lazy" alt="" data-parallax-bg>
       </div>
       <span class="ghost" aria-hidden="true" data-parallax>0</span>
       <div class="wrap">
         <div class="section__head" data-reveal>
-          <h2 data-i18n="light.title">No browser. That's why it's light.</h2>
-          <p class="lead" data-i18n="light.lead">Competitors run on web engines. Koy is native C# and WPF, and keeps itself accountable with public measurements.</p>
+          <h2 data-i18n="light.title">Built for Windows.</h2>
+          <p class="lead" data-i18n="light.lead">Koy runs on C# and WPF. See how it uses memory and CPU, from the Dock to the music panel.</p>
         </div>
         <dl class="stats">
           <div class="stat" data-reveal>
@@ -216,7 +218,7 @@
           </div>
           <div class="stat" data-reveal style="--d:.24s">
             <dt>100–150<small>MB</small></dt>
-            <dd data-i18n-html="stat.memory">memory budget (45–64 MB idle on a single monitor in 0.3 Graphite). <a href="https://github.com/koyhq/koy/blob/main/docs/MEMORY.md">Measurement log</a></dd>
+            <dd data-i18n-html="stat.memory">private memory budget for a single display. <a href="https://github.com/koyhq/koy/blob/main/docs/MEMORY.md">Measurement log</a></dd>
           </div>
         </dl>
       </div>
@@ -303,7 +305,7 @@
 
   <footer class="footer">
     <div class="backdrop backdrop--footer" aria-hidden="true">
-      <img class="backdrop__img" src="img/scene-footer.webp?v=20261209" width="1344" height="756" loading="lazy" alt="" data-parallax-bg>
+      <img class="backdrop__img" src="img/scene-footer.webp?v=035" width="1344" height="756" loading="lazy" alt="" data-parallax-bg>
     </div>
     <div class="wrap footer__cta" data-reveal>
       <h2 data-i18n="footer.title">Try it in a minute.</h2>
@@ -335,7 +337,7 @@
     </div>
   </footer>
 
-  <script src="js/i18n.js?v=20261209"></script>
-  <script type="module" src="js/main.js?v=20261209"></script>
+  <script src="js/i18n.js?v=035"></script>
+  <script type="module" src="js/main.js?v=035"></script>
 </body>
 </html>
