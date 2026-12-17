@@ -23,9 +23,9 @@
 
 <br />
 
-<img alt="Koy promo: the notch springs open, Calendar and Control Center, the Shelf, the dock" src="docs/screenshots/koy-promo.gif" width="720">
+<a href="https://koyhq.github.io/koy/?lang=en"><img alt="Koy music controls and Dock on a Windows desktop" src="docs/screenshots/koy-desktop-en.webp" width="800"></a>
 
-<sub>22-second promo: the notch springs open from the top edge, Calendar and Control Center, dropping a file on the Shelf, and the dock.</sub>
+<sub>Control your music up top and launch your favorite apps from the Dock below.</sub>
 
 </div>
 
@@ -36,7 +36,7 @@
 | | |
 | :---: | :---: |
 | <img alt="Closed notch while music is playing" src="docs/screenshots/centik-kapali-en.png" width="360"><br><sub>Closed notch: cover art with a progress ring and a waveform while music plays</sub> | <img alt="Dock" src="docs/screenshots/dock.png" width="420"><br><sub>Dock: replaces the Windows taskbar</sub> |
-| <img alt="Notch: Home page" src="docs/screenshots/centik-ana-en.png" width="420"><br><sub>Home: date and weather, upcoming events, focus timer, headphone battery, system and network, quick launch</sub> | <img alt="Notch: Music page" src="docs/screenshots/centik-muzik-en.png" width="420"><br><sub>Music: a mirror wave in the cover color over flowing cover colors, with vinyl and lyrics buttons</sub> |
+| <img alt="Notch: Home page" src="docs/screenshots/centik-ana-en.png" width="420"><br><sub>Home: date and weather, upcoming events, focus timer, headphone battery, system and network, quick launch</sub> | <img alt="Notch: Music page" src="docs/screenshots/centik-muzik-en.png" width="420"><br><sub>Music: an album-colored wave with a moving playhead, vinyl mode and lyrics</sub> |
 | <img alt="Control Center" src="docs/screenshots/centik-kontrol-en.png" width="420"><br><sub>Control Center: Wi-Fi, Bluetooth, volume, brightness</sub> | <img alt="Calendar" src="docs/screenshots/centik-takvim-en.png" width="420"><br><sub>Calendar: month, week and day views, events</sub> |
 | <img alt="Wi-Fi list" src="docs/screenshots/centik-wifi-en.png" width="420"><br><sub>Wi-Fi list: network selection like in Windows</sub> | |
 
@@ -46,9 +46,9 @@
 
 **Music page:** the notch springs open and the page enters piece by piece; the cover slides on a track change, vinyl mode spins the cover as a record (the tone arm lifts on pause), and synced lyrics keep the current line in the middle.
 
-<p align="center"><img alt="Music page: opening, mirror wave, track change, vinyl mode, synced lyrics and closing" src="docs/screenshots/koy-music.gif" width="640"></p>
+<p align="center"><img alt="Music page: opening, playback progress on the wave, track change, vinyl mode, synced lyrics and closing" src="docs/screenshots/koy-music.gif" width="640"></p>
 
-<sub>Notch images were rendered with sample data (`tools/Koy.UiSnapshots`); the dock image is from a real screen. The app UI is available in English and Turkish.</sub>
+<sub>The notch and Dock were rendered with <code>tools/Koy.UiSnapshots</code> using sample data and local app icons. The app UI is available in English and Turkish.</sub>
 
 ---
 
@@ -76,7 +76,7 @@ Positioned at the top center of the screen (`Top = 0`) with a custom `NotchShape
 - **OSD HUD Indicators (260×40 px):** A smooth indicator appears in the notch for 1.5 seconds when system volume or display brightness changes (white `#F4F4F5` for volume, yellow `#FACC15` for brightness). Wired to system volume (CoreAudio) and brightness (WMI / DDC-CI) changes; each can be turned off separately in the Koy window. The brightness indicator only works on displays whose brightness can be read.
 - **Battery and Bluetooth Notifications:** Plugging in or unplugging the charger, below 20% and 10%, full battery; when a paired Bluetooth device connects or disconnects, its name and battery briefly appear in the notch.
 - **Expanding 7-Tab Panel:** Switch between panels from the tab bar at the bottom (Home, Focus, Calendar, Shelf, Clipboard, System, Control; those enabled in settings, in the configured order) or with the mouse wheel.
-  - **Music:** Cover art, track and artist info, an interactive timeline (`Seek`) and multi-session switching for Spotify, YouTube (Edge/Chrome/Firefox) and media players via `GlobalSystemMediaTransportControls`. Its own page adds a track change transition, a mirror wave in the cover color, flowing cover colors behind the card, vinyl mode and synced lyrics. Every animation is drawn without shader effects and stops when the notch closes or music pauses.
+  - **Music:** Cover art, track and artist info, an interactive timeline (`Seek`) and multi-session switching for Spotify, YouTube (Edge/Chrome/Firefox) and media players via `GlobalSystemMediaTransportControls`. Its own page adds a track change transition, a dot that tracks playback along the album-colored wave, flowing cover colors behind the card, vinyl mode and synced lyrics. Every animation is drawn without shader effects and stops when the notch closes or music pauses.
   - **Calendar & Pomodoro:** Monday-first month view and a state-machine **Pomodoro** timer with work, short break and long break (spring-bounce Peek notification when time is up).
   - **Shelf:** Drag and drop files or text onto the notch (`%AppData%\Koy\shelf.json`). When you drag a file over the notch, it opens by itself and switches to the Shelf tab.
   - **Control Center:** CoreAudio volume, WMI (built-in) and DDC/CI (external monitor) hardware brightness sliders, Do Not Disturb status, and Wi-Fi and Bluetooth toggles that really turn them on and off (if the radio is missing, off, or Windows does not allow it, the tile says so and opens Windows settings).
