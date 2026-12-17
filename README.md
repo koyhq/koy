@@ -23,9 +23,9 @@
 
 <br />
 
-<a href="https://koyhq.github.io/koy/?lang=en"><img alt="Koy music controls and Dock on a Windows desktop" src="docs/screenshots/koy-desktop-en.webp" width="800"></a>
+<img alt="Koy in action. Music in the notch, Calendar, Control Center, Shelf and Dock" src="docs/screenshots/koy-promo.gif" width="720">
 
-<sub>Control your music up top and launch your favorite apps from the Dock below.</sub>
+<sub>See Koy in 22 seconds. Control music in the notch, drop a file on the Shelf and launch apps from the Dock.</sub>
 
 </div>
 
@@ -33,12 +33,16 @@
 
 ## Screenshots
 
+<p align="center">
+  <a href="https://koyhq.github.io/koy/?lang=en"><img alt="Koy music controls and Dock on a Windows desktop" src="docs/screenshots/koy-desktop-en.webp" width="800"></a>
+</p>
+
 | | |
 | :---: | :---: |
 | <img alt="Closed notch while music is playing" src="docs/screenshots/centik-kapali-en.png" width="360"><br><sub>Closed notch: cover art with a progress ring and a waveform while music plays</sub> | <img alt="Dock" src="docs/screenshots/dock.png" width="420"><br><sub>Dock: replaces the Windows taskbar</sub> |
 | <img alt="Notch: Home page" src="docs/screenshots/centik-ana-en.png" width="420"><br><sub>Home: date and weather, upcoming events, focus timer, headphone battery, system and network, quick launch</sub> | <img alt="Notch: Music page" src="docs/screenshots/centik-muzik-en.png" width="420"><br><sub>Music: an album-colored wave with a moving playhead, vinyl mode and lyrics</sub> |
 | <img alt="Control Center" src="docs/screenshots/centik-kontrol-en.png" width="420"><br><sub>Control Center: Wi-Fi, Bluetooth, volume, brightness</sub> | <img alt="Calendar" src="docs/screenshots/centik-takvim-en.png" width="420"><br><sub>Calendar: month, week and day views, events</sub> |
-| <img alt="Wi-Fi list" src="docs/screenshots/centik-wifi-en.png" width="420"><br><sub>Wi-Fi list: network selection like in Windows</sub> | |
+| <img alt="Wi-Fi list" src="docs/screenshots/centik-wifi-en.png" width="420"><br><sub>Wi-Fi list: network selection like in Windows</sub> | <img alt="Shelf holding files and copied text" src="docs/screenshots/centik-raf-en.png" width="420"><br><sub>Keep files, folders and copied text together on the Shelf.</sub> |
 
 **Live backgrounds:** 17 moving backgrounds play behind the open notch (or pick your own image, GIF or video).
 
