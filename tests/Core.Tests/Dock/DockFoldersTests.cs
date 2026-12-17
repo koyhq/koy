@@ -1,9 +1,18 @@
 using Koy.Core.Dock;
+using Koy.Core.Settings;
 
 namespace Koy.Core.Tests.Dock;
 
 public class DockFoldersTests
 {
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    [InlineData(true, true, false)]
+    public void Panel_YalnizKendisiVeKapagiDisindaKapanir(bool insidePanel, bool onFolder, bool dismiss) =>
+        Assert.Equal(dismiss, DockFolders.ShouldDismissPanel(insidePanel, onFolder));
+
     [Fact]
     public void CreateFromDrop_HedefinKonumundaYeniKlasorOlusturur()
     {
@@ -148,6 +157,34 @@ public class DockFoldersTests
 
         Assert.Equal(order, newOrder);
         Assert.Equal(folders, newFolders);
+    }
+
+    [Fact]
+    public void Rename_IkiKayitSonrasindaSonAdiVeSirayiKorur()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"koy-folder-{Guid.NewGuid():N}.json");
+        try
+        {
+            var store = new SettingsStore(path);
+            var settings = new AppSettings();
+            var token = PinnedOrder.ToFolderToken("f1");
+            settings.DockItems.PinnedOrder = ["A.lnk", token];
+            settings.DockItems.Folders = [new DockFolder("f1", "Klasör", ["B.lnk", "C.lnk"])];
+            foreach (var name in new[] { "İş", "Geliştirme araçları" })
+            {
+                settings.DockItems.Folders = [.. DockFolders.Rename(settings.DockItems.Folders, "f1", $"  {name} ")];
+                store.Save(settings);
+                settings = SettingsFile.Load(File.ReadAllText(path));
+                var folder = Assert.Single(settings.DockItems.Folders);
+                Assert.Equal(name, folder.Name);
+                Assert.Equal(["B.lnk", "C.lnk"], folder.Items);
+                Assert.Equal(["A.lnk", token], settings.DockItems.PinnedOrder);
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
     }
 
     [Fact]

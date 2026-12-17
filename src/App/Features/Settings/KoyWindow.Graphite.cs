@@ -28,7 +28,6 @@ public partial class KoyWindow
         ApplyChangedMarks();
         if (ViewModel.ShowChangedOnly)
             _graphite.OnShowChangedOnly(true);
-        SyncExtensionsActive();
     }
 
     /// <summary>Grafit düzenine giden ViewModel değişimleri. Ele alındıysa true (bugünkü işleyici devam etmez).</summary>
@@ -58,7 +57,6 @@ public partial class KoyWindow
         _lastPageIndex = ViewModel.SelectedPageIndex;
         _graphite.OnPageChanged(previous, ViewModel.SelectedPageIndex);
         UpdateEmptyPageState();
-        SyncExtensionsActive();
         // Aynı 0.3 sayfası içinde (Hakkında ↔ Gelişmiş listesi, Genel ↔ Performans) kaydırma ve solma yok.
         if (KoyGraphiteLayout.SamePage(previous, ViewModel.SelectedPageIndex))
             return true;

@@ -132,6 +132,34 @@ internal static class DockFolderSnapshots
         var body = folderPanel.DetachBodyForSnapshot();
         body.DataContext = folder6;
         renderElement(body, 280, 0, Path.Combine(outDir, $"{prefix}-{theme}-dock-klasor-panel.png"));
+
+        // Gerçek WPF düğmeleri ve metin alanı, geçici model. Popup açılmaz, sistem kancası kurulmaz.
+        var editor = (TextBox)folderPanel.FindName("TitleTextBox");
+        void Click(string button) => ((Button)folderPanel.FindName(button)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        void CheckName(string expected)
+        {
+            if (folder6.IsEditingTitle || folder6.Title != expected || folder6.Folder.Name != expected)
+                throw new InvalidOperationException($"Klasör adı beklenenden farklı: {folder6.Title} / {folder6.Folder.Name}");
+        }
+
+        Click("RenameName");
+        editor.Text = "  Geliştirme araçları  ";
+        folder6.RefreshState();
+        renderElement(body, 280, 0, Path.Combine(outDir, $"{prefix}-{theme}-dock-klasor-duzenle.png"));
+        Click("SaveName");
+        CheckName("Geliştirme araçları");
+        Click("RenameName");
+        editor.Text = "Tasarım";
+        Click("SaveName");
+        CheckName("Tasarım");
+        Click("RenameName");
+        editor.Text = "İptal";
+        Click("CancelName");
+        CheckName("Tasarım");
+        Click("RenameName");
+        editor.Text = "  ";
+        Click("SaveName");
+        CheckName("Tasarım");
     }
 
     private static System.Windows.Controls.Border BuildDockItemBox(DockFolderViewModel vm)

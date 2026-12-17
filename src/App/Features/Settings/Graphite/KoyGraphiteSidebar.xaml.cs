@@ -6,7 +6,7 @@ using Koy.Core.Appearance;
 
 namespace Koy.App.Features.Settings.Graphite;
 
-/// <summary>0.3 kenar menüsü: arama oyuğu, hızlı aramalar, "yalnız değişenler", altı sayfa, güncelleme ve Koy'dan çık.</summary>
+/// <summary>0.3 kenar menüsü: arama oyuğu, "yalnız değişenler", altı sayfa, güncelleme ve Koy'dan çık.</summary>
 public partial class KoyGraphiteSidebar : UserControl
 {
     public KoyGraphiteSidebar()
@@ -57,12 +57,6 @@ public partial class KoyGraphiteSidebar : UserControl
     {
         base.OnInitialized(e);
         SearchBox.PreviewKeyDown += (s, args) => SearchKeyDown?.Invoke(s, args);
-    }
-
-    private void Quick_Click(object sender, RoutedEventArgs e)
-    {
-        if (Vm is { } vm && (sender as FrameworkElement)?.Tag is string key)
-            vm.SettingsSearchQuery = Strings.Get(key);
     }
 
     private void ClearSearch_Click(object sender, RoutedEventArgs e)

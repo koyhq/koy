@@ -134,20 +134,6 @@ internal static class GraphiteThumbs
             ? new Border { Height = 8, Background = GraphiteShapes.Raised, VerticalAlignment = VerticalAlignment.Bottom }
             : GraphiteShapes.Box(46, 9, 4.5, GraphiteShapes.Raised, new Thickness(0, 0, 0, 5), va: VerticalAlignment.Bottom);
 
-    public static FrameworkElement Tiles(bool tiled)
-    {
-        var island = new Border { Width = 66, Height = 16, CornerRadius = new CornerRadius(8), Background = GraphiteShapes.Island, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        foreach (var w in new[] { 12.0, 26, 12 })
-        {
-            row.Children.Add(tiled
-                ? GraphiteShapes.Box(w, 10, 4, GraphiteShapes.Raised, new Thickness(1.5, 0, 1.5, 0))
-                : GraphiteShapes.Box(w - 2, 3, 1.5, GraphiteShapes.Raised, new Thickness(2.5, 0, 2.5, 0)));
-        }
-        island.Child = row;
-        return island;
-    }
-
     public static FrameworkElement Proximity(MiniDockScene scene)
     {
         var g = new Grid();
@@ -195,18 +181,6 @@ internal static class GraphiteThumbs
         return g;
     }
 
-    public static FrameworkElement Corner(CornerStyle style) =>
-        new Border
-        {
-            Width = 44,
-            Height = 22,
-            CornerRadius = new CornerRadius(CornerRadii.For(style).Window / 1.6),
-            BorderBrush = GraphiteShapes.Muted,
-            BorderThickness = new Thickness(1.5),
-            Background = GraphiteShapes.Tile,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
 }
 
 /// <summary>Önizlemenin alt köşelerindeki küçük etiketler: sol "Önizleme · seçenek", sağ "Seçili" ya da "Üzerine geldin".</summary>
@@ -222,7 +196,11 @@ internal sealed class PreviewCaption : Grid
         var left = new Border { Background = GraphiteShapes.Badge, CornerRadius = new CornerRadius(10), Padding = new Thickness(9, 3, 9, 3), HorizontalAlignment = HorizontalAlignment.Left, Child = _left };
         var right = new Border { Background = GraphiteShapes.Badge, CornerRadius = new CornerRadius(10), Padding = new Thickness(9, 3, 9, 3), HorizontalAlignment = HorizontalAlignment.Right, Child = _right };
         _left.TextTrimming = TextTrimming.CharacterEllipsis;
-        left.MaxWidth = 380;
+        ColumnDefinitions.Add(new ColumnDefinition());
+        ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        SetColumn(right, 1);
+        left.Margin = new Thickness(0, 0, 8, 0);
+
         Children.Add(left);
         Children.Add(right);
     }
@@ -230,6 +208,7 @@ internal sealed class PreviewCaption : Grid
     public void Set(string note, bool hovered)
     {
         _left.Text = note;
+        _left.ToolTip = note;
         _right.Text = Strings.Get(hovered ? "GraphitePreviewHovered" : "GraphitePreviewSelected");
         // Rozet zemini her temada koyu duvar kağıdı üzerinde (#D9131214); açık temada koyu metinle kontrast düşmesin.
         _right.Foreground = hovered ? KoyGraphiteResources.Solid("#60A5FA") : GraphiteShapes.Muted;
@@ -478,12 +457,10 @@ public sealed class MiniDesktopPreview : Border
     private readonly Border _sidebar;
     private readonly StackPanel _rows = new() { Margin = new Thickness(10, 12, 12, 0) };
     private readonly PreviewCaption _caption = new();
-    private readonly Button _win10;
     private readonly GraphiteSpring _radius;
     private readonly GraphiteSpring _opacity;
-    private bool _flat;
+    private bool _flat = !KoyGraphiteResources.UsesDepth;
     private MiniDesktopLook _look;
-    private string? _accentHex;
 
     public MiniDesktopPreview()
     {
@@ -503,19 +480,10 @@ public sealed class MiniDesktopPreview : Border
         body.Children.Add(_rows);
         _window = new Border { Width = 250, Height = 96, Margin = new Thickness(0, 32, 0, 0), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, ClipToBounds = true, Child = body };
 
-        _win10 = new Button { Cursor = System.Windows.Input.Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 10, 0) };
-        _win10.SetResourceReference(StyleProperty, "SettingButtonStyle");
-        _win10.Click += (_, _) =>
-        {
-            _flat = !_flat;
-            Render();
-        };
-
         var root = new Grid();
         root.Children.Add(notch);
         root.Children.Add(dock);
         root.Children.Add(_window);
-        root.Children.Add(_win10);
         root.Children.Add(_caption);
         Child = root;
 
@@ -539,10 +507,9 @@ public sealed class MiniDesktopPreview : Border
         }
     }
 
-    public void Update(MiniDesktopLook look, string note, bool hovered, bool animate, string? accentHex = null)
+    public void Update(MiniDesktopLook look, string note, bool hovered, bool animate)
     {
         _look = look;
-        _accentHex = accentHex;
         MiniNotchPreview.Move(_radius, look.WindowRadius, animate);
         // Saydamlık seviyesi pencere tonunun opaklığıdır; önizlemede duvar kağıdının ne kadar göründüğü (bulanıklık yok).
         MiniNotchPreview.Move(_opacity, (look.SurfaceOpacity - 0.72) / 0.28, animate);
@@ -575,14 +542,10 @@ public sealed class MiniDesktopPreview : Border
                 tile.BorderThickness = new Thickness(1);
             }
             var knob = new Border { Width = 18, Height = 10, CornerRadius = new CornerRadius(5), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-            if (_accentHex is not null)
-                knob.Background = KoyGraphiteResources.Solid(_accentHex);
-            else
-                knob.SetResourceReference(BackgroundProperty, "KoyAccent");
+            knob.SetResourceReference(BackgroundProperty, "KoyAccent");
             tile.Child = knob;
             _rows.Children.Add(tile);
         }
 
-        _win10.Content = Strings.Get(_flat ? "GraphitePreviewWin11" : "GraphitePreviewWin10");
     }
 }

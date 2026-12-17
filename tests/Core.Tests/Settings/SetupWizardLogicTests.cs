@@ -52,6 +52,34 @@ public sealed class SetupWizardLogicTests : IDisposable
         Assert.Equal(dockEnabled, loaded.Dock.HideWindowsTaskbar);
     }
 
+    [Theory]
+    [InlineData(0, true, true)]
+    [InlineData(1, true, false)]
+    [InlineData(2, false, true)]
+    public void SetupPreservesPermissionsAndPersonalization(int layout, bool notch, bool dock)
+    {
+        var initial = new AppSettings();
+        var fresh = SetupLayout.Apply(initial, layout, "en", "1");
+        Assert.False(fresh.Weather.UseLocation);
+        Assert.Equal(initial.Weather, fresh.Weather);
+        Assert.True(fresh.Dock.HideWindowsTaskbar);
+        Assert.Equal(notch, fresh.Notch.Enabled);
+        Assert.Equal(dock, fresh.Dock.Enabled);
+        Assert.True(fresh.General.FirstRunCompleted);
+        Assert.Equal("en", fresh.General.Language);
+        Assert.Equal("1", fresh.General.LastSeenVersion);
+
+        initial.Weather.UseLocation = true;
+        initial.Weather.Latitude = 40;
+        initial.Dock.HideWindowsTaskbar = false;
+        initial.Appearance.Theme = AppTheme.Light;
+        var existing = SetupLayout.Apply(initial, layout, "tr", "2");
+        Assert.False(existing.Dock.HideWindowsTaskbar);
+        Assert.Equal(initial.Weather, existing.Weather);
+        Assert.Equal(initial.Appearance, existing.Appearance);
+        Assert.False(initial.General.FirstRunCompleted);
+    }
+
     [Fact]
     public void AppSettings_Equality_ChecksAllNewProperties()
     {

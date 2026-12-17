@@ -44,31 +44,6 @@
             </Setter>
         </Style>
 
-        <!-- Hızlı arama çipi -->
-        <Style x:Key="GraphiteChipStyle" TargetType="Button">
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Margin" Value="0,0,4,4" />
-            <Setter Property="FontSize" Value="11" />
-            <Setter Property="Foreground" Value="{DynamicResource KoyTextSecondary}" />
-            <Setter Property="FocusVisualStyle" Value="{DynamicResource KoyFocusVisual}" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bg" Background="{DynamicResource KoyGraphiteTile}" BorderBrush="{DynamicResource KoyBorderHairline}"
-                                BorderThickness="1" CornerRadius="8" Padding="8,3">
-                            <ContentPresenter />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bg" Property="Background" Value="{DynamicResource KoyGraphiteRaised}" />
-                                <Setter Property="Foreground" Value="{DynamicResource KoyTextPrimary}" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Kabarık düğme (Koy'dan çık): #2A2729, üst ışık, alt gölge çizgisi; metin rengi Foreground'dan -->
         <Style x:Key="GraphiteRaisedButtonStyle" TargetType="Button">
             <Setter Property="Cursor" Value="Hand" />
@@ -131,7 +106,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <res:KoyIcon Data="{StaticResource IconSearch}" Size="14" StrokeWidth="2" Foreground="{DynamicResource KoyTextSecondary}" VerticalAlignment="Center" />
-                    <TextBox x:Name="SearchBox" Grid.Column="1" Margin="7,0,0,0" Style="{StaticResource GraphiteSearchTextStyle}"
+                    <TextBox x:Name="SearchBox" AutomationProperties.AcceleratorKey="Ctrl+F" Grid.Column="1" Margin="7,0,0,0" Style="{StaticResource GraphiteSearchTextStyle}"
                              Text="{Binding SettingsSearchQuery, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="{Binding [SettingsSearchPlaceholder], Source={x:Static res:Loc.Instance}}" />
                     <TextBlock Grid.Column="1" Margin="9,0,0,0" IsHitTestVisible="False" VerticalAlignment="Center" FontSize="12"
@@ -161,18 +136,8 @@
                 </Grid>
             </Border>
 
-            <!-- Hızlı aramalar -->
-            <WrapPanel DockPanel.Dock="Top" Margin="0,6,0,0">
-                <Button Style="{StaticResource GraphiteChipStyle}" Tag="GraphiteQuickTaskbar" Click="Quick_Click"
-                        Content="{Binding [GraphiteQuickTaskbar], Source={x:Static res:Loc.Instance}}" />
-                <Button Style="{StaticResource GraphiteChipStyle}" Tag="GraphiteQuickAutoHide" Click="Quick_Click"
-                        Content="{Binding [GraphiteQuickAutoHide], Source={x:Static res:Loc.Instance}}" />
-                <Button Style="{StaticResource GraphiteChipStyle}" Tag="GraphiteQuickWeather" Click="Quick_Click"
-                        Content="{Binding [GraphiteQuickWeather], Source={x:Static res:Loc.Instance}}" />
-            </WrapPanel>
-
             <!-- Yalnız değişenleri göster (bugünkü kenar menüdeki kutu) -->
-            <Grid DockPanel.Dock="Top" Margin="2,6,0,10" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="ChangedOnlyLabel_Click">
+            <Grid DockPanel.Dock="Top" Margin="2,12,0,16" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="ChangedOnlyLabel_Click">
                 <CheckBox IsChecked="{Binding ShowChangedOnly, Mode=TwoWay}" Style="{StaticResource ModernCheckBoxStyle}"
                           HorizontalAlignment="Left" VerticalAlignment="Center"
                           AutomationProperties.Name="{Binding [SettingsShowChangedOnly], Source={x:Static res:Loc.Instance}}" />
@@ -211,20 +176,22 @@
             </StackPanel>
 
             <!-- Altı sayfa (Burhan, 2026-11-29) -->
-            <StackPanel x:Name="Nav" AutomationProperties.Name="{Binding [GraphiteNavName], Source={x:Static res:Loc.Instance}}">
-                <RadioButton x:Name="NavGeneral" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconSettings}" Click="Nav_Click"
-                             Content="{Binding [NavGeneral], Source={x:Static res:Loc.Instance}}" />
-                <RadioButton x:Name="NavNotch" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPanelTop}" Click="Nav_Click"
-                             Content="{Binding [NavNotch], Source={x:Static res:Loc.Instance}}" />
-                <RadioButton x:Name="NavDock" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPanelBottom}" Click="Nav_Click"
-                             Content="{Binding [NavDock], Source={x:Static res:Loc.Instance}}" />
-                <RadioButton x:Name="NavAppearance" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPalette}" Click="Nav_Click"
-                             Content="{Binding [NavAppearance], Source={x:Static res:Loc.Instance}}" />
-                <RadioButton x:Name="NavDisplays" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconMonitor}" Click="Nav_Click"
-                             Content="{Binding [NavDisplaysShortcuts], Source={x:Static res:Loc.Instance}}" />
-                <RadioButton x:Name="NavAbout" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconInfo}" Click="Nav_Click"
-                             Content="{Binding [NavAbout], Source={x:Static res:Loc.Instance}}" />
-            </StackPanel>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <StackPanel x:Name="Nav" AutomationProperties.Name="{Binding [GraphiteNavName], Source={x:Static res:Loc.Instance}}">
+                    <RadioButton x:Name="NavGeneral" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconSettings}" Click="Nav_Click"
+                                 Content="{Binding [NavGeneral], Source={x:Static res:Loc.Instance}}" />
+                    <RadioButton x:Name="NavNotch" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPanelTop}" Click="Nav_Click"
+                                 Content="{Binding [NavNotch], Source={x:Static res:Loc.Instance}}" />
+                    <RadioButton x:Name="NavDock" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPanelBottom}" Click="Nav_Click"
+                                 Content="{Binding [NavDock], Source={x:Static res:Loc.Instance}}" />
+                    <RadioButton x:Name="NavAppearance" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconPalette}" Click="Nav_Click"
+                                 Content="{Binding [NavAppearance], Source={x:Static res:Loc.Instance}}" />
+                    <RadioButton x:Name="NavDisplays" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconMonitor}" Click="Nav_Click"
+                                 Content="{Binding [NavDisplaysShortcuts], Source={x:Static res:Loc.Instance}}" />
+                    <RadioButton x:Name="NavAbout" GroupName="GraphiteNav" Style="{StaticResource GraphiteNavStyle}" Tag="{StaticResource IconInfo}" Click="Nav_Click"
+                                 Content="{Binding [NavAbout], Source={x:Static res:Loc.Instance}}" />
+                </StackPanel>
+            </ScrollViewer>
         </DockPanel>
     </Border>
 </UserControl>

@@ -13,58 +13,7 @@
         <TextBlock Text="{Binding [NavAppearance], Source={x:Static res:Loc.Instance}}" Style="{StaticResource PageTitleStyle}" />
         <TextBlock Text="{Binding [AppearanceSubtitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource PageSubtitleStyle}" />
 
-        <!-- Alt sekme çubuğu; "Yalnız değişenler" açıkken tüm alt sekmeler bir arada görünür. -->
-        <Border Name="SubTabBar" HorizontalAlignment="Left" Margin="0,4,0,12">
-            <Border.Style>
-                <Style TargetType="Border" BasedOn="{StaticResource SegmentContainerStyle}">
-                    <Setter Property="Visibility" Value="Visible" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <StackPanel Orientation="Horizontal">
-                <RadioButton Content="{Binding [SubTabAppearanceTheme], Source={x:Static res:Loc.Instance}}" GroupName="GorunumSubTabs"
-                             IsChecked="{Binding AppearanceSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=0}"
-                             Style="{StaticResource SegRadioStyle}" />
-                <RadioButton Content="{Binding [SubTabAppearanceScaleMotion], Source={x:Static res:Loc.Instance}}" GroupName="GorunumSubTabs"
-                             IsChecked="{Binding AppearanceSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=1}"
-                             Style="{StaticResource SegRadioStyle}" />
-            </StackPanel>
-        </Border>
-
-        <sub:GorunumThemeSubPage x:Name="SubTab0">
-            <sub:GorunumThemeSubPage.Style>
-                <Style TargetType="sub:GorunumThemeSubPage">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding AppearanceSubTabIndex}" Value="0">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:GorunumThemeSubPage.Style>
-        </sub:GorunumThemeSubPage>
-
-        <sub:GorunumScaleMotionSubPage x:Name="SubTab1">
-            <sub:GorunumScaleMotionSubPage.Style>
-                <Style TargetType="sub:GorunumScaleMotionSubPage">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding AppearanceSubTabIndex}" Value="1">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:GorunumScaleMotionSubPage.Style>
-        </sub:GorunumScaleMotionSubPage>
+        <sub:GorunumThemeSubPage x:Name="SubTab0" Tag="SubTabAppearanceTheme" />
+        <sub:GorunumScaleMotionSubPage x:Name="SubTab1" Tag="SubTabAppearanceScaleMotion" />
     </StackPanel>
 </UserControl>

@@ -1,3 +1,5 @@
+using Koy.Core.Animation;
+
 namespace Koy.Core.Dock;
 
 /// <summary>
@@ -8,10 +10,36 @@ namespace Koy.Core.Dock;
 public static class DockPress
 {
     /// <summary>Tam basılıyken simgenin ölçeği.</summary>
-    public const double PressedScale = 0.92;
+    public const double PressedScale = 0.94;
 
     /// <summary>Tam basılıyken simgenin opaklığı (dock koyu yüzey olduğundan düşük opaklık koyulaşma verir).</summary>
-    public const double PressedOpacity = 0.72;
+    public const double PressedOpacity = 0.82;
+
+    // Sıkı sönüm ve görünür hareketin sonundaki hız eşiği, bırakınca uzun süre kare çizmeyi önler.
+    public static Spring CreateSpring() => new(0)
+    {
+        Stiffness = 1225,
+        Damping = 60,
+        VelocityThreshold = 0.3
+    };
+
+    public static void SetPressed(Spring spring, bool pressed, bool animate)
+    {
+        var target = pressed ? 1.0 : 0.0;
+        if (!animate)
+        {
+            spring.SnapTo(target);
+            return;
+        }
+
+        // Basıp bırakma aynı kareye denk gelse de ilk hız kalır. Seri tıklamalarda darbeleri toplama.
+        if (pressed && spring.Target != target)
+        {
+            var speed = 36 * Math.Clamp(1 - spring.Value, 0, 1);
+            spring.Kick(Math.Max(0, speed - spring.Velocity));
+        }
+        spring.Target = target;
+    }
 
     /// <summary>Basma çarpanı: 1 (basılı değil) ile <see cref="PressedScale"/> arası; yayın aşımı doğal olarak çevreye taşar.</summary>
     public static double Scale(double progress, bool motionEnabled) =>

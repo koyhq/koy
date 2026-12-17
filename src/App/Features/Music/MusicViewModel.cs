@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -43,6 +44,8 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
     private string _sourceAppId = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWavePlaying))]
+    [NotifyPropertyChangedFor(nameof(IsButtonPlaying))]
     private bool _isPlaying;
 
     [ObservableProperty]
@@ -77,6 +80,19 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
     // Sürükleyerek sarma: karar mantığı Core'daki ScrubState'te; sürüklerken Progress / PositionText önizlemeyi gösterir,
     // oynatıcıdan gelen konum güncellemeleri onları değiştirmez (Position arkada akmaya devam eder).
     private readonly ScrubState _scrub = new();
+    private readonly PlayheadClock _playhead = new();
+    private readonly long _clockOrigin = Stopwatch.GetTimestamp();
+    private TimeSpan ClockNow => Stopwatch.GetElapsedTime(_clockOrigin);
+
+    // Yalnız açık kartın çizimi okur. Süre metni ve kapalı çentik için her karede bildirim üretmeyiz.
+    public double SamplePlayhead() => _scrub.IsActive ? _scrub.Fraction : _playhead.FractionAt(ClockNow);
+
+    partial void OnIsPlayingChanged(bool value)
+    {
+        _playhead.SetPlaying(value, ClockNow);
+        if (_buttonState.Confirm(value))
+            _pauseTimeout?.Stop();
+    }
 
     [ObservableProperty]
     private bool _isScrubbing;
@@ -112,9 +128,9 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _showSpectrum;
 
-    // Albüm rengi: stil Düz değilse ya da kapalı çentik albüm rengi istiyorsa kapak renkliyse bir kez hesaplanır.
+    // Aynı kapağın paletini açık kart ve kapalı çentik paylaşır.
     private MusicCardStyle _cardStyle = MusicCardStyle.Tinted;
-    private readonly bool _extractCoverPalette;
+    private readonly bool _useCollapsedPalette;
     private CoverFingerprint? _coverKey;
     private int _paletteGeneration;
 
@@ -144,10 +160,9 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private Brush? _spectrumBrush;
 
-    /// <summary>Müzik sayfasındaki ayna dalganın fırçası (#182): kapak renginden dikey geçiş, ortada parlak, uçlarda
-    /// soluk. Kapak paleti yoksa null; sayfa o zaman tema rengini kullanır.</summary>
+    /// <summary>Açık kartın dalga, süre ve düğme rengi. Kapalı çentiğin renk ayarından bağımsız.</summary>
     [ObservableProperty]
-    private Brush? _mirrorWaveBrush;
+    private SolidColorBrush? _trackAccent;
 
     /// <summary>Müzik sayfasında akan zeminin üç leke rengi (#182); kapak paleti yoksa null.</summary>
     [ObservableProperty]
@@ -190,10 +205,8 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
 
     private void UpdateCoverPalette(byte[]? bytes)
     {
-        // Görselleştirici "Albüm kapağı" renginde de palet gerekir: yoksa kart Düz ve kapalı zemin albüm rengi değilken renk çıkmazdı.
-        var needPalette = _cardStyle != MusicCardStyle.Neutral || _extractCoverPalette
-            || VisualizerColorSource == NotchVisualizerColorSource.Artwork;
-        if (!needPalette || bytes is null || bytes.Length == 0)
+        // Açık kartın dalgası Düz stilde de kapağı izler. Aynı kapak için tekrar örnekleme yapılmaz.
+        if (bytes is null || bytes.Length == 0)
         {
             _paletteGeneration++;
             _coverKey = null;
@@ -266,20 +279,23 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
     private void ApplyPalette(CoverPalette? palette, BitmapSource? small)
     {
         _palette = palette;
-        CoverLeakBrush = palette is null ? null : LeakFill(palette);
+        CoverLeakBrush = palette is null || _cardStyle == MusicCardStyle.Neutral ? null : LeakFill(palette);
         if (palette is null)
         {
             CollapsedAlbumBrush = null;
             HasTint = false;
             HasBackdrop = false;
-            CardBrush = SubTextBrush = SpectrumBrush = TintOverlayBrush = BackdropBrush = MirrorWaveBrush = null;
+            CardBrush = SubTextBrush = SpectrumBrush = TintOverlayBrush = BackdropBrush = null;
+            TrackAccent = null;
             BlobColors = null;
             return;
         }
 
-        // Kapalı çentik için her zaman tam opak fırça; müzik kartı Düz ise kart fırçaları temiz kalır.
-        CollapsedAlbumBrush = CardFill(palette, 255);
-        MirrorWaveBrush = MirrorFill(palette.Spectrum);
+        // Düz kartta yalnız dalga için çıkarılan palet kapalı çentiğin zeminini değiştirmesin.
+        var needsCollapsedBrush = _useCollapsedPalette || _cardStyle != MusicCardStyle.Neutral ||
+            VisualizerColorSource == NotchVisualizerColorSource.Artwork;
+        CollapsedAlbumBrush = needsCollapsedBrush ? CardFill(palette, 255) : null;
+        TrackAccent = Solid(palette.Spectrum, 255);
         BlobColors = CoverBlobs.ColorsFrom(palette);
         SpectrumBrush = VisualizerColorSource == NotchVisualizerColorSource.Artwork
             ? Solid(palette.Spectrum, 0xBF)
@@ -344,21 +360,6 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
         return brush;
     }
 
-    // Ayna dalga: kapak renginin dikey geçişi; çubuk ortadan iki yöne büyüdüğü için orta parlak, uçlar soluk.
-    private static LinearGradientBrush MirrorFill(Koy.Core.Appearance.Rgb c)
-    {
-        var edge = Color.FromArgb(0x70, c.R, c.G, c.B);
-        var middle = Color.FromArgb(0xF2, c.R, c.G, c.B);
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new System.Windows.Point(0, 0),
-            EndPoint = new System.Windows.Point(0, 1),
-            GradientStops = { new GradientStop(edge, 0), new GradientStop(middle, 0.5), new GradientStop(edge, 1) },
-        };
-        brush.Freeze();
-        return brush;
-    }
-
     private static SolidColorBrush Solid(Koy.Core.Appearance.Rgb c, byte alpha)
     {
         var brush = new SolidColorBrush(Color.FromArgb(alpha, c.R, c.G, c.B));
@@ -399,7 +400,7 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
     {
         _mediaService = mediaService;
         _cardStyle = cardStyle;
-        _extractCoverPalette = extractCoverPalette;
+        _useCollapsedPalette = extractCoverPalette;
         _visualizerStyle = visualizerStyle;
         _visualizerColorSource = visualizerColorSource;
         _visualizerBarCount = NotchVisualizer.ClampBarCount(visualizerBarCount);
@@ -507,9 +508,6 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private async Task PlayPause() => await _mediaService.PlayPauseAsync();
-
-    [RelayCommand]
     private async Task Next() => await _mediaService.NextAsync();
 
     [RelayCommand]
@@ -522,7 +520,9 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
         {
             var clamped = Math.Clamp(progressFraction, 0.0, 1.0);
             var target = TimeSpan.FromTicks((long)(Duration.Ticks * clamped));
+            ReleaseWavePause();
             Position = target;
+            _playhead.Synchronize(target, Duration, IsPlaying, ClockNow, jump: true);
             Progress = clamped;
             PositionText = FormatTime(target);
             await _mediaService.SeekAsync(target);
@@ -557,7 +557,9 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
 
         IsScrubbing = false;
         ScrubText = string.Empty;
+        ReleaseWavePause();
         Position = target;
+        _playhead.Synchronize(target, Duration, IsPlaying, ClockNow, jump: true);
         Progress = ScrubState.FractionOf(target, Duration);
         PositionText = FormatTime(target);
         await _mediaService.SeekAsync(target);
@@ -600,6 +602,18 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
         _dispatcher.InvokeAsync(() =>
         {
             var oldTitle = Title;
+            if (info is null || info.Title != Title || info.Artist != Artist || MediaAppName.FromSourceAppId(info.SourceAppId) != SourceAppId)
+            {
+                ResetButtonFeedback();
+                ReleaseWavePause();
+                CancelScrub();
+                // Kapak yüklenirken yeni zaman çizelgesi başlıktan önce gelmiş olabilir.
+                var timeline = info is null ? null : _mediaService.Timeline;
+                _playhead.Synchronize(
+                    timeline is null ? TimeSpan.Zero : PlaybackClock.PositionAt(timeline, info!.IsPlaying, DateTimeOffset.Now),
+                    timeline is null ? TimeSpan.Zero : PlaybackClock.Duration(timeline),
+                    info?.IsPlaying == true, ClockNow, jump: true);
+            }
             ApplyMediaInfo(info);
             if (HasTrack && oldTitle != Title)
                 TrackChanged?.Invoke();
@@ -660,17 +674,23 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
     {
         if (timeline is null)
         {
+            ReleaseWavePause();
             CancelScrub();
             Position = TimeSpan.Zero;
             Duration = TimeSpan.Zero;
+            _playhead.Synchronize(Position, Duration, false, ClockNow);
             Progress = 0;
             PositionText = "0:00";
             DurationText = "0:00";
             return;
         }
 
-        Duration = PlaybackClock.Duration(timeline);
+        var duration = PlaybackClock.Duration(timeline);
+        if (duration != Duration)
+            ReleaseWavePause();
+        Duration = duration;
         Position = PlaybackClock.PositionAt(timeline, IsPlaying, DateTimeOffset.Now);
+        _playhead.Synchronize(Position, Duration, IsPlaying, ClockNow);
         DurationText = FormatTime(Duration);
         if (_scrub.IsActive)
         {
@@ -777,6 +797,7 @@ public sealed partial class MusicViewModel : ObservableObject, IDisposable
         Lyrics.Dispose();
         UpdateSpectrum();
         _progressTimer.Stop();
+        _pauseTimeout?.Stop();
         _progressTimer.Tick -= OnProgressTick;
         _mediaService.Changed -= OnMediaChanged;
         _mediaService.TimelineChanged -= OnTimelineChanged;

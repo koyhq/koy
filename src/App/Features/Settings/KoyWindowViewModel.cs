@@ -405,7 +405,7 @@ public sealed partial class KoyWindowViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLiveBackgroundFileSource))]
     [NotifyPropertyChangedFor(nameof(IsLiveBackgroundAmbientSource))]
-    [NotifyPropertyChangedFor(nameof(ShowAmbientPresetPicker))]
+    [NotifyPropertyChangedFor(nameof(IsAmbientPresetEnabled))]
     [NotifyPropertyChangedFor(nameof(LiveBackgroundFileMessage))]
     private LiveBackgroundSourceKind _liveBackgroundSource = LiveBackgroundSourceKind.BuiltInAmbient;
 
@@ -422,14 +422,13 @@ public sealed partial class KoyWindowViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsAmbientPresetEnabled))]
-    [NotifyPropertyChangedFor(nameof(ShowAmbientPresetPicker))]
     private NotchCollapsedBackground _notchCollapsedBackground = NotchCollapsedBackground.AlbumColor;
 
     public bool IsLiveBackgroundEnabled => LiveBackgroundTarget != LiveBackgroundTarget.None;
     public bool IsLiveBackgroundFileSource => LiveBackgroundSource == LiveBackgroundSourceKind.LocalFile;
     public bool IsLiveBackgroundAmbientSource => LiveBackgroundSource == LiveBackgroundSourceKind.BuiltInAmbient;
-    public bool IsAmbientPresetEnabled => IsLiveBackgroundEnabled || NotchCollapsedBackground == NotchCollapsedBackground.Ambient;
-    public bool ShowAmbientPresetPicker => IsLiveBackgroundAmbientSource || NotchCollapsedBackground == NotchCollapsedBackground.Ambient;
+    public bool IsAmbientPresetEnabled =>
+        (IsLiveBackgroundEnabled && IsLiveBackgroundAmbientSource) || NotchCollapsedBackground == NotchCollapsedBackground.Ambient;
 
     /// <summary>Önayar seçici: kimlik + yerelleştirilmiş ad (dil değişince yeniden hesaplanır).</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "XAML binding")]

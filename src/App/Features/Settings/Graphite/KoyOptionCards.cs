@@ -14,7 +14,7 @@ public sealed record OptionCardItem(object Value, string LabelKey, Func<Framewor
 /// <summary>
 /// Görsel bir ayarın küçük resimli seçenek kartları (tasarımdaki <c>optcard</c> ızgarası): kabarık karo, başlık ve eşit
 /// sütunlu kartlar. Seçim ViewModel'e yazılır; üzerine gelinen (ya da klavyeyle odaklanan) kart <see cref="Hovered"/>
-/// olur ve canlı önizleme seçim yapılmadan onu gösterir. Aynı ayarın tam satırı sayfanın Gelişmiş bölümünde kalır.
+/// olur ve canlı önizleme seçim yapılmadan onu gösterir.
 /// </summary>
 public sealed class KoyOptionCardGroup : Border
 {
@@ -23,12 +23,26 @@ public sealed class KoyOptionCardGroup : Border
     private readonly Action<object> _setSelected;
     private bool _syncing;
 
-    public KoyOptionCardGroup(string titleKey, IReadOnlyList<OptionCardItem> items, Func<object?> getSelected, Action<object> setSelected, int? columns = null)
+    public string TitleKey { get; }
+    public string PropertyName { get; }
+    public IReadOnlyList<string> Labels => _cards.Select(c => Strings.Get(c.Item.LabelKey)).ToArray();
+
+    public KoyOptionCardGroup(string titleKey, string propertyName, IReadOnlyList<OptionCardItem> items, Func<object?> getSelected, Action<object> setSelected, int? columns = null)
     {
+        TitleKey = titleKey;
+        PropertyName = propertyName;
         _getSelected = getSelected;
         _setSelected = setSelected;
         SetResourceReference(BackgroundProperty, "KoyGraphiteTile");
-        SetResourceReference(BorderBrushProperty, "KoyBorderHairline");
+        var style = new Style(typeof(KoyOptionCardGroup));
+        style.Setters.Add(new Setter(BorderBrushProperty, new DynamicResourceExtension("KoyBorderHairline")));
+        var highlight = new Trigger { Property = SettingsRowState.IsHighlightedProperty, Value = true };
+        highlight.Setters.Add(new Setter(BorderBrushProperty, new DynamicResourceExtension("KoyAccent")));
+        style.Triggers.Add(highlight);
+        var filter = new Trigger { Property = SettingsRowState.IsFilteredOutProperty, Value = true };
+        filter.Setters.Add(new Setter(VisibilityProperty, Visibility.Collapsed));
+        style.Triggers.Add(filter);
+        Style = style;
         SetResourceReference(CornerRadiusProperty, "KoyRadiusRow");
         BorderThickness = new Thickness(1);
         Padding = new Thickness(12, 10, 12, 12);
@@ -76,7 +90,7 @@ public sealed class KoyOptionCardGroup : Border
 
     private RadioButton MakeCard(OptionCardItem item, string group)
     {
-        var label = new TextBlock { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 7, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis, HorizontalAlignment = HorizontalAlignment.Center };
+        var label = new TextBlock { FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 7, 0, 0), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         label.SetResourceReference(TextBlock.FontSizeProperty, "KoyFontCaption");
         label.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding($"[{item.LabelKey}]") { Source = Loc.Instance });
 
@@ -99,7 +113,7 @@ public sealed class KoyOptionCardGroup : Border
         };
         card.SetResourceReference(Control.ForegroundProperty, "KoyTextPrimary");
         card.SetResourceReference(FocusVisualStyleProperty, "KoyFocusVisual");
-        AutomationProperties.SetName(card, Strings.Get(item.LabelKey));
+        card.SetBinding(AutomationProperties.NameProperty, new System.Windows.Data.Binding($"[{item.LabelKey}]") { Source = Loc.Instance });
         card.Checked += (_, _) =>
         {
             if (!_syncing)

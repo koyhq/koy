@@ -55,9 +55,8 @@ internal static class DockBarSnapshots
         // 5. Kapsül taşma
         Shoot(outDir, prefix, theme, "dockbar-kapsul-tasma", renderElement, fullWidth: false, smallTray: true, appCount: 60);
 
-        // 6. Basma durumu (tam genişlik ve kapsül): ikinci öğe basılı, simge %92'ye çöker ve koyulaşır
-        Shoot(outDir, prefix, theme, "dockbar-tam-genislik-basili", renderElement, fullWidth: true, smallTray: true, appCount: 8, pressedIndex: 1);
-        Shoot(outDir, prefix, theme, "dockbar-kapsul-basili", renderElement, fullWidth: false, smallTray: true, appCount: 8, pressedIndex: 1);
+        // 6. Gerçek Grafit ada ve tam genişlikte simge ve klasör basma geri bildirimi.
+        DockGraphiteSnapshots.RenderPress(outDir, prefix, theme, renderElement);
 
         // 7. Tam genişlikte ikon hizası: ikonlar Başlat'ın ya da sağ düğmelerin yanına yanaşır, arada boşluk kalmaz
         Shoot(outDir, prefix, theme, "dockbar-tam-genislik-sola", renderElement, fullWidth: true, smallTray: true, appCount: 8, alignment: DockIconAlignment.Left);
@@ -426,7 +425,7 @@ internal static class DockBarSnapshots
     private static void Shoot(
         string outDir, string prefix, string theme, string name,
         Action<FrameworkElement, double, double, string> renderElement,
-        bool fullWidth, bool smallTray, int appCount, int pressedIndex = -1, DockIconAlignment alignment = DockIconAlignment.Center,
+        bool fullWidth, bool smallTray, int appCount, DockIconAlignment alignment = DockIconAlignment.Center,
         DockStartIcon startIcon = DockStartIcon.Koy, string startIconPath = "", IReadOnlyList<DockEntryViewModel>? entries = null, bool hug = false,
         Koy.Core.Appearance.MaterialLevel? material = null, DockEdge edge = DockEdge.Bottom, bool colorful = false, IPowerService? battery = null,
         Action<DockViewModel, Grid>? prepare = null, DockStatusViewModel? status = null, ITrayService? tray = null, double? width = null,
@@ -512,12 +511,6 @@ internal static class DockBarSnapshots
             host.Arrange(new Rect(0, 0, host.DesiredSize.Width, host.DesiredSize.Height));
             host.UpdateLayout();
             Pump();
-        }
-
-        if (pressedIndex >= 0 && pressedIndex < vm.Items.Count)
-        {
-            vm.Items[pressedIndex].SnapPress(true);
-            host.UpdateLayout();
         }
 
         if (prepare is not null)

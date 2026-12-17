@@ -23,8 +23,8 @@ public sealed record KoyGraphiteHost(
 
 /// <summary>
 /// 0.3 Koy penceresini KoyWindow.xaml'deki sayfaların üstüne kurar (pencere ilk oluşturulunca bir kez). Sayfalar (PagesHost
-/// çocukları) aynı dizinlerde kalır; yalnız gruplanır (<see cref="KoyWindowGraphite.Sections"/>), alt sekmeler sayfanın
-/// açılır Gelişmiş bölümüne taşınır, Çentik / Dock / Görünüm'ün üstüne canlı önizleme ve seçenek kartları eklenir, kenar
+/// çocukları) aynı dizinlerde kalır; yalnız gruplanır (<see cref="KoyWindowGraphite.Sections"/>), alt sayfalar doğrudan
+/// konu adıyla açılır, Çentik / Dock / Görünüm'ün üstüne canlı önizleme ve seçenek kartları eklenir, kenar
 /// menüsü ve arama sonuçları Grafit sürümleriyle değişir.
 /// </summary>
 public sealed class KoyGraphiteLayout
@@ -33,11 +33,11 @@ public sealed class KoyGraphiteLayout
     private readonly KoyWindowViewModel _vm;
     private readonly List<KoyGraphiteExpander> _expanders = [];
     private readonly List<KoyGraphitePageTop> _tops = [];
-    private readonly List<FrameworkElement> _generalTops = [];
     private readonly HashSet<KoyGraphiteExpander> _openedByFilter = [];
     private KoyGraphiteSidebar? _sidebar;
     private KoyGraphiteSearchView? _search;
     private KoyGraphiteExpander? _advancedList;
+    private readonly Dictionary<int, KoyGraphiteExpander> _secondary = [];
 
     public KoyGraphiteLayout(KoyGraphiteHost host, KoyWindowViewModel vm)
     {
@@ -53,16 +53,6 @@ public sealed class KoyGraphiteLayout
 
     /// <summary>Çentik, Dock ve Görünüm sayfalarının üst bölümü (anlık görüntü ve ölçüm için).</summary>
     public IReadOnlyList<KoyGraphitePageTop> Tops => _tops;
-
-    /// <summary>Sayfa üstündeki önizleme ve seçenek kartları ("Yalnız değişenler" açıkken gizlenir).</summary>
-    public void SetPageTopsVisible(bool visible)
-    {
-        var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var top in _tops)
-            top.Visibility = visibility;
-        foreach (var generalTop in _generalTops)
-            generalTop.Visibility = visibility;
-    }
 
     public KoyGraphiteSidebar? Sidebar => _sidebar;
 
@@ -127,14 +117,13 @@ public sealed class KoyGraphiteLayout
 
             ApplyTitle(index, panel);
             if (KoyWindowGraphite.MovesSubTabsToAdvanced(index))
-                ApplyAdvanced(page, panel);
-            if (index == KoyWindowPageIndex.General)
-            {
-                ApplyGeneralCard(panel);
-                HideGeneralDuplicates(page);
-            }
+                ApplyTopics(panel);
             if (index == KoyWindowPageIndex.Performance)
-                ApplyPerformanceLayout(panel, page);
+                WrapSection(panel, index, "NavPerformance", "IconGauge");
+            if (index == KoyWindowPageIndex.Dictation)
+                WrapSection(panel, index, "NavDictation", "IconMic");
+            if (index == KoyWindowPageIndex.Extensions)
+                WrapSection(panel, index, "NavExtensions", "IconPackage");
             if (index == KoyWindowPageIndex.Displays)
                 ApplyDisplaysWallpaper(page);
             if (index == KoyWindowPageIndex.Shortcuts)
@@ -174,104 +163,102 @@ public sealed class KoyGraphiteLayout
         title.Style = SectionTitleStyle(title.Style);
     }
 
-    private void ApplyAdvanced(FrameworkElement page, Panel panel)
+    private void WrapSection(Panel panel, int index, string key, string icon)
     {
-        if (page.FindName("SubTabBar") is not FrameworkElement bar || panel.Children.IndexOf(bar) is var at && at < 0)
-            return;
+        var items = panel.Children.Cast<UIElement>().ToArray();
+        panel.Children.Clear();
+        var body = Topic(panel, key, icon);
+        var topic = _expanders[^1];
+        _secondary.Add(index, topic);
+        // Başlık zaten düğmede. Bellek açıklaması ilk satırda da yer alıyor.
+        foreach (var item in items.Skip(index == KoyWindowPageIndex.Performance ? 2 : 1))
+            body.Children.Add(item);
 
-        var moved = panel.Children.Cast<UIElement>().Skip(at).ToList();
-        foreach (var element in moved)
-            panel.Children.Remove(element);
-
-        var expander = new KoyGraphiteExpander(() => SubTabSummary(bar));
-        var body = expander.CreateInnerBody();
-        foreach (var element in moved)
-            body.Children.Add(element);
-        panel.Children.Insert(at, expander);
-        _expanders.Add(expander);
-    }
-
-    private void ApplyGeneralCard(Panel panel)
-    {
-        var card = new KoyGraphiteGeneralCard(_vm);
-        var quick = new KoyGraphiteGeneralQuickCard(_vm);
-        var subtitleStyle = Application.Current?.TryFindResource("PageSubtitleStyle") as Style;
-        var after = panel.Children.OfType<TextBlock>().LastOrDefault(t => t.Style == subtitleStyle && subtitleStyle is not null)
-                    ?? panel.Children.OfType<TextBlock>().FirstOrDefault();
-        var at = after is null ? 0 : panel.Children.IndexOf(after) + 1;
-        panel.Children.Insert(at, card);
-        panel.Children.Insert(at + 1, quick);
-        _generalTops.Add(card);
-        _generalTops.Add(quick);
-    }
-
-    private void HideGeneralDuplicates(FrameworkElement generalPage)
-    {
-        if (generalPage.FindName("SubTab0") is not FrameworkElement sub0)
-            return;
-
-        string[] names = ["StartupHeader", "RunAtStartupRow", "HideWindowsTaskbarRow", "LanguageHeader", "InterfaceLanguageRow", "AutoCheckUpdatesRow"];
-        foreach (var name in names)
+        if (index == KoyWindowPageIndex.Extensions)
         {
-            if (sub0.FindName(name) is FrameworkElement el)
-                HideShownElsewhere(el);
+            // Yalnız görünür mağaza dizin ve önizleme ister. Arama da mağazayı örter.
+            body.IsVisibleChanged += (_, _) => _vm.Extensions.SetActive(body.IsVisible && _host.Window.IsVisible);
+            topic.BodyShownChanged += () =>
+            {
+                if (!topic.IsBodyShown && _vm.SelectedPageIndex == index)
+                    _vm.SelectPage(KoyWindowPageIndex.Appearance);
+            };
         }
     }
 
-    // Genel'de çift olduğu için gizlenen satırlar (ve Performans paneli): ayar sayfanın üstündeki hızlı kartta duruyor
-    // (arama yine Genel'e götürür). Değer: öğenin gizlenmeden önceki yerel Visibility değeri.
-    private readonly Dictionary<FrameworkElement, object> _shownElsewhere = [];
-
-    private void HideShownElsewhere(FrameworkElement element)
+    private StackPanel Topic(Panel panel, string key, string icon)
     {
-        _shownElsewhere[element] = element.ReadLocalValue(UIElement.VisibilityProperty);
-        element.Visibility = Visibility.Collapsed;
+        var expander = new KoyGraphiteExpander(() => "", key, icon);
+        panel.Children.Add(expander);
+        _expanders.Add(expander);
+        return expander.CreateInnerBody();
     }
 
-    /// <summary>Öğe, ayarı sayfada başka yerde (hızlı kart) gösterildiği için mi gizli (arama erişilebilir sayar).</summary>
-    public bool IsShownElsewhere(FrameworkElement element) => _shownElsewhere.ContainsKey(element);
+    // Alt sayfalar kendi ad kapsamlarını ve bağlarını korur. Arama da aynı denetimleri kullanır.
+    private void ApplyTopics(Panel panel)
+    {
+        var topics = panel.Children.OfType<UserControl>().Where(c => c.Name.StartsWith("SubTab", StringComparison.Ordinal)).ToArray();
+        foreach (var topic in topics)
+            panel.Children.Remove(topic);
 
-    /// <summary>
-    /// "Yalnız değişenler": hızlı kart süzgeç açıkken gizlendiğinden (<see cref="SetPageTopsVisible"/>) çift satırlar da
-    /// gizli kalırsa değişmiş Görev çubuğu / Dil / Güncelleme / Pil tasarrufu ayarı hiçbir yerde görünmezdi. Süzgeç açıkken
-    /// içinde değişmiş satır olan öğe yeniden gösterilir (satırları süzgeç kendisi süzer); kapanınca yine gizlenir.
-    /// </summary>
+        foreach (var topic in topics)
+        {
+            var key = (string)topic.Tag;
+            var icon = key switch
+            {
+                "SubTabGeneralSystem" => "IconRefreshCw",
+                "SubTabGeneralProfiles" => "IconLayers",
+                "SubTabGeneralRules" => "IconAppWindow",
+                "SubTabNotchBehavior" => "IconBell",
+                "SubTabNotchVisuals" => "IconPalette",
+                "SubTabNotchPanels" => "IconLayers",
+                "SubTabNotchSearch" => "IconSearch",
+                "SubTabDockBehavior" => "IconAppWindow",
+                "SubTabDockAppearance" => "IconPalette",
+                "SubTabDockSections" => "IconLayers",
+                "SubTabAppearanceTheme" => "IconPalette",
+                _ => "IconActivity"
+            };
+            if (key == "SubTabGeneralSystem" && RootPanel(topic) is { } system)
+            {
+                foreach (var name in new[] { "RunAtStartupRow", "InterfaceLanguageRow", "HideWindowsTaskbarRow" })
+                {
+                    var row = (UIElement)topic.FindName(name);
+                    system.Children.Remove(row);
+                    panel.Children.Add(row);
+                }
+            }
+            Topic(panel, key, icon).Children.Add(topic);
+            if (key == "SubTabNotchPanels" && RootPanel(topic) is { } panels)
+            {
+                // Hesaplar ve konum, panel sırasını düzenlerken araya girmez.
+                ExtractTopic("WeatherHeader", "CalAccountsHeader", "IconCloudSun");
+                ExtractTopic("CalAccountsHeader", "PomodoroHeader", "IconCalendar");
+                ExtractTopic("PomodoroHeader", "NotchTabBarHeader", "IconTimer");
+
+                void ExtractTopic(string start, string end, string glyph)
+                {
+                    var first = (FrameworkElement)topic.FindName(start);
+                    var last = (FrameworkElement)topic.FindName(end);
+                    var body = Topic(panel, start, glyph);
+                    var items = panels.Children.Cast<UIElement>().SkipWhile(e => e != first).TakeWhile(e => e != last).ToArray();
+                    first.Visibility = Visibility.Collapsed;
+                    foreach (var item in items)
+                    {
+                        panels.Children.Remove(item);
+                        body.Children.Add(item);
+                    }
+                }
+            }
+        }
+    }
+
     public void ApplyChangedOnly(bool only, Func<FrameworkElement, bool> hasChangedRow)
     {
-        foreach (var (element, local) in _shownElsewhere)
-        {
-            if (only && hasChangedRow(element))
-                Restore(element, UIElement.VisibilityProperty, local);
-            else
-                element.Visibility = Visibility.Collapsed;
-        }
-    }
-
-    // Performans bölümü Genel'in altında ikinci sayfa gibi durmaz: Pil tasarrufu hızlı kartta, Hava yenileme + bilgi kutusu Gelişmiş'te.
-    private void ApplyPerformanceLayout(Panel perfPanel, FrameworkElement perfPage)
-    {
-        if (_host.PagesHost.Children.Count > KoyWindowPageIndex.General
-            && _host.PagesHost.Children[KoyWindowPageIndex.General] is FrameworkElement generalPage
-            && generalPage.FindName("SubTab0") is FrameworkElement sub0
-            && RootPanel(sub0) is { } targetPanel)
-        {
-            string[] names = ["DataHeader", "WeatherRefreshRow", "IdleNotice"];
-            var moved = new List<(UIElement Element, int OriginalIndex)>();
-            foreach (var name in names)
-            {
-                if (perfPage.FindName(name) is UIElement el && perfPanel.Children.IndexOf(el) is var idx && idx >= 0)
-                    moved.Add((el, idx));
-            }
-
-            foreach (var (el, _) in moved)
-            {
-                perfPanel.Children.Remove(el);
-                targetPanel.Children.Add(el);
-            }
-        }
-
-        // Pil tasarrufu satırı Genel'deki hızlı kartta gösterildiği için panel gizli olsa da arama erişebilir.
-        HideShownElsewhere(perfPanel);
+        foreach (var topic in _expanders)
+            topic.Visibility = only && !hasChangedRow(topic) ? Visibility.Collapsed : Visibility.Visible;
+        foreach (var top in _tops)
+            top.Children[0].Visibility = only ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void ApplyShortcutsAdvanced(FrameworkElement page, Panel panel)
@@ -283,7 +270,7 @@ public sealed class KoyGraphiteLayout
         foreach (var element in moved)
             panel.Children.Remove(element);
 
-        var expander = new KoyGraphiteExpander(() => $"{Strings.Get("MouseHeader")}, {Strings.Get("CornersHeader")}");
+        var expander = new KoyGraphiteExpander(() => "", "MouseAndCorners", "IconMouse");
         var body = expander.CreateInnerBody();
         foreach (var element in moved)
             body.Children.Add(element);
@@ -310,11 +297,8 @@ public sealed class KoyGraphiteLayout
             _ => new AppearancePageTop(_vm),
         };
 
-        var subtitleStyle = Application.Current?.TryFindResource("PageSubtitleStyle") as Style;
-        var after = panel.Children.OfType<TextBlock>().LastOrDefault(t => t.Style == subtitleStyle && subtitleStyle is not null)
-                    ?? panel.Children.OfType<TextBlock>().FirstOrDefault();
-        var at = after is null ? 0 : panel.Children.IndexOf(after) + 1;
-        panel.Children.Insert(at, top);
+        var firstTopic = panel.Children.OfType<KoyGraphiteExpander>().First();
+        panel.Children.Insert(panel.Children.IndexOf(firstTopic), top);
         _tops.Add(top);
     }
 
@@ -378,6 +362,10 @@ public sealed class KoyGraphiteLayout
     /// <summary>Rozet metni: "Çentik", "Çentik › Gelişmiş", "Hakkında › Gelişmiş".</summary>
     public string BadgeFor(SettingsRow row)
     {
+        for (DependencyObject? node = row.Element; node != null; node = LogicalTreeHelper.GetParent(node))
+            if (node is KoyGraphiteExpander topic)
+                return Strings.Get(NavKey(KoyWindowGraphite.PageOf(row.PageIndex))) + " › " + Strings.Get(topic.TitleKey);
+
         var (page, advanced) = KoyWindowGraphite.Badge(row.PageIndex, KoyGraphiteExpander.IsInside(row.Element, _expanders));
         var name = Strings.Get(NavKey(page));
         return advanced ? name + " › " + Strings.Get("NavAdvanced") : name;
@@ -393,21 +381,26 @@ public sealed class KoyGraphiteLayout
         UpdateSections();
     }
 
-    /// <summary>
-    /// Belirli bir alt sekmeye derin bağlantı (Ana sayfadaki "Kart ayarları", "Konum seç"): alt sekmeler kapalı Gelişmiş
-    /// bölümünde durduğundan bölüm animasyonsuz açılır ve sekme çubuğu görünür alana getirilir; yoksa kullanıcı yalnız
-    /// önizleme ve kartları görürdü.
-    /// </summary>
-    public void RevealSubTabs(int classicIndex)
+    public void RevealSubTabs(int classicIndex, string? anchor = null)
     {
-        var host = _host.PagesHost;
-        if (classicIndex < 0 || classicIndex >= host.Children.Count || host.Children[classicIndex] is not FrameworkElement page
-            || page.FindName("SubTabBar") is not FrameworkElement bar)
+        var index = classicIndex switch
+        {
+            KoyWindowPageIndex.General => _vm.GeneralSubTabIndex,
+            KoyWindowPageIndex.Notch => _vm.NotchSubTabIndex,
+            KoyWindowPageIndex.Dock => _vm.DockSubTabIndex,
+            KoyWindowPageIndex.Appearance => _vm.AppearanceSubTabIndex,
+            _ => -1
+        };
+        if (index < 0 || _host.PagesHost.Children[classicIndex] is not FrameworkElement page ||
+            page.FindName($"SubTab{index}") is not FrameworkElement topic)
             return;
 
-        KoyGraphiteExpander.RevealAncestors(bar, Expanders);
-        UpdateSections();
-        _host.Window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => bar.BringIntoView());
+        _vm.ShowChangedOnly = false;
+        var target = anchor is null ? topic : topic.FindName(anchor) as FrameworkElement ?? topic;
+        Reveal(target);
+        var destination = target.Visibility == Visibility.Collapsed ? (FrameworkElement)target.Parent : target;
+        _host.Window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
+            destination.BringIntoView(new Rect(0, 0, 1, 1)));
     }
 
     // ---- Durum ----
@@ -417,6 +410,12 @@ public sealed class KoyGraphiteLayout
     {
         _sidebar?.Select(Page);
         UpdateSections();
+        if (_secondary.TryGetValue(current, out var topic))
+        {
+            if (current == KoyWindowPageIndex.Extensions)
+                _vm.ShowChangedOnly = false;
+            topic.Expand(animate: false);
+        }
         if (Page == KoyGraphitePage.General)
             _vm.RefreshMemory();
 
@@ -447,12 +446,12 @@ public sealed class KoyGraphiteLayout
         }
     }
 
-    /// <summary>"Yalnız değişenler" açıkken bütün Gelişmiş bölümleri açılır (bugün bütün alt sekmeler birlikte görünür); kapanınca o yüzden açılanlar kapanır.</summary>
+    /// <summary>"Yalnız değişenler" açıkken ayar konuları açılır; kapanınca o yüzden açılanlar kapanır.</summary>
     public void OnShowChangedOnly(bool on)
     {
         if (on)
         {
-            foreach (var expander in _expanders.Where(e => !e.IsExpanded))
+            foreach (var expander in _expanders.Where(e => !e.IsExpanded && e.TitleKey != "NavExtensions"))
             {
                 expander.Expand(animate: false);
                 _openedByFilter.Add(expander);
@@ -467,6 +466,7 @@ public sealed class KoyGraphiteLayout
 
     private void Navigate(KoyGraphitePage page)
     {
+        _vm.SettingsSearchQuery = "";
         _vm.SelectPage(KoyWindowGraphite.PrimaryIndex(page));
         _host.ContentScroll.ScrollToTop();
     }
@@ -487,32 +487,6 @@ public sealed class KoyGraphiteLayout
         _ => "NavGeneral"
     };
 
-    // Alt sekme adlarından özet ("Davranış, Görseller, Paneller, Arama"); dil değişince anahtardan yeniden okunur.
-    private static string SubTabSummary(FrameworkElement bar)
-    {
-        var names = new List<string>();
-        foreach (var rb in Descendants(bar).OfType<RadioButton>())
-        {
-            var path = BindingOperations.GetBinding(rb, ContentControl.ContentProperty)?.Path?.Path;
-            if (path is { Length: > 2 } && path[0] == '[' && path[^1] == ']')
-                names.Add(Strings.Get(path[1..^1]));
-            else if (rb.Content is string s)
-                names.Add(s);
-        }
-
-        return string.Join(", ", names);
-    }
-
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
-    {
-        foreach (var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
-        {
-            yield return child;
-            foreach (var d in Descendants(child))
-                yield return d;
-        }
-    }
-
     private static Style? _sectionTitle;
 
     private static Style SectionTitleStyle(Style? basedOn)
@@ -524,13 +498,5 @@ public sealed class KoyGraphiteLayout
         style.Setters.Add(new Setter(FrameworkElement.MarginProperty, new Thickness(0, 26, 0, 0)));
         style.Seal();
         return _sectionTitle = style;
-    }
-
-    private static void Restore(DependencyObject d, DependencyProperty property, object local)
-    {
-        if (local == DependencyProperty.UnsetValue)
-            d.ClearValue(property);
-        else
-            d.SetValue(property, local);
     }
 }

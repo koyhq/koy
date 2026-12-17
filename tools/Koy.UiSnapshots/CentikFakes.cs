@@ -38,7 +38,12 @@ internal sealed class FakeMedia(MediaInfo? current, bool liveClock = false) : IM
 
     public Task StartAsync() => Task.CompletedTask;
     public void Stop() { }
-    public Task PlayPauseAsync() => Task.CompletedTask;
+    public Action? PlayPauseRequested { get; set; }
+    public Task PlayPauseAsync()
+    {
+        PlayPauseRequested?.Invoke();
+        return Task.CompletedTask;
+    }
     public Task NextAsync() => Task.CompletedTask;
     public Task PreviousAsync() => Task.CompletedTask;
     public Task SeekAsync(TimeSpan position) => Task.CompletedTask;

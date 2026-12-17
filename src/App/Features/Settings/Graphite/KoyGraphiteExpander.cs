@@ -25,26 +25,29 @@ public sealed class KoyGraphiteExpander : Border
     private TranslateTransform? _bodyShift;
     private double _naturalHeight;
 
-    public KoyGraphiteExpander(Func<string> summary)
+    public string TitleKey { get; }
+
+    public KoyGraphiteExpander(Func<string> summary, string titleKey = "NavAdvanced", string iconKey = "IconSettings")
     {
+        TitleKey = titleKey;
         _summaryText = summary;
         SetResourceReference(BackgroundProperty, "KoyGraphiteTile");
         SetResourceReference(BorderBrushProperty, "KoyBorderHairline");
         SetResourceReference(CornerRadiusProperty, "KoyRadiusRow");
         BorderThickness = new Thickness(1);
-        Margin = new Thickness(0, 10, 0, 6);
+        Margin = new Thickness(0, 4, 0, 4);
 
         var title = new TextBlock { FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         title.SetResourceReference(TextBlock.ForegroundProperty, "KoyTextPrimary");
         title.SetResourceReference(TextBlock.FontSizeProperty, "KoyFontRowTitle");
-        title.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("[NavAdvanced]") { Source = Loc.Instance });
+        title.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding($"[{titleKey}]") { Source = Loc.Instance });
 
         _summary = new TextBlock { Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         _summary.SetResourceReference(TextBlock.ForegroundProperty, "KoyTextSecondary");
         _summary.SetResourceReference(TextBlock.FontSizeProperty, "KoyFontCaption");
 
         var icon = new KoyIcon { Size = 15, StrokeWidth = 2, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
-        icon.SetResourceReference(KoyIcon.DataProperty, "IconSettings");
+        icon.SetResourceReference(KoyIcon.DataProperty, iconKey);
         icon.SetResourceReference(Control.ForegroundProperty, "KoyTextSecondary");
 
         var chevron = new KoyIcon { Size = 15, StrokeWidth = 2, RenderTransform = _chevron, RenderTransformOrigin = new Point(0.5, 0.5), VerticalAlignment = VerticalAlignment.Center };
@@ -55,8 +58,16 @@ public sealed class KoyGraphiteExpander : Border
         DockPanel.SetDock(chevron, System.Windows.Controls.Dock.Right);
         row.Children.Add(chevron);
         row.Children.Add(icon);
-        row.Children.Add(title);
-        row.Children.Add(_summary);
+        if (titleKey == "NavAdvanced")
+        {
+            row.Children.Add(title);
+            row.Children.Add(_summary);
+        }
+        else
+        {
+            title.TextWrapping = TextWrapping.Wrap;
+            row.Children.Add(title);
+        }
 
         _header = new Button
         {
@@ -68,7 +79,7 @@ public sealed class KoyGraphiteExpander : Border
         };
         _header.SetResourceReference(FocusVisualStyleProperty, "KoyFocusVisual");
         _header.Click += (_, _) => Toggle();
-        AutomationProperties.SetName(_header, Strings.Get("NavAdvanced"));
+        _header.SetBinding(AutomationProperties.NameProperty, new System.Windows.Data.Binding($"[{titleKey}]") { Source = Loc.Instance });
 
         var stack = new StackPanel();
         stack.Children.Add(_header);
@@ -143,7 +154,7 @@ public sealed class KoyGraphiteExpander : Border
         var wasShown = IsBodyShown;
         Expanding?.Invoke();
         IsExpanded = true;
-        AutomationProperties.SetItemStatus(_header, "expanded");
+        UpdateStatus();
         _body.Visibility = Visibility.Visible;
         if (!animate || !IsLoaded)
         {
@@ -163,7 +174,7 @@ public sealed class KoyGraphiteExpander : Border
         if (_body is null)
             return;
         IsExpanded = false;
-        AutomationProperties.SetItemStatus(_header, "collapsed");
+        UpdateStatus();
         if (!animate || !IsLoaded || _body.Visibility != Visibility.Visible)
         {
             _progress.SnapTo(0);
@@ -220,8 +231,12 @@ public sealed class KoyGraphiteExpander : Border
 
     private void OnLanguageChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => RefreshText();
 
+    private void UpdateStatus() =>
+        AutomationProperties.SetItemStatus(_header, Strings.Get(IsExpanded ? "TopicExpanded" : "TopicCollapsed"));
+
     private void RefreshText()
     {
+        UpdateStatus();
         var text = _summaryText();
         _summary.Text = string.IsNullOrEmpty(text) ? "" : "· " + text;
     }

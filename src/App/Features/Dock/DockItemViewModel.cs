@@ -38,20 +38,19 @@ public abstract partial class DockEntryViewModel : ObservableObject
     /// <summary>Grafit görünümünde yükselme, zıplama, gösterge ve etkin hap hareketi (dikey tam genişlikte hiç adım atılmaz).</summary>
     public DockGraphiteMotion GraphiteMotion { get; } = new();
 
-    protected Spring ScaleSpring { get; } = new(1.0) { Stiffness = 320, Damping = 26 };
+    protected Spring ScaleSpring { get; } = new(1.0) { Stiffness = 625, Damping = 46, RestThreshold = 0.002, VelocityThreshold = 0.06 };
 
-    // Basma ilerlemesi (0 bırakılmış, 1 basılı): hover ölçeğinden ayrı yay. Hafif sönümlü: bırakınca küçük bir geri sıçrama.
-    protected Spring PressSpring { get; } = new(0) { Stiffness = 520, Damping = 24 };
+    private readonly Spring _pressSpring = DockPress.CreateSpring();
     private bool _pressMotion = true;
 
     /// <summary>Farenin sol tuşu bu öğenin üzerinde basılı (basma geri bildirimi).</summary>
     public bool IsPressed { get; private set; }
 
     /// <summary>Basma çarpanı (hover büyütmesinden ayrı ölçek dönüşümüyle uygulanır). Hareket azaltmada hep 1.</summary>
-    public double PressScale => DockPress.Scale(PressSpring.Value, _pressMotion);
+    public double PressScale => DockPress.Scale(_pressSpring.Value, _pressMotion);
 
     /// <summary>Simgenin basılıyken koyulaşması (opaklık).</summary>
-    public double PressOpacity => DockPress.Opacity(PressSpring.Value);
+    public double PressOpacity => DockPress.Opacity(_pressSpring.Value);
 
     /// <summary>
     /// Basıldı / bırakıldı. <paramref name="animate"/> false ise (hareket azaltma) ölçek değişmez ve renk anında geçer.
@@ -60,29 +59,17 @@ public abstract partial class DockEntryViewModel : ObservableObject
     {
         IsPressed = pressed;
         _pressMotion = animate;
-        if (animate)
-            PressSpring.Target = pressed ? 1.0 : 0.0;
-        else
-            PressSpring.SnapTo(pressed ? 1.0 : 0.0);
-
-        NotifyPress();
-    }
-
-    /// <summary>Animasyonsuz anında basılı / bırakılmış duruma geçer (UiSnapshots sahnesi için).</summary>
-    public void SnapPress(bool pressed)
-    {
-        IsPressed = pressed;
-        _pressMotion = true;
-        PressSpring.SnapTo(pressed ? 1.0 : 0.0);
-        NotifyPress();
+        DockPress.SetPressed(_pressSpring, pressed, animate);
+        if (!animate)
+            NotifyPress();
     }
 
     public bool StepPress(double dt)
     {
-        if (PressSpring.IsAtRest)
+        if (_pressSpring.IsAtRest)
             return false;
 
-        var moving = PressSpring.Step(dt);
+        var moving = _pressSpring.Step(dt);
         NotifyPress();
         return moving;
     }
@@ -146,6 +133,9 @@ public abstract partial class DockEntryViewModel : ObservableObject
 
     public bool StepScale(double dt)
     {
+        if (ScaleSpring.IsAtRest && ScaleSpring.Value == ScaleSpring.Target)
+            return false;
+
         var moving = ScaleSpring.Step(dt);
         Scale = ScaleSpring.Value;
         return moving;

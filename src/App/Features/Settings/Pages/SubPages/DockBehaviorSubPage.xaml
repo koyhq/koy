@@ -8,63 +8,7 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance local:KoyWindowViewModel}">
 
-    <UserControl.Resources>
-        <!-- Seçenek kartı: yan yana tüm seçenekler görünür; seçili olan vurgu çerçevesi alır. İçerik: küçük vektör önizleme, ad, açıklama. -->
-        <Style x:Key="DockOptionCardStyle" TargetType="RadioButton">
-            <Setter Property="Margin" Value="0,0,0,8"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="card" CornerRadius="10" BorderThickness="1" Padding="12,10"
-                                BorderBrush="{DynamicResource KoyBorderControl}" Background="{DynamicResource KoyBgRow}">
-                            <ContentPresenter/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="card" Property="Background" Value="{DynamicResource KoyBgHover}"/>
-                            </Trigger>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource KoyAccent}"/>
-                                <Setter TargetName="card" Property="Background" Value="{DynamicResource KoyAccentSubtle}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-    </UserControl.Resources>
-
     <StackPanel>
-        <TextBlock Text="{Binding [DockStyleTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
-        <RadioButton Style="{StaticResource DockOptionCardStyle}" GroupName="DockStyle"
-                     IsChecked="{Binding DockStyle, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=FloatingCapsule}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <local:SettingsPreview Kind="DockCapsule" Stroke="{DynamicResource KoyTextMuted}" Accent="{DynamicResource KoyAccent}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding [StyleCapsule], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [DockStyleCapsuleDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-            </Grid>
-        </RadioButton>
-        <RadioButton Style="{StaticResource DockOptionCardStyle}" GroupName="DockStyle"
-                     IsChecked="{Binding DockStyle, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=FullWidth}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <local:SettingsPreview Kind="DockFullWidth" Stroke="{DynamicResource KoyTextMuted}" Accent="{DynamicResource KoyAccent}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding [StyleFullWidth], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [DockStyleFullDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-            </Grid>
-        </RadioButton>
         <TextBlock Text="{Binding [DockPositionHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
         <Border Style="{StaticResource SettingRowStyle}">
             <Grid>
@@ -239,79 +183,6 @@
                           Style="{StaticResource ToggleSwitchStyle}" />
             </Grid>
         </Border>
-        </StackPanel>
-        <StackPanel Visibility="{Binding DockScope, Converter={x:Static local:DockScopeVisibilityConverter.Instance}, ConverterParameter=Proximity}">
-            <TextBlock Text="{Binding [DockProximityTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
-            <RadioButton Style="{StaticResource DockOptionCardStyle}" GroupName="DockProximity"
-                     IsChecked="{Binding DockProximity, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=ReserveSpace}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <local:SettingsPreview Kind="ProxReserve" Stroke="{DynamicResource KoyTextMuted}" Accent="{DynamicResource KoyAccent}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding [ProxReserve], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [ProxReserveDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-            </Grid>
-        </RadioButton>
-            <RadioButton Style="{StaticResource DockOptionCardStyle}" GroupName="DockProximity"
-                     IsChecked="{Binding DockProximity, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=DockDown}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <local:SettingsPreview Kind="ProxDockDown" Stroke="{DynamicResource KoyTextMuted}" Accent="{DynamicResource KoyAccent}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding [ProxDockDown], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [ProxDockDownDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-            </Grid>
-        </RadioButton>
-            <RadioButton Style="{StaticResource DockOptionCardStyle}" GroupName="DockProximity"
-                     IsChecked="{Binding DockProximity, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=Dodge}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <local:SettingsPreview Kind="ProxDodge" Stroke="{DynamicResource KoyTextMuted}" Accent="{DynamicResource KoyAccent}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding [ProxDodge], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [ProxDodgeDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-            </Grid>
-        </RadioButton>
-            <RadioButton Style="{StaticResource DockOptionCardStyle}" GroupName="DockProximity"
-                     IsChecked="{Binding DockProximity, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=AlwaysHidden}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <local:SettingsPreview Kind="ProxAlwaysHidden" Stroke="{DynamicResource KoyTextMuted}" Accent="{DynamicResource KoyAccent}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding [ProxAlwaysHidden], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [ProxAlwaysHiddenDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-            </Grid>
-        </RadioButton>
-            <RadioButton Style="{StaticResource DockOptionCardStyle}" GroupName="DockProximity"
-                     IsChecked="{Binding DockProximity, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=AlwaysFloating}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <local:SettingsPreview Kind="ProxAlwaysFloating" Stroke="{DynamicResource KoyTextMuted}" Accent="{DynamicResource KoyAccent}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding [ProxAlwaysFloating], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [ProxAlwaysFloatingDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-            </Grid>
-        </RadioButton>
         </StackPanel>
         <TextBlock Text="{Binding [DockFullscreenHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
         <Border Style="{StaticResource SettingRowStyle}">

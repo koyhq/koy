@@ -247,7 +247,7 @@
     <value>Sesinle ya da yazdığın komutla bir kodlama aracı çalıştır</value>
   </data>
   <data name="NavPerformance" xml:space="preserve">
-    <value>Performans</value>
+    <value>Bellek, pil ve veri</value>
   </data>
   <data name="NavAbout" xml:space="preserve">
     <value>Hakkında</value>
@@ -256,19 +256,19 @@
     <value>Koy'dan çık</value>
   </data>
   <data name="GeneralSubtitle" xml:space="preserve">
-    <value>Başlangıç, dil ve güncellemeler</value>
+    <value>Başlangıç, dil ve Windows görev çubuğu</value>
   </data>
   <data name="NotchSubtitle" xml:space="preserve">
-    <value>Görünürlük, açık paneller ve çentik davranışı</value>
+    <value>Kapalıyken ne görünsün?</value>
   </data>
   <data name="DockSubtitle" xml:space="preserve">
-    <value>Yerleşim, boyutlar ve pencere yönetimi</value>
+    <value>Yerleşimi seç ve pencerelerin nasıl davranacağını gör.</value>
   </data>
   <data name="DisplaysSubtitle" xml:space="preserve">
     <value>Her ekranın çentiği ve dock'u ayrı ayarlanır</value>
   </data>
   <data name="AppearanceSubtitle" xml:space="preserve">
-    <value>Tema, vurgu rengi ve animasyonlar</value>
+    <value>Tema ve pencere yüzeyi</value>
   </data>
   <data name="ShortcutsSubtitle" xml:space="preserve">
     <value>Klavye, fare ve tekerlek eylemleri</value>
@@ -278,9 +278,6 @@
   </data>
   <data name="AboutSubtitle" xml:space="preserve">
     <value>Sürüm ve lisans bilgileri</value>
-  </data>
-  <data name="StartupHeader" xml:space="preserve">
-    <value>Başlangıç</value>
   </data>
   <data name="RunAtStartupTitle" xml:space="preserve">
     <value>Windows açılınca Koy'u başlat</value>
@@ -293,9 +290,6 @@
   </data>
   <data name="HideWindowsTaskbarDesc" xml:space="preserve">
     <value>Dock açıkken ekranda tek çubuk olur</value>
-  </data>
-  <data name="LanguageHeader" xml:space="preserve">
-    <value>Dil</value>
   </data>
   <data name="InterfaceLanguageTitle" xml:space="preserve">
     <value>Arayüz dili</value>
@@ -360,9 +354,6 @@
   <data name="NotchEdgeLineThicknessTitle" xml:space="preserve">
     <value>Çizgi kalınlığı</value>
   </data>
-  <data name="IdleDisplayTitle" xml:space="preserve">
-    <value>Boştayken</value>
-  </data>
   <data name="IdleClockBattery" xml:space="preserve">
     <value>Saat, pil ve bağlantılar</value>
   </data>
@@ -371,9 +362,6 @@
   </data>
   <data name="IdleRingClockDay" xml:space="preserve">
     <value>Halka ve gün</value>
-  </data>
-  <data name="IdleRingClockDayDesc" xml:space="preserve">
-    <value>Solda pil halkası, sağda gün ve saat. Tarih ve bağlantılar üzerine gelince çıkar.</value>
   </data>
   <data name="IdleNone" xml:space="preserve">
     <value>Hiçbiri</value>
@@ -398,9 +386,6 @@
   </data>
   <data name="PanelControlCenterTitle" xml:space="preserve">
     <value>Kontrol merkezi</value>
-  </data>
-  <data name="DockGeneralHeader" xml:space="preserve">
-    <value>Genel</value>
   </data>
   <data name="DockEnabledTitle" xml:space="preserve">
     <value>Dock etkin</value>
@@ -445,19 +430,19 @@
     <value>Hep havada</value>
   </data>
   <data name="ProxReserveDesc" xml:space="preserve">
-    <value>Dock hep görünür; pencereler onun üstünde biter, Windows görev çubuğu gibi.</value>
+    <value>Pencereler dock için yer bırakır.</value>
   </data>
   <data name="ProxDockDownDesc" xml:space="preserve">
-    <value>Dock yüzer; bir pencere yaklaşınca ekranın altına yapışır ve incelir. Büyütülmüş pencerede de görünür kalır, yer ayırmaz.</value>
+    <value>Pencere yaklaşınca dock kenara yaslanır.</value>
   </data>
   <data name="ProxDodgeDesc" xml:space="preserve">
-    <value>Dock yalnız bir pencere ona yaklaşınca ya da büyütülünce çekilir; fare alt kenara gelince ya da pencere uzaklaşınca geri çıkar.</value>
+    <value>Dock, yaklaşan pencerenin önünden çekilir.</value>
   </data>
   <data name="ProxAlwaysHiddenDesc" xml:space="preserve">
-    <value>Pencereler ne yaparsa yapsın dock gizli kalır; fare alt kenara gelene kadar görünmez.</value>
+    <value>Dock’u görmek için imleci kenara götür.</value>
   </data>
   <data name="ProxAlwaysFloatingDesc" xml:space="preserve">
-    <value>Dock hep alt kenarın üstünde yüzer: pencere yaklaşsa ya da büyütülse bile yapışmaz, gizlenmez, yer ayırmaz. Yalnız tam ekranda gizlenir.</value>
+    <value>Dock pencerelerin üstünde yüzer.</value>
   </data>
   <data name="DockSizeHeader" xml:space="preserve">
     <value>Boyutlar</value>
@@ -599,9 +584,6 @@
   </data>
   <data name="MultiMonitorNotice" xml:space="preserve">
     <value>Bir ekranda tam ekran açılınca yalnız o ekrandaki Koy gizlenir. Diğer ekranlar etkilenmez.</value>
-  </data>
-  <data name="ThemeHeader" xml:space="preserve">
-    <value>Tema</value>
   </data>
   <data name="ThemeTitle" xml:space="preserve">
     <value>Tema</value>
@@ -1239,9 +1221,6 @@
   <data name="IntervalStartupOnly" xml:space="preserve">
     <value>Yalnız açılışta</value>
   </data>
-  <data name="IdleNotice" xml:space="preserve">
-    <value>Koy boştayken işlemci kullanmaz. Zamanlayıcılar yalnız ilgili panel açıkken çalışır.</value>
-  </data>
   <data name="DiagnosticInfoTitle" xml:space="preserve">
     <value>Hata bildirirken eklenecek bilgiler</value>
   </data>
@@ -1344,14 +1323,8 @@
   <data name="WindowHideTip" xml:space="preserve">
     <value>Pencereyi gizle (Koy çalışmaya devam eder)</value>
   </data>
-  <data name="ThemeDesc" xml:space="preserve">
-    <value>Sistem, Windows uygulama temasını izler. Yalnız Koy penceresi değişir; çentik ve dock koyu kalır.</value>
-  </data>
   <data name="UseWindowsAccentDesc" xml:space="preserve">
     <value>Açıkken yukarıdaki renk seçimi devre dışı kalır.</value>
-  </data>
-  <data name="SurfaceHeader" xml:space="preserve">
-    <value>Yüzey</value>
   </data>
   <data name="CornerRadiusDesc" xml:space="preserve">
     <value>Koy penceresi, kurulum sihirbazı ve menü köşeleri. Çentik ve dock etkilenmez.</value>
@@ -1561,7 +1534,7 @@
     <value>Gelişmiş ayarları göster</value>
   </data>
   <data name="DeveloperModeDesc" xml:space="preserve">
-    <value>Gelişmiş yapılandırma listesini gösterir</value>
+    <value>Hakkında bölümünde ham ayar listesini göster.</value>
   </data>
   <data name="AdvancedFilterPlaceholder" xml:space="preserve">
     <value>Ayar adı veya anahtar ara...</value>
@@ -1696,13 +1669,13 @@
     <value>Koy kurulumu</value>
   </data>
   <data name="WizStep1" xml:space="preserve">
-    <value>Adım 1 / 4</value>
+    <value>Adım 1 / 3</value>
   </data>
   <data name="WizWelcomeTitle" xml:space="preserve">
     <value>Koy'a hoş geldin</value>
   </data>
   <data name="WizWelcomeBody" xml:space="preserve">
-    <value>Windows 10 / 11 için akıllı çentik ve minimalist yüzen dock. Başlamadan önce tercihlerini belirleyelim.</value>
+    <value>Önce dilini, sonra ekranda ne görmek istediğini seç.</value>
   </data>
   <data name="WizLangTitle" xml:space="preserve">
     <value>Arayüz dili</value>
@@ -1711,7 +1684,7 @@
     <value>Uygulama içinde kullanılacak dili seç.</value>
   </data>
   <data name="WizStep2" xml:space="preserve">
-    <value>Adım 2 / 4</value>
+    <value>Adım 2 / 3</value>
   </data>
   <data name="WizLayoutTitle" xml:space="preserve">
     <value>Koy ekranında ne olsun?</value>
@@ -1735,34 +1708,10 @@
     <value>Yalnız dock</value>
   </data>
   <data name="WizDockDesc" xml:space="preserve">
-    <value>Çentik kapalı; saat ve pil dock'un sağ ucunda.</value>
+    <value>Dock, Windows görev çubuğunun yerini alır.</value>
   </data>
   <data name="WizStep3" xml:space="preserve">
-    <value>Adım 3 / 4</value>
-  </data>
-  <data name="WizStep4" xml:space="preserve">
-    <value>Adım 4 / 4</value>
-  </data>
-  <data name="WizLocationTitle" xml:space="preserve">
-    <value>Hava durumu için konumun kullanılsın mı?</value>
-  </data>
-  <data name="WizLocationBody" xml:space="preserve">
-    <value>Çentik hava durumunu gösterebilir. Konumun yalnız Koy açılırken, günde en fazla bir kez okunur ve bu bilgisayarda kalır; tahmin için Open-Meteo'ya, şehir adı için OpenStreetMap'e yalnız yuvarlanmış koordinat gönderilir. Bunu sonra Koy penceresinden değiştirebilirsin.</value>
-  </data>
-  <data name="WizLocationYes" xml:space="preserve">
-    <value>Evet, konumumu kullan</value>
-  </data>
-  <data name="WizLocationYesDesc" xml:space="preserve">
-    <value>Windows izin isteyebilir.</value>
-  </data>
-  <data name="WizLocationNo" xml:space="preserve">
-    <value>Şimdi değil</value>
-  </data>
-  <data name="WizLocationNoDesc" xml:space="preserve">
-    <value>Hava durumu, Koy penceresinden bir şehir seçene ya da konumu açana kadar gizli kalır.</value>
-  </data>
-  <data name="WizLocating" xml:space="preserve">
-    <value>Konum alınıyor…</value>
+    <value>Adım 3 / 3</value>
   </data>
   <data name="WeatherHeader" xml:space="preserve">
     <value>Hava durumu</value>
@@ -1771,7 +1720,7 @@
     <value>Hava durumu için konumu kullan</value>
   </data>
   <data name="WeatherUseLocationDesc" xml:space="preserve">
-    <value>Koy açılırken bir kez, günde en fazla bir kez okunur. Windows izin isteyebilir.</value>
+    <value>Windows izin isteyebilir. Koy açılışta günde en fazla bir kez konumunu okur. Tahmin için Open-Meteo’ya, şehir adı için OpenStreetMap’e yuvarlanmış koordinatlar gider.</value>
   </data>
   <data name="WeatherCityTitle" xml:space="preserve">
     <value>Şehir</value>
@@ -1825,10 +1774,10 @@
     <value>CC BY 4.0 lisansıyla</value>
   </data>
   <data name="WizDoneTitle" xml:space="preserve">
-    <value>Her şey hazır!</value>
+    <value>Başlamaya hazırsın</value>
   </data>
   <data name="WizDoneBody" xml:space="preserve">
-    <value>Seçimlerin uygulandı. İstediğin zaman sağ alttaki menüden veya Koy penceresinden ayarları güncelleyebilirsin.</value>
+    <value>Ayarları sağ alttaki Koy menüsünden açabilirsin. Hava durumu için Çentik bölümünden şehir seç.</value>
   </data>
   <data name="WizStartupTitle" xml:space="preserve">
     <value>Windows açılınca Koy'u başlat</value>
@@ -1951,10 +1900,10 @@
     <value>Görev çubuğu ayarları</value>
   </data>
   <data name="DockStyleCapsuleDesc" xml:space="preserve">
-    <value>Koy'un havada duran kendi dock'u. Pencere yaklaşınca nasıl davranacağını sen seçersin.</value>
+    <value>Dock, simgelerin kadar yer kaplar.</value>
   </data>
   <data name="DockStyleFullDesc" xml:space="preserve">
-    <value>Windows görev çubuğu gibi çalışır: ekran genişliğinde, Başlat, arama ve sistem alanıyla.</value>
+    <value>Windows görev çubuğunun yerini alır.</value>
   </data>
   <data name="DockPositionHeader" xml:space="preserve">
     <value>Konum ve boyut</value>
@@ -2481,6 +2430,9 @@
   <data name="DockFolder" xml:space="preserve">
     <value>Klasör</value>
   </data>
+  <data name="DockFolderSaveName" xml:space="preserve">
+    <value>Adı kaydet (Enter)</value>
+  </data>
   <data name="DockFolderRename" xml:space="preserve">
     <value>Adını değiştir</value>
   </data>
@@ -2831,9 +2783,6 @@
   </data>
   <data name="NotchStyleTitle" xml:space="preserve">
     <value>Çentik biçimi</value>
-  </data>
-  <data name="NotchStyleDesc" xml:space="preserve">
-    <value>Ekrana yapışık, üst kenara bitişir; yüzen, üstte küçük bir boşluk bırakır.</value>
   </data>
   <data name="NotchStylePinned" xml:space="preserve">
     <value>Ekrana yapışık</value>
@@ -3886,7 +3835,7 @@
     <value>Koy penceresinden Google veya Outlook bağlamak isteğe bağlıdır ve yalnızca salt okunur erişim ister. Belirteçlerin cihazında Windows DPAPI ile şifrelenir ve çevrimdışı kullanım için yerel önbellekte tutulur.</value>
   </data>
   <data name="SubTabGeneralSystem" xml:space="preserve">
-    <value>Sistem ve birimler</value>
+    <value>Güncellemeler ve birimler</value>
   </data>
   <data name="SubTabGeneralProfiles" xml:space="preserve">
     <value>Profiller</value>
@@ -3895,19 +3844,19 @@
     <value>Uygulama kuralları</value>
   </data>
   <data name="SubTabNotchBehavior" xml:space="preserve">
-    <value>Davranış ve göstergeler</value>
+    <value>Görünürlük ve bildirimler</value>
   </data>
   <data name="SubTabNotchVisuals" xml:space="preserve">
-    <value>Görünüm ve efektler</value>
+    <value>Arka plan, müzik ve saat</value>
   </data>
   <data name="SubTabNotchPanels" xml:space="preserve">
-    <value>Paneller ve servisler</value>
+    <value>Paneller ve ana sayfa kartları</value>
   </data>
   <data name="SubTabNotchSearch" xml:space="preserve">
-    <value>Arama</value>
+    <value>Arama ve geçmiş</value>
   </data>
   <data name="SubTabDockBehavior" xml:space="preserve">
-    <value>Düzen ve davranış</value>
+    <value>Konum ve pencereler</value>
   </data>
   <data name="SubTabDockAppearance" xml:space="preserve">
     <value>Simgeler ve rozetler</value>
@@ -3916,10 +3865,10 @@
     <value>Bölümler ve tepsi</value>
   </data>
   <data name="SubTabAppearanceTheme" xml:space="preserve">
-    <value>Tema ve yüzey</value>
+    <value>Vurgu rengi, köşeler ve kontrast</value>
   </data>
   <data name="SubTabAppearanceScaleMotion" xml:space="preserve">
-    <value>Ölçek, simge ve hareket</value>
+    <value>Yazı, ölçek ve hareket</value>
   </data>
   <data name="LiveBgBuiltinHeader" xml:space="preserve">
     <value>Yerleşik çentik animasyonları</value>
@@ -3932,9 +3881,6 @@
   </data>
   <data name="NotchCollapsedBackgroundTitle" xml:space="preserve">
     <value>Kapalı çentik arka planı</value>
-  </data>
-  <data name="NotchCollapsedBackgroundDesc" xml:space="preserve">
-    <value>Çentik kapalıyken görünen zemin. Düz her zaman koyudur; Albüm rengi çalan parçanın kapağını, Ambiyans seçili önayarın statik rengini kullanır.</value>
   </data>
   <data name="NotchCollapsedBackgroundDefault" xml:space="preserve">
     <value>Düz</value>
@@ -4026,44 +3972,29 @@
   <data name="GraphiteSearchClear" xml:space="preserve">
     <value>Aramayı temizle</value>
   </data>
-  <data name="GraphiteQuickTaskbar" xml:space="preserve">
-    <value>görev çubuğu</value>
-  </data>
-  <data name="GraphiteQuickAutoHide" xml:space="preserve">
-    <value>gizle</value>
-  </data>
-  <data name="GraphiteQuickWeather" xml:space="preserve">
-    <value>hava</value>
-  </data>
   <data name="GraphitePreviewNote" xml:space="preserve">
     <value>Önizleme · {0}</value>
   </data>
   <data name="GraphitePreviewHovered" xml:space="preserve">
-    <value>Üzerine geldin</value>
+    <value>Önizleme</value>
   </data>
   <data name="GraphitePreviewSelected" xml:space="preserve">
     <value>Seçili</value>
   </data>
-  <data name="GraphitePreviewWin10" xml:space="preserve">
-    <value>Windows 10 düz</value>
+  <data name="LanguageTurkish" xml:space="preserve">
+    <value>Türkçe</value>
   </data>
-  <data name="GraphitePreviewWin11" xml:space="preserve">
-    <value>Windows 11 derinlik</value>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>English</value>
   </data>
-  <data name="GraphiteTilesOn" xml:space="preserve">
-    <value>Karolu</value>
+  <data name="TopicExpanded" xml:space="preserve">
+    <value>Açık</value>
   </data>
-  <data name="GraphiteTilesOff" xml:space="preserve">
-    <value>Tek ada</value>
+  <data name="TopicCollapsed" xml:space="preserve">
+    <value>Kapalı</value>
   </data>
-  <data name="GraphiteMemorySummary" xml:space="preserve">
-    <value>Boşta işlemci %0</value>
-  </data>
-  <data name="GraphiteAccentDesc" xml:space="preserve">
-    <value>Üzerine gelerek önizle · Windows vurgusu seçeneği desteklenir</value>
-  </data>
-  <data name="GraphiteMotionSpeedDesc" xml:space="preserve">
-    <value>Yaylar ≤600 ms · Windows "animasyonları azalt" ayarına uyulur</value>
+  <data name="MouseAndCorners" xml:space="preserve">
+    <value>Fare ve etkin köşeler</value>
   </data>
 </root>
 

@@ -14,7 +14,7 @@ namespace Koy.UiSnapshots;
 /// <summary>
 /// Koy'un pencerelerini ekrana çıkarmadan PNG'ye çevirir. Hiçbir Win32 kancası, AppBar ya da görev çubuğu
 /// servisi başlatılmaz; pencereler gösterilmez, yalnız ölçülüp çizilir.
-/// Kullanım: Koy.UiSnapshots --out &lt;klasör&gt; --prefix once|sonra [--theme dark|light|both] [--scene all|uninstall|centik|muzik-sarma|centik-erisim|geri-al|ekran-karti|dock|dockbar|jumplist|startmenu|eklentiler|efektler]
+/// Kullanım: Koy.UiSnapshots --out &lt;klasör&gt; --prefix once|sonra [--theme dark|light|both] [--scene all|uninstall|centik|muzik-sarma|muzik-renk|muzik-kaynak|muzik-akis|muzik-duraklat|centik-erisim|geri-al|ekran-karti|dock|dockbar|jumplist|startmenu|eklentiler|efektler]
 /// <c>--scene jumplist</c>: dock sağ tık menüsünün bölümlü atlama listesi hâli (sentetik veri).
 /// <c>--scene startmenu</c>: Başlat düğmesinin sağ tık menüsü (Win+X karşılığı), alt menü açık hâliyle.
 /// <c>--scene eklentiler</c>: Eklentiler sayfası (depodaki store/ klasöründen sahte ağla; kurulum, uygulama ve hata durumları).
@@ -27,7 +27,7 @@ namespace Koy.UiSnapshots;
 /// <c>--lang en|tr</c>: arayüz dili (çentik sahneleri; verilmezse makinenin dili). İngilizce README ve site görüntüleri için.
 /// <c>--transparent</c>: gri zemin çizilmez (siteye doğrudan konacak görüntüler). <c>--scale 2</c>: çözünürlük çarpanı (varsayılan 1,5).
 /// </summary>
-public static class Program
+public static partial class Program
 {
     private static double Scale = 1.5;
 
@@ -113,6 +113,14 @@ public static class Program
                 RenderCentik(outDir, prefix, theme);
             else if (scene == "grafit")
                 RenderGraphite(outDir, prefix, theme);
+            else if (scene == "muzik-duraklat")
+                MeasureMusicFlow(Path.Combine(outDir, $"{prefix}-{theme}-muzik-duraklat.json"), checkPause: true);
+            else if (scene == "muzik-akis")
+                MeasureMusicFlow(Path.Combine(outDir, $"{prefix}-{theme}-muzik-akis.json"));
+            else if (scene == "muzik-renk")
+                RenderMusicColors(n => Path.Combine(outDir, $"{prefix}-{theme}-muzik-renk-{n}.png"));
+            else if (scene == "muzik-kaynak")
+                MeasureMusicResources(Path.Combine(outDir, $"{prefix}-{theme}-muzik-kaynak.json"));
             else if (scene == "muzik-sarma")
                 RenderScrubScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
             else if (scene is "ekran-karti" or "screenshot-card")
@@ -426,11 +434,9 @@ public static class Program
             if (win.FindName("ContentScrollViewer") is System.Windows.Controls.ScrollViewer sv)
                 sv.VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Disabled;
             ((FrameworkElement)win.Content).Measure(new Size(880, double.PositiveInfinity));
-            for (var sub = 0; sub < 3; sub++)
+            for (var sub = 0; sub < 4; sub++)
             {
-                kvm.SelectPage(1);
-                win.Graphite.RevealSubTabs(1);
-                kvm.NotchSubTabIndex = sub;
+                ShowSettingsTopic(win, 1, sub);
                 RenderElement((FrameworkElement)win.Content, 880, 1500, Name($"ayar-centik-{sub}"));
             }
         }
@@ -1232,8 +1238,18 @@ public static class Program
         set.Vm.Dispose();
     }
 
+    private static void ShowSettingsTopic(KoyWindow win, int page, int sub)
+    {
+        // Konular artık bağımsız açılır. Önceki görüntünün konusu açık kalmasın.
+        foreach (var topic in win.Graphite.Expanders.Where(e => e.IsExpanded))
+            topic.Collapse(animate: false);
+        win.ViewModel.SelectPage(page);
+        win.ViewModel.SelectSubTab(page, sub);
+        win.Graphite.RevealSubTabs(page);
+    }
+
     /// <summary>
-    /// Ayar sayfalarının tam boy görüntüleri: Dock (kapsül ve tam genişlik, üç alt sekme) ve Çentik (üç alt sekme). Ayarlar geçici dosyada;
+    /// Ayar sayfalarının tam boy görüntüleri: Dock (kapsül ve tam genişlik, üç konu) ve Çentik (dört ana konu). Ayarlar geçici dosyada;
     /// sayfa kaydırması kapalı, pencere içeriğe göre uzar. Dosya adı: ayar-{sayfa}-{durum}-{alt sekme}. <c>--scene ayar</c>.
     /// </summary>
     private static void RenderSettingsPages(string outDir, string prefix, string theme)
@@ -1262,20 +1278,15 @@ public static class Program
 
                 for (var sub = 0; sub < 3; sub++)
                 {
-                    vm.SelectPage(2);
-                    // Alt sekmeler kapalı "Gelişmiş" bölümünde: bütün satırlar görünsün diye açılır.
-                    win.Graphite.RevealSubTabs(2);
-                    vm.DockSubTabIndex = sub;
+                    ShowSettingsTopic(win, 2, sub);
                     RenderElement((FrameworkElement)win.Content, 880, 1500, Path.Combine(outDir, $"{prefix}-{theme}-ayar-dock-{label}-{sub}.png"));
                 }
 
                 if (style == DockStyleMode.FloatingCapsule)
                 {
-                    for (var sub = 0; sub < 3; sub++)
+                    for (var sub = 0; sub < 4; sub++)
                     {
-                        vm.SelectPage(1);
-                        win.Graphite.RevealSubTabs(1);
-                        vm.NotchSubTabIndex = sub;
+                        ShowSettingsTopic(win, 1, sub);
                         RenderElement((FrameworkElement)win.Content, 880, 1500, Path.Combine(outDir, $"{prefix}-{theme}-ayar-centik-{sub}.png"));
                     }
                 }

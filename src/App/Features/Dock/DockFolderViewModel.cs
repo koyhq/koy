@@ -102,6 +102,17 @@ public sealed partial class DockFolderViewModel : DockEntryViewModel
         IsEditingTitle = false;
     }
 
+    internal void CommitName(string draft)
+    {
+        var name = draft.Trim();
+        if (name.Length == 0 || name == Folder.Name)
+            return;
+
+        OwnerViewModel?.RenameFolder(this, name);
+        Folder = Folder with { Name = name };
+        Title = name;
+    }
+
     public void StartRename()
     {
         IsFolderPanelOpen = true;

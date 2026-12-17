@@ -101,10 +101,19 @@ internal static class DockGraphiteSnapshots
         return vm;
     }
 
+    internal static void RenderPress(string outDir, string prefix, string theme, Action<FrameworkElement, double, double, string> renderElement)
+    {
+        foreach (var (fullWidth, layout) in new[] { (true, "tam-genislik"), (false, "kapsul") })
+        {
+            Shoot(outDir, prefix, theme, $"dockbar-{layout}-basili", renderElement, fullWidth, tiles: true, pressFolder: false);
+            Shoot(outDir, prefix, theme, $"dockbar-{layout}-klasor-basili", renderElement, fullWidth, tiles: true, pressFolder: true);
+        }
+    }
+
     private static void Shoot(
         string outDir, string prefix, string theme, string name, Action<FrameworkElement, double, double, string> renderElement,
         bool fullWidth, bool tiles, bool music = false, int hoverIndex = -1, int bounceIndex = -1, int activateIndex = -1,
-        DockProximityMode proximity = DockProximityMode.AlwaysFloating)
+        DockProximityMode proximity = DockProximityMode.AlwaysFloating, bool? pressFolder = null)
     {
         var vm = CreateViewModel(fullWidth, tiles, music, proximity: proximity);
         FrameworkElement view = fullWidth ? new DockGraphiteBar() : new DockGraphiteIsland { HorizontalAlignment = HorizontalAlignment.Center };
@@ -128,6 +137,9 @@ internal static class DockGraphiteSnapshots
         var overlay = new Canvas { IsHitTestVisible = false };
         host.Children.Add(overlay);
         Layout(host, width, height);
+
+        if (pressFolder is bool folder)
+            DockPressCheck.Run(vm, folder ? vm.Items.OfType<DockFolderViewModel>().First() : vm.Items[1]);
 
         var list = FindList(view);
         FrameworkElement? Container(int index) =>

@@ -97,7 +97,7 @@
         </Border>
 
         <!-- HAVA DURUMU: konum yoksa çentikte hava durumu hiç gösterilmez -->
-        <TextBlock Text="{Binding [WeatherHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="WeatherHeader" Text="{Binding [WeatherHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
         <Border Style="{StaticResource SettingRowStyle}">
             <Grid>
@@ -186,7 +186,7 @@
         </Border>
 
         <!-- TAKVİM HESAPLARI -->
-        <TextBlock Text="{Binding [CalAccountsHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="CalAccountsHeader" Text="{Binding [CalAccountsHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
         <Border Style="{StaticResource SettingRowStyle}">
             <StackPanel>
@@ -284,7 +284,7 @@
         </Border>
 
         <!-- POMODORO -->
-        <TextBlock Text="{Binding [PomodoroHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="PomodoroHeader" Text="{Binding [PomodoroHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
         <Border Style="{StaticResource SettingRowStyle}">
             <Grid>
@@ -347,7 +347,7 @@
         </Border>
 
         <!-- SEKME ÇUBUĞU: biçim, sıra; ardından ana sayfa kartları -->
-        <TextBlock Text="{Binding [NotchTabBarHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="NotchTabBarHeader" Text="{Binding [NotchTabBarHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
         <Border Style="{StaticResource SettingRowStyle}" MinHeight="44">
             <Grid>
@@ -397,7 +397,7 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <TextBlock Text="{Binding [HomeCardSectionTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
+        <TextBlock x:Name="HomeCardSectionTitle" Text="{Binding [HomeCardSectionTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
         <TextBlock Text="{Binding [HomeCardSectionDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" Margin="0,0,0,8" />
         <ItemsControl ItemsSource="{Binding HomeCardOrder}" Focusable="False">
             <ItemsControl.ItemTemplate>

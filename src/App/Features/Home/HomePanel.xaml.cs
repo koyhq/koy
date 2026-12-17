@@ -186,7 +186,6 @@ public partial class HomePanel : UserControl
     private void PlaceScrubVisuals(FrameworkElement bar, MusicViewModel music)
     {
         var x = music.Progress * bar.ActualWidth;
-        ScrubThumbShift.X = Math.Clamp(x - ScrubThumb.Width / 2, 0, Math.Max(0, bar.ActualWidth - ScrubThumb.Width));
         ScrubBalloon.UpdateLayout();
         var w = ScrubBalloon.ActualWidth;
         ScrubBalloonShift.X = Math.Clamp(x - w / 2, 0, Math.Max(0, bar.ActualWidth - w));

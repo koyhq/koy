@@ -44,4 +44,43 @@ public class DockPressTests
         Assert.Equal(1.2 * DockPress.PressedScale, combined, 6);
         Assert.Equal(1.2, hover);
     }
+
+    [Theory]
+    [InlineData(30)]
+    [InlineData(60)]
+    [InlineData(144)]
+    public void Tap_between_frames_still_gives_feedback_and_settles(int fps)
+    {
+        var spring = DockPress.CreateSpring();
+        DockPress.SetPressed(spring, true, true);
+        DockPress.SetPressed(spring, false, true);
+        Assert.True(spring.Step(1.0 / fps));
+        Assert.InRange(DockPress.Opacity(spring.Value), 0.90, 0.98);
+        for (var frame = 1; frame < fps / 4; frame++)
+            spring.Step(1.0 / fps);
+
+        Assert.True(spring.IsAtRest);
+        Assert.Equal(0, spring.Value);
+    }
+
+    [Fact]
+    public void Repeated_presses_stay_bounded_and_reduced_motion_cancels_momentum()
+    {
+        var spring = DockPress.CreateSpring();
+        for (var i = 0; i < 80; i++)
+        {
+            DockPress.SetPressed(spring, true, true);
+            spring.Step(1.0 / 60);
+            Assert.InRange(spring.Value, 0.25, 1.02);
+            DockPress.SetPressed(spring, false, true);
+            spring.Step(1.0 / 60);
+        }
+
+        DockPress.SetPressed(spring, true, false);
+        Assert.True(spring.IsAtRest);
+        Assert.Equal(1, spring.Value);
+        DockPress.SetPressed(spring, false, false);
+        Assert.True(spring.IsAtRest);
+        Assert.Equal(0, spring.Value);
+    }
 }
