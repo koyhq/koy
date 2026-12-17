@@ -14,7 +14,7 @@ namespace Koy.UiSnapshots;
 /// <summary>
 /// Koy'un pencerelerini ekrana çıkarmadan PNG'ye çevirir. Hiçbir Win32 kancası, AppBar ya da görev çubuğu
 /// servisi başlatılmaz; pencereler gösterilmez, yalnız ölçülüp çizilir.
-/// Kullanım: Koy.UiSnapshots --out &lt;klasör&gt; --prefix once|sonra [--theme dark|light|both] [--scene all|uninstall|centik|muzik-sarma|centik-erisim|geri-al|ekran-karti|dock|dockbar|jumplist|startmenu|eklentiler|efektler]
+/// Kullanım: Koy.UiSnapshots --out &lt;klasör&gt; --prefix once|sonra [--theme dark|light|both] [--scene all|uninstall|centik|muzik-sarma|muzik-renk|muzik-kaynak|muzik-akis|muzik-duraklat|centik-erisim|geri-al|ekran-karti|dock|dockbar|jumplist|startmenu|eklentiler|efektler]
 /// <c>--scene jumplist</c>: dock sağ tık menüsünün bölümlü atlama listesi hâli (sentetik veri).
 /// <c>--scene startmenu</c>: Başlat düğmesinin sağ tık menüsü (Win+X karşılığı), alt menü açık hâliyle.
 /// <c>--scene eklentiler</c>: Eklentiler sayfası (depodaki store/ klasöründen sahte ağla; kurulum, uygulama ve hata durumları).
@@ -27,7 +27,7 @@ namespace Koy.UiSnapshots;
 /// <c>--lang en|tr</c>: arayüz dili (çentik sahneleri; verilmezse makinenin dili). İngilizce README ve site görüntüleri için.
 /// <c>--transparent</c>: gri zemin çizilmez (siteye doğrudan konacak görüntüler). <c>--scale 2</c>: çözünürlük çarpanı (varsayılan 1,5).
 /// </summary>
-public static class Program
+public static partial class Program
 {
     private static double Scale = 1.5;
 
@@ -113,6 +113,14 @@ public static class Program
                 RenderCentik(outDir, prefix, theme);
             else if (scene == "grafit")
                 RenderGraphite(outDir, prefix, theme);
+            else if (scene == "muzik-duraklat")
+                MeasureMusicFlow(Path.Combine(outDir, $"{prefix}-{theme}-muzik-duraklat.json"), checkPause: true);
+            else if (scene == "muzik-akis")
+                MeasureMusicFlow(Path.Combine(outDir, $"{prefix}-{theme}-muzik-akis.json"));
+            else if (scene == "muzik-renk")
+                RenderMusicColors(n => Path.Combine(outDir, $"{prefix}-{theme}-muzik-renk-{n}.png"));
+            else if (scene == "muzik-kaynak")
+                MeasureMusicResources(Path.Combine(outDir, $"{prefix}-{theme}-muzik-kaynak.json"));
             else if (scene == "muzik-sarma")
                 RenderScrubScenes(n => Path.Combine(outDir, $"{prefix}-{theme}-{n}.png"));
             else if (scene is "ekran-karti" or "screenshot-card")
