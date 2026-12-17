@@ -40,12 +40,21 @@
         </DataTrigger>
       </Style.Triggers>
     </Style>
-    <!-- Müzik sayfasındaki ayna dalga (#182): her zaman kapak renginde; kapak paleti yoksa tema rengi. -->
-    <Style x:Key="MusicMirrorWave" TargetType="music:SpectrumBars">
-      <Setter Property="Fill" Value="{Binding Music.MirrorWaveBrush}" />
+    <!-- Sözler açıkken ses yakalama durur. Süre, durağan dalga üzerinden yine değiştirilebilir. -->
+    <Style x:Key="AkintiTimeline" TargetType="music:AkintiWave">
+      <Setter Property="Fill" Value="{Binding Music.TrackAccent}" />
+      <Setter Property="ShowSpectrum" Value="{Binding Music.ShowSpectrum}" />
+      <Setter Property="Progress" Value="{Binding Music.Progress, Mode=OneWay}" />
       <Style.Triggers>
-        <DataTrigger Binding="{Binding Music.MirrorWaveBrush}" Value="{x:Null}">
-          <Setter Property="Fill" Value="{DynamicResource KoyNotchMusicSpectrum}" />
+        <DataTrigger Binding="{Binding Music.TrackAccent}" Value="{x:Null}">
+          <Setter Property="Fill" Value="{DynamicResource KoyNotchText}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Music.Lyrics.IsShown}" Value="True">
+          <Setter Property="ShowSpectrum" Value="False" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Music.IsLive}" Value="True">
+          <Setter Property="Progress" Value="1" />
+          <Setter Property="ShowPlayhead" Value="False" />
         </DataTrigger>
       </Style.Triggers>
     </Style>
@@ -169,20 +178,34 @@
 
   <Grid>
     <!-- ============================== MÜZİK YÜZÜ ============================== -->
-    <notch:NotchTile x:Name="MusicFace" CornerRadius="20" Padding="18" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1"
+    <notch:NotchTile x:Name="MusicFace" CornerRadius="20" Padding="21,15,21,17" BorderBrush="{DynamicResource KoyNotchCardBorder}" BorderThickness="1"
             MouseLeftButtonDown="MusicCard_MouseLeftButtonDown" RenderOptions.BitmapScalingMode="Linear"
-            Background="{DynamicResource KoyNotchMusicCard}"
             Visibility="{Binding IsMusicPage, Converter={StaticResource BoolToVis}}">
-      <!-- 0.3 Grafit: kabarık karo (#1C1B1E); kapak rengi aşağıdaki durgun sızıntıyla gelir. -->
-
+      <notch:NotchTile.Style>
+        <Style TargetType="notch:NotchTile">
+          <Setter Property="Background" Value="{DynamicResource KoyNotchMusicCard}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Music.HasTint}" Value="True">
+              <Setter Property="Background" Value="{Binding Music.CardBrush}" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </notch:NotchTile.Style>
       <Grid>
-        <!-- 0.3 Grafit: kapak rengi karoya durgun radyal gradyanla sızar (kapağın olduğu soldan). Windows 10'da düz karo. -->
-        <Border Margin="-18" CornerRadius="20" IsHitTestVisible="False" Background="{Binding Music.CoverLeakBrush}"
+        <!-- Albüm kapağı: küçük görüntünün üzerinde kapak tonu ve okunurluk perdesi. -->
+        <Border x:Name="MusicArtwork" Margin="-21,-15,-21,-17" CornerRadius="20" IsHitTestVisible="False"
+                Background="{Binding Music.BackdropBrush}" Visibility="{Binding Music.HasBackdrop, Converter={StaticResource BoolToVis}}">
+          <Border CornerRadius="20" Background="{Binding Music.TintOverlayBrush}">
+            <Border CornerRadius="20" Background="#A6000000" />
+          </Border>
+        </Border>
+        <!-- Grafit ışığı yalnız renkli karoda görünür. Düz kart nötr kalır. -->
+        <Border Margin="-21,-15,-21,-17" CornerRadius="20" IsHitTestVisible="False" Background="{Binding Music.CoverLeakBrush}"
                 Visibility="{Binding (notch:NotchLook.Depth), RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVis}}" />
 
         <!-- Canlı arka plan (issue #67): kapalıyken (varsayılan) hiçbir şey çizilmez; koyu perde yazıyı korur. -->
         <!-- Kart kapaktan boyanıyorsa (akan kapak rengi varken) kartta canlı arka plan oynamaz: kare de tutulmaz. -->
-        <livebg:LiveBackgroundHost Margin="-18" CornerRadius="20"
+        <livebg:LiveBackgroundHost Margin="-21,-15,-21,-17" CornerRadius="20"
                                    Selection="{Binding LiveBackground.Selection}"
                                    ScrimOpacity="{Binding LiveBackground.ScrimOpacity}">
           <livebg:LiveBackgroundHost.Style>
@@ -216,153 +239,129 @@
 
         <!-- Oynatıcı -->
         <Grid Visibility="{Binding Music.HasTrack, Converter={StaticResource BoolToVis}}">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto" />
-            <ColumnDefinition Width="*" />
-          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="110" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="52" />
+          </Grid.RowDefinitions>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="110" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-          <!-- Kapak ya da plak (#182): plak düğmesi ikisi arasında geçer; ton kolu çerçevenin dışına taşar, bu yüzden ayrı. -->
-          <Grid VerticalAlignment="Center">
-          <Border x:Name="CoverFrame" Width="200" Height="200" CornerRadius="20" ClipToBounds="True" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"
-                  Visibility="{Binding Music.IsCoverMode, Converter={StaticResource BoolToVis}}">
-            <Grid>
-              <Grid.Clip>
-                <RectangleGeometry Rect="0,0,200,200" RadiusX="20" RadiusY="20" />
-              </Grid.Clip>
-              <!-- Parça değişimi (issue #182): giden kapak ve gelen kapak; yalnız geçiş sürerken hareket eder
-                   (TrackTransitionPresenter). Giden kapak geçiş dışında boştur, eski resmi tutmaz. -->
-              <!-- Her kapağın kendi yuvarlak kırpması var: kırpma dönüşümle birlikte kayar, kenar düz kesilmez. -->
-              <Rectangle x:Name="OutgoingCover" Visibility="Collapsed" IsHitTestVisible="False" RadiusX="20" RadiusY="20"
-                         RenderTransformOrigin="0.5,0.5" RenderOptions.BitmapScalingMode="HighQuality" />
-              <ContentPresenter x:Name="IncomingCover" Content="{Binding}" ContentTemplate="{StaticResource CoverArt}"
-                                RenderTransformOrigin="0.5,0.5">
-                <ContentPresenter.Clip>
-                  <RectangleGeometry Rect="0,0,200,200" RadiusX="20" RadiusY="20" />
-                </ContentPresenter.Clip>
-              </ContentPresenter>
+            <!-- Kapak ya da plak (#182): plak düğmesi ikisi arasında geçer; ton kolu çerçevenin dışına taşar, bu yüzden ayrı. -->
+            <Grid VerticalAlignment="Center">
+              <Border x:Name="CoverFrame" Width="110" Height="110" CornerRadius="15" ClipToBounds="True" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5"
+                      Visibility="{Binding Music.IsCoverMode, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                  <Grid.Clip>
+                    <RectangleGeometry Rect="0,0,110,110" RadiusX="15" RadiusY="15" />
+                  </Grid.Clip>
+                  <!-- Parça değişimi (issue #182): giden kapak ve gelen kapak; yalnız geçiş sürerken hareket eder
+                       (TrackTransitionPresenter). Giden kapak geçiş dışında boştur, eski resmi tutmaz. -->
+                  <!-- Her kapağın kendi yuvarlak kırpması var: kırpma dönüşümle birlikte kayar, kenar düz kesilmez. -->
+                  <Rectangle x:Name="OutgoingCover" Visibility="Collapsed" IsHitTestVisible="False" RadiusX="15" RadiusY="15"
+                             RenderTransformOrigin="0.5,0.5" RenderOptions.BitmapScalingMode="HighQuality" />
+                  <ContentPresenter x:Name="IncomingCover" Content="{Binding}" ContentTemplate="{StaticResource CoverArt}"
+                                    RenderTransformOrigin="0.5,0.5">
+                    <ContentPresenter.Clip>
+                      <RectangleGeometry Rect="0,0,110,110" RadiusX="15" RadiusY="15" />
+                    </ContentPresenter.Clip>
+                  </ContentPresenter>
+                </Grid>
+              </Border>
+              <Viewbox x:Name="VinylFrame" Width="110" Height="110" Visibility="{Binding Music.IsVinyl, Converter={StaticResource BoolToVis}}">
+                <music:VinylView Cover="{Binding Music.Thumbnail}" IsPlaying="{Binding Music.IsPlaying}" />
+              </Viewbox>
             </Grid>
-          </Border>
-          <music:VinylView x:Name="VinylFrame" Cover="{Binding Music.Thumbnail}" IsPlaying="{Binding Music.IsPlaying}"
-                           Visibility="{Binding Music.IsVinyl, Converter={StaticResource BoolToVis}}" />
+
+            <Grid Grid.Column="1" Margin="18,0,0,0">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+              </Grid.RowDefinitions>
+              <Grid x:Name="TitleRow" Grid.RowSpan="2" VerticalAlignment="Center">
+                <StackPanel x:Name="TrackTitleBlock">
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Music.Lyrics.IsShown}" Value="True">
+                          <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
+                  <Border HorizontalAlignment="Left" CornerRadius="9" Background="#EF4444" Padding="7,2" Margin="0,0,0,6"
+                          Visibility="{Binding Music.IsLive, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                      <Ellipse Width="5" Height="5" Fill="White" VerticalAlignment="Center" Margin="0,0,5,0" />
+                      <TextBlock Text="{Binding [MusicLive], Source={x:Static res:Loc.Instance}}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
+                    </StackPanel>
+                  </Border>
+                  <TextBlock Text="{Binding Music.Title}" ToolTip="{Binding Music.Title}" FontFamily="{DynamicResource KoyNotchDisplayFont}"
+                             FontSize="26" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" LineHeight="33" LineStackingStrategy="BlockLineHeight" />
+                  <TextBlock Text="{Binding Music.Artist}" ToolTip="{Binding Music.Artist}" FontSize="15" Style="{StaticResource MusicArtistText}"
+                             Margin="0,2,0,0" LineHeight="22" LineStackingStrategy="BlockLineHeight" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Music.SourceAppId}" ToolTip="{Binding Music.SourceAppId}" FontSize="12" Style="{StaticResource MusicSubText}"
+                             Margin="0,2,0,0" LineHeight="18" LineStackingStrategy="BlockLineHeight" Opacity="0.81" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="{Binding Music.CollapsedLabel}" FontSize="12" Style="{StaticResource MusicSubText}"
+                         TextTrimming="CharacterEllipsis" Visibility="{Binding Music.Lyrics.IsShown, Converter={StaticResource BoolToVis}}" />
+              <music:LyricsView x:Name="MusicLyrics" Grid.Row="1" FontSize="18" Margin="0,4,0,0" DataContext="{Binding Music.Lyrics}"
+                                Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}" />
+            </Grid>
           </Grid>
 
-          <Grid Grid.Column="1" Margin="20,0,0,0">
+          <!-- Dalga ve sarma alanı aynı genişlikte. Canlıda süre ve oynatma imleci yok. -->
+          <Grid Grid.Row="1" Margin="2,4,2,12">
             <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
+              <RowDefinition Height="16" />
             </Grid.RowDefinitions>
-
-            <!-- Başlık satırı: canlıysa rozet, başlık (iki satıra kadar), sanatçı ve uygulama; sağ üstte sözler düğmesi -->
-            <Grid x:Name="TitleRow" Grid.Row="0">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <StackPanel x:Name="TrackTitleBlock">
-                <StackPanel.Style>
-                  <Style TargetType="StackPanel">
-                    <Style.Triggers>
-                      <DataTrigger Binding="{Binding Music.Lyrics.IsShown}" Value="True">
-                        <Setter Property="Visibility" Value="Collapsed" />
-                      </DataTrigger>
-                    </Style.Triggers>
-                  </Style>
-                </StackPanel.Style>
-                <Border HorizontalAlignment="Left" CornerRadius="9" Background="#EF4444" Padding="7,2" Margin="0,0,0,6"
-                        Visibility="{Binding Music.IsLive, Converter={StaticResource BoolToVis}}">
-                  <StackPanel Orientation="Horizontal">
-                    <Ellipse Width="5" Height="5" Fill="White" VerticalAlignment="Center" Margin="0,0,5,0" />
-                    <TextBlock Text="{Binding [MusicLive], Source={x:Static res:Loc.Instance}}" FontSize="10.5" FontWeight="Bold" Foreground="White" />
-                  </StackPanel>
-                </Border>
-                <TextBlock Text="{Binding Music.Title}" FontFamily="{DynamicResource KoyNotchDisplayFont}" FontSize="20" FontWeight="SemiBold"
-                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="52" LineHeight="25" LineStackingStrategy="BlockLineHeight" />
-                <TextBlock Text="{Binding Music.Artist}" FontSize="12.5" Style="{StaticResource MusicArtistText}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
-                <TextBlock Text="{Binding Music.SourceAppId}" FontSize="11" Style="{StaticResource MusicSubText}" Opacity="0.7" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
-              </StackPanel>
-              <!-- Sözler açıkken (#182): büyük başlık yerine tek satır "Şarkı · Sanatçı"; sözlere yer kalır. -->
-              <TextBlock Grid.ColumnSpan="2" Text="{Binding Music.CollapsedLabel}" FontSize="12" Style="{StaticResource MusicSubText}"
-                         TextTrimming="CharacterEllipsis" Visibility="{Binding Music.Lyrics.IsShown, Converter={StaticResource BoolToVis}}" />
+            <Grid x:Name="ScrubHit" Background="Transparent" Cursor="Hand" Focusable="True"
+                  IsEnabled="{Binding Music.IsLive, Converter={x:Static local:NotConverter.Instance}}"
+                  FocusVisualStyle="{DynamicResource NotchFocusVisual}"
+                  MouseLeftButtonDown="ProgressBar_MouseLeftButtonDown" MouseMove="ProgressBar_MouseMove"
+                  MouseLeftButtonUp="ProgressBar_MouseLeftButtonUp" LostMouseCapture="ProgressBar_LostMouseCapture"
+                  PreviewKeyDown="ProgressBar_PreviewKeyDown"
+                  AutomationProperties.Name="{Binding [MusicProgress], Source={x:Static res:Loc.Instance}}"
+                  AutomationProperties.ItemStatus="{Binding Music.PositionText}">
+              <music:AkintiWave x:Name="MusicWave" Player="{Binding Music}" Style="{StaticResource AkintiTimeline}" IsHitTestVisible="False"
+                                Feed="{Binding Music.Spectrum}" IsPlaying="{Binding Music.IsWavePlaying}" />
+              <Border x:Name="ScrubBalloon" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,-22,0,0" Padding="7,3" CornerRadius="7"
+                      Background="{DynamicResource KoyNotchText}" IsHitTestVisible="False" Panel.ZIndex="2"
+                      Visibility="{Binding Music.IsScrubbing, Converter={StaticResource BoolToVis}}">
+                <Border.RenderTransform>
+                  <TranslateTransform x:Name="ScrubBalloonShift" />
+                </Border.RenderTransform>
+                <TextBlock Text="{Binding Music.ScrubText}" FontSize="11" FontWeight="SemiBold" Foreground="#FF111111" />
+              </Border>
             </Grid>
-
-            <!-- Orta: sözler açıksa sözler, değilse ses çubukları (çalan sesten; yakalama yalnız bu yüz görünürken) -->
-            <music:SpectrumBars x:Name="MusicWave" Grid.Row="1" Height="56" Mirror="True" Gap="3" Margin="0,8"
-                                VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                                Feed="{Binding Music.Spectrum}" Style="{StaticResource MusicMirrorWave}" IsHitTestVisible="False">
-              <music:SpectrumBars.Visibility>
-                <MultiBinding Converter="{x:Static local:AllTrueToVisibility.Instance}">
-                  <Binding Path="Music.ShowSpectrum" />
-                  <Binding Path="Music.Lyrics.IsShown" Converter="{x:Static local:NotConverter.Instance}" />
-                </MultiBinding>
-              </music:SpectrumBars.Visibility>
-            </music:SpectrumBars>
-            <music:LyricsView x:Name="MusicLyrics" Grid.Row="1" FontSize="19" Margin="0,4,0,6" DataContext="{Binding Music.Lyrics}"
-                              Visibility="{Binding IsShown, Converter={StaticResource BoolToVis}}" />
-
-            <!-- İlerleme: tam genişlik ince çubuk, süreler altında. Canlı yayında yok. -->
-            <StackPanel x:Name="ProgressRow" Grid.Row="2" Margin="0,0,0,6">
-              <StackPanel.Style>
-                <Style TargetType="StackPanel">
+            <Grid x:Name="ProgressRow" Grid.Row="1">
+              <Grid.Style>
+                <Style TargetType="Grid">
                   <Style.Triggers>
                     <DataTrigger Binding="{Binding Music.IsLive}" Value="True">
                       <Setter Property="Visibility" Value="Collapsed" />
                     </DataTrigger>
                   </Style.Triggers>
                 </Style>
-              </StackPanel.Style>
-              <!-- Tıklama alanı 16 px (görünür çubuk 4 px kalır): 4 px'lik hedefe isabet etmek zordu. Basınca fare yakalanır,
-                   sürüklerken dolu kısım, nokta ve süre balonu parmağı izler; bırakınca tek seek (MusicViewModel.EndScrub). -->
-              <Grid x:Name="ScrubHit" Height="16" Margin="0,-6" Background="Transparent" Cursor="Hand" Focusable="True"
-                    MouseLeftButtonDown="ProgressBar_MouseLeftButtonDown" MouseMove="ProgressBar_MouseMove"
-                    MouseLeftButtonUp="ProgressBar_MouseLeftButtonUp" LostMouseCapture="ProgressBar_LostMouseCapture"
-                    PreviewKeyDown="ProgressBar_PreviewKeyDown"
-                    AutomationProperties.Name="{Binding [MusicProgress], Source={x:Static res:Loc.Instance}}">
-                <ProgressBar Minimum="0" Maximum="1" Value="{Binding Music.Progress, Mode=OneWay}" Height="4" VerticalAlignment="Center"
-                             Background="#2EFFFFFF" Foreground="{DynamicResource KoyNotchText}" BorderThickness="0" IsHitTestVisible="False">
-                  <ProgressBar.Style>
-                    <Style TargetType="ProgressBar">
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsMouseOver, ElementName=ScrubHit}" Value="True">
-                          <Setter Property="Height" Value="6" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding Music.IsScrubbing}" Value="True">
-                          <Setter Property="Height" Value="6" />
-                        </DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </ProgressBar.Style>
-                </ProgressBar>
-                <Ellipse x:Name="ScrubThumb" Width="12" Height="12" HorizontalAlignment="Left" VerticalAlignment="Center"
-                         Fill="{DynamicResource KoyNotchText}" IsHitTestVisible="False" Visibility="{Binding Music.IsScrubbing, Converter={StaticResource BoolToVis}}">
-                  <Ellipse.RenderTransform>
-                    <TranslateTransform x:Name="ScrubThumbShift" />
-                  </Ellipse.RenderTransform>
-                </Ellipse>
-                <Border x:Name="ScrubBalloon" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,-30,0,0" Padding="7,3" CornerRadius="7"
-                        Background="{DynamicResource KoyNotchText}" IsHitTestVisible="False" Panel.ZIndex="2"
-                        Visibility="{Binding Music.IsScrubbing, Converter={StaticResource BoolToVis}}">
-                  <Border.RenderTransform>
-                    <TranslateTransform x:Name="ScrubBalloonShift" />
-                  </Border.RenderTransform>
-                  <TextBlock Text="{Binding Music.ScrubText}" FontSize="11" FontWeight="SemiBold" Foreground="#FF111111" />
-                </Border>
-              </Grid>
-              <Grid Margin="0,5,0,0">
-                <TextBlock Text="{Binding Music.PositionText}" FontSize="11" Foreground="#8CFFFFFF" />
-                <TextBlock Text="{Binding Music.DurationText}" FontSize="11" Foreground="#8CFFFFFF" HorizontalAlignment="Right" />
-              </Grid>
-            </StackPanel>
+              </Grid.Style>
+              <TextBlock x:Name="PositionLabel" Text="{Binding Music.PositionText}" FontSize="11" Foreground="{Binding Fill, ElementName=MusicWave}" />
+              <TextBlock x:Name="DurationLabel" Text="{Binding Music.DurationText}" FontSize="11" Foreground="{Binding Fill, ElementName=MusicWave}" HorizontalAlignment="Right" />
+            </Grid>
+          </Grid>
 
-            <!-- Denetimler: büyük beyaz oynat / duraklat, iki yanında önceki / sonraki (canlıda soluk) -->
-            <!-- Denetimler (#182): [Plak]  önceki  oynat  sonraki  [Sözler]. Yan sütunlar eşit: oynat ortada kalır. -->
-            <Grid x:Name="ControlsRow" Grid.Row="3">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="40" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="40" />
-              </Grid.ColumnDefinitions>
+          <Grid x:Name="ControlsRow" Grid.Row="2" Margin="2,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="40" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="52" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="40" />
+            </Grid.ColumnDefinitions>
             <!-- Plak: kapak ↔ dönen plak. Açıkken dolu zemin. -->
             <Button Grid.Column="0" Width="40" Height="40" VerticalAlignment="Center" Command="{Binding Music.ToggleVinylCommand}"
                     ToolTip="{Binding [MusicVinyl], Source={x:Static res:Loc.Instance}}"
@@ -382,16 +381,15 @@
               <Path Width="17" Height="17" Stretch="Uniform" Stroke="{DynamicResource KoyNotchText}" StrokeThickness="2"
                     Data="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6" />
             </Button>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
-              <Button Style="{StaticResource PlayerButtonStyle}" Width="40" Height="40" Command="{Binding Music.PreviousCommand}"
-                      IsEnabled="{Binding Music.IsLive, Converter={x:Static local:NotConverter.Instance}}"
-                      ToolTip="{Binding [MusicPrevious], Source={x:Static res:Loc.Instance}}"
-                      AutomationProperties.Name="{Binding [MusicPrevious], Source={x:Static res:Loc.Instance}}">
-                <Path Width="18" Height="18" Stretch="Uniform" Fill="{DynamicResource KoyNotchText}" Data="M6 5h2v14H6zM20 5v14L9 12z" />
-              </Button>
-              <!-- Gölge efekt (DropShadowEffect) değil, yumuşak geçişli bir elips: shader efekti yazılımla çizimde bile
-                   Direct3D yığınını (~140 MB, süreçten çıkmaz) yüklüyordu (ölçüm 2026-11-20). -->
-              <Grid Margin="24,0">
+            <Button Grid.Column="1" Style="{StaticResource PlayerButtonStyle}" Width="40" Height="40" Command="{Binding Music.PreviousCommand}"
+                    IsEnabled="{Binding Music.IsLive, Converter={x:Static local:NotConverter.Instance}}"
+                    ToolTip="{Binding [MusicPrevious], Source={x:Static res:Loc.Instance}}"
+                    AutomationProperties.Name="{Binding [MusicPrevious], Source={x:Static res:Loc.Instance}}">
+              <Path Width="18" Height="18" Stretch="Uniform" Fill="{DynamicResource KoyNotchText}" Data="M6 5h2v14H6zM20 5v14L9 12z" />
+            </Button>
+            <!-- Gölge efekt (DropShadowEffect) değil, yumuşak geçişli bir elips: shader efekti yazılımla çizimde bile
+                 Direct3D yığınını (~140 MB, süreçten çıkmaz) yüklüyordu (ölçüm 2026-11-20). -->
+            <Grid Grid.Column="2">
               <!-- Negatif kenar boşluğu: elips düğmenin dışına taşar ama düzende yer kaplamaz (düğme sırası kaymaz). -->
               <Ellipse Margin="-9,-6,-9,-12" IsHitTestVisible="False">
                 <Ellipse.Fill>
@@ -401,36 +399,35 @@
                   </RadialGradientBrush>
                 </Ellipse.Fill>
               </Ellipse>
-              <Button Style="{StaticResource PlayerButtonStyle}" Width="52" Height="52" Background="{DynamicResource KoyNotchText}"
+              <Button Style="{StaticResource PlayerButtonStyle}" x:Name="PlayPauseButton" Width="52" Height="52" Background="{Binding Fill, ElementName=MusicWave}"
                       Command="{Binding Music.PlayPauseCommand}"
                       ToolTip="{Binding [MusicPlayPause], Source={x:Static res:Loc.Instance}}"
                       AutomationProperties.Name="{Binding [MusicPlayPause], Source={x:Static res:Loc.Instance}}">
                 <Grid>
-                  <Path Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource KoyNotchSurface}" Data="M7 4l12 8-12 8z">
+                  <Path x:Name="PlayIcon" Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource KoyNotchSurface}" Data="M7 4l12 8-12 8z">
                     <Path.Style>
                       <Style TargetType="Path">
                         <Style.Triggers>
-                          <DataTrigger Binding="{Binding Music.IsPlaying}" Value="True">
+                          <DataTrigger Binding="{Binding Music.IsButtonPlaying}" Value="True">
                             <Setter Property="Visibility" Value="Collapsed" />
                           </DataTrigger>
                         </Style.Triggers>
                       </Style>
                     </Path.Style>
                   </Path>
-                  <Path Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource KoyNotchSurface}" Data="M7 5h4v14H7zM13 5h4v14h-4z"
-                        Visibility="{Binding Music.IsPlaying, Converter={StaticResource BoolToVis}}" />
+                  <Path x:Name="PauseIcon" Width="20" Height="20" Stretch="Uniform" Fill="{DynamicResource KoyNotchSurface}" Data="M7 5h4v14H7zM13 5h4v14h-4z"
+                        Visibility="{Binding Music.IsButtonPlaying, Converter={StaticResource BoolToVis}}" />
                 </Grid>
               </Button>
-              </Grid>
-              <Button Style="{StaticResource PlayerButtonStyle}" Width="40" Height="40" Command="{Binding Music.NextCommand}"
-                      IsEnabled="{Binding Music.IsLive, Converter={x:Static local:NotConverter.Instance}}"
-                      ToolTip="{Binding [MusicNext], Source={x:Static res:Loc.Instance}}"
-                      AutomationProperties.Name="{Binding [MusicNext], Source={x:Static res:Loc.Instance}}">
-                <Path Width="18" Height="18" Stretch="Uniform" Fill="{DynamicResource KoyNotchText}" Data="M16 5h2v14h-2zM4 5v14l11-7z" />
-              </Button>
-            </StackPanel>
+            </Grid>
+            <Button Grid.Column="3" Style="{StaticResource PlayerButtonStyle}" Width="40" Height="40" Command="{Binding Music.NextCommand}"
+                    IsEnabled="{Binding Music.IsLive, Converter={x:Static local:NotConverter.Instance}}"
+                    ToolTip="{Binding [MusicNext], Source={x:Static res:Loc.Instance}}"
+                    AutomationProperties.Name="{Binding [MusicNext], Source={x:Static res:Loc.Instance}}">
+              <Path Width="18" Height="18" Stretch="Uniform" Fill="{DynamicResource KoyNotchText}" Data="M16 5h2v14h-2zM4 5v14l11-7z" />
+            </Button>
             <!-- Sözler: varsayılan kapalı (başlık LRCLIB'e gider). Açıkken dolu zemin; söz bulunamazsa başlık ve dalga kalır. -->
-            <Button Grid.Column="2" Width="40" Height="40" VerticalAlignment="Center" Command="{Binding Music.Lyrics.ToggleEnabledCommand}"
+            <Button Grid.Column="4" Width="40" Height="40" VerticalAlignment="Center" Command="{Binding Music.Lyrics.ToggleEnabledCommand}"
                     Visibility="{Binding Music.Lyrics.CanToggle, Converter={StaticResource BoolToVis}}"
                     ToolTip="{Binding [LyricsToggle], Source={x:Static res:Loc.Instance}}"
                     AutomationProperties.Name="{Binding [LyricsSettingTitle], Source={x:Static res:Loc.Instance}}">
@@ -449,7 +446,6 @@
               <Path Width="16" Height="16" Stretch="Uniform" Stroke="{DynamicResource KoyNotchText}" StrokeThickness="2"
                     StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M4 6h16M4 12h12M4 18h8" />
             </Button>
-            </Grid>
           </Grid>
         </Grid>
       </Grid>
