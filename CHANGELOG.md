@@ -8,18 +8,18 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 ---
 
 ## [0.3.5](https://github.com/koyhq/koy/compare/v0.3.4...v0.3.5) (2026-12-17)
-
-
-### Added
-
-* **notch:** combine playback and seeking in a smooth album-colored waveform ([fe15626](https://github.com/koyhq/koy/commit/fe1562628af1d011b6c5045d159ff3ae9edeba57))
-* **settings:** simplify setup and group related controls by topic ([00e3218](https://github.com/koyhq/koy/commit/00e3218a1ef177364531b50cd0b074d4d973a903))
-* simplify settings, refine Dock folders and unify music playback controls ([f4b9fc9](https://github.com/koyhq/koy/commit/f4b9fc9871b3bf345f36066d0ebc953f4d6014f6))
-
+- **Simpler setup and settings.** Choose a layout and language in three steps. Related controls now open together, and options that depend on a disabled setting stay out of the way.
+- **One waveform for playback and seeking.** Drag along the album-colored wave to jump to a different part of the song. A single dot follows the wave as the track plays.
+- **Easier Dock folders.** Click the folder title or pencil to rename it. Press Enter to save, Esc to cancel, or click outside the folder to close it.
 
 ### Fixed
 
-* **dock:** improve folder editing, dismissal and press feedback ([f182798](https://github.com/koyhq/koy/commit/f182798cebfd02f2e076c6fa4f7f496398e1582e))
+* Folder labels stay readable in dark mode. Short clicks on Dock icons and folders now have visible feedback.
+* Play and pause icons respond to the click while the player confirms its state. Pausing holds the waveform and its position immediately.
+
+### Performance
+
+* The music card updates the dot between player notifications and reuses drawing buffers to reduce temporary allocations.
 
 ## [0.3.4](https://github.com/koyhq/koy/compare/v0.3.3...v0.3.4) (2026-12-14)
 Highlights:
