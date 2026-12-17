@@ -3,13 +3,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Media;
 using Koy.App.Resources;
 using Koy.Core.Animation;
 using Koy.Core.Appearance;
 using Koy.Core.Dock;
-using Koy.Platform.Shell;
 
 namespace Koy.App.Features.Dock.Folder;
 
@@ -64,6 +62,7 @@ public partial class FolderPanel : UserControl
         InitializeComponent();
         DataContextChanged += (_, _) => Subscribe();
         IsVisibleChanged += (_, _) => SyncPopup();
+        FolderPopup.Opened += OnPopupOpened;
         FolderPopup.Closed += OnPopupClosed;
         Unloaded += (_, _) => StopAll();
     }
@@ -73,7 +72,10 @@ public partial class FolderPanel : UserControl
     private void Subscribe()
     {
         if (_subscribed is not null)
+        {
             _subscribed.PropertyChanged -= OnViewModelPropertyChanged;
+            StopAll();
+        }
 
         _subscribed = ViewModel;
         if (_subscribed is not null)
@@ -90,7 +92,7 @@ public partial class FolderPanel : UserControl
         }
         else if (e.PropertyName == nameof(DockFolderViewModel.IsEditingTitle))
         {
-            if (ViewModel?.IsEditingTitle == true && !_isEditing)
+            if (FolderPopup.IsOpen && IsVisible && ViewModel?.IsEditingTitle == true && !_isEditing)
                 StartEdit();
             else if (ViewModel?.IsEditingTitle == false && _isEditing)
                 FinishEdit(save: false);
@@ -110,6 +112,11 @@ public partial class FolderPanel : UserControl
 
     private void Open()
     {
+        if (_closing)
+        {
+            PopupBody.IsHitTestVisible = true;
+            StartInput();
+        }
         _closing = false;
         var edge = ViewModel?.OwnerViewModel?.Edge ?? DockEdge.Bottom;
         switch (edge)
@@ -145,10 +152,8 @@ public partial class FolderPanel : UserControl
         {
             ApplyVisual(AnimationsEnabled ? 0 : 1);
             _spring.SnapTo(AnimationsEnabled ? 0 : 1);
+            PopupBody.IsHitTestVisible = true;
             FolderPopup.IsOpen = true;
-
-            Mouse.AddPreviewMouseDownOutsideCapturedElementHandler(PopupBody, OnOutsideClick);
-            Window.GetWindow(this)?.AddHandler(PreviewKeyDownEvent, new KeyEventHandler(OnGlobalKeyDown), true);
         }
 
         if (AnimationsEnabled)
@@ -173,8 +178,8 @@ public partial class FolderPanel : UserControl
         if (!FolderPopup.IsOpen || _closing)
             return;
 
-        if (_isEditing)
-            FinishEdit(save: true);
+        StopInput();
+        FinishEdit(save: true);
 
         if (!AnimationsEnabled || !IsVisible)
         {
@@ -182,6 +187,7 @@ public partial class FolderPanel : UserControl
             return;
         }
 
+        PopupBody.IsHitTestVisible = false;
         _closing = true;
         _spring.Target = 0;
         StartRendering();
@@ -191,51 +197,25 @@ public partial class FolderPanel : UserControl
     {
         _closing = false;
         StopRendering();
-        Mouse.RemovePreviewMouseDownOutsideCapturedElementHandler(PopupBody, OnOutsideClick);
-        Window.GetWindow(this)?.RemoveHandler(PreviewKeyDownEvent, new KeyEventHandler(OnGlobalKeyDown));
         FolderPopup.IsOpen = false;
     }
 
     private void StopAll()
     {
-        StopRendering();
-        _closing = false;
-        if (_isEditing)
-            FinishEdit(save: false);
+        StopInput();
+        FinishEdit(save: false);
+        FinishClose();
     }
 
     private void OnPopupClosed(object? sender, EventArgs e)
     {
-        if (ViewModel is { IsFolderPanelOpen: true } vm)
-            vm.CloseFolderPanel();
-    }
+        if (FolderPopup.IsOpen)
+            return;
 
-    private void OnOutsideClick(object sender, MouseButtonEventArgs e)
-    {
-        if (ViewModel is not null)
-        {
-            ViewModel.CloseFolderPanel();
-        }
-        else
-        {
-            Close();
-        }
-    }
-
-    private void OnGlobalKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape)
-        {
-            if (_isEditing)
-            {
-                FinishEdit(save: false);
-            }
-            else
-            {
-                ViewModel?.CloseFolderPanel();
-            }
-            e.Handled = true;
-        }
+        StopRendering();
+        StopInput();
+        FinishEdit(save: true);
+        _subscribed?.CloseFolderPanel();
     }
 
     private void StartRendering()
@@ -303,88 +283,6 @@ public partial class FolderPanel : UserControl
         }
     }
 
-    #region Başlık Düzenleme (Inline Rename)
-
-    private void OnTitleClick(object sender, MouseButtonEventArgs e)
-    {
-        StartEdit();
-        e.Handled = true;
-    }
-
-    private void OnRenameButtonClick(object sender, RoutedEventArgs e)
-    {
-        StartEdit();
-    }
-
-    private void StartEdit()
-    {
-        if (_isEditing) return;
-        _isEditing = true;
-
-        var hwnd = GetWindowHandle();
-        if (hwnd != 0)
-            WindowStyles.SetNoActivate(hwnd, false);
-
-        TitleTextBlock.Visibility = Visibility.Collapsed;
-        TitleTextBox.Visibility = Visibility.Visible;
-        TitleTextBox.Text = ViewModel?.Title ?? string.Empty;
-        TitleTextBox.Focus();
-        TitleTextBox.SelectAll();
-    }
-
-    private void OnTitleKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter)
-        {
-            FinishEdit(save: true);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape)
-        {
-            FinishEdit(save: false);
-            e.Handled = true;
-        }
-    }
-
-    private void OnTitleLostFocus(object sender, RoutedEventArgs e)
-    {
-        if (_isEditing)
-            FinishEdit(save: true);
-    }
-
-    private void FinishEdit(bool save)
-    {
-        if (!_isEditing) return;
-        _isEditing = false;
-
-        if (save && ViewModel is not null)
-        {
-            var newName = TitleTextBox.Text?.Trim();
-            if (!string.IsNullOrEmpty(newName))
-            {
-                ViewModel.OwnerViewModel?.RenameFolder(ViewModel, newName);
-            }
-        }
-
-        TitleTextBox.Visibility = Visibility.Collapsed;
-        TitleTextBlock.Visibility = Visibility.Visible;
-
-        if (ViewModel is not null)
-            ViewModel.IsEditingTitle = false;
-
-        var hwnd = GetWindowHandle();
-        if (hwnd != 0)
-            WindowStyles.SetNoActivate(hwnd, true);
-    }
-
-    private nint GetWindowHandle()
-    {
-        var win = Window.GetWindow(this);
-        return win is not null ? new WindowInteropHelper(win).Handle : nint.Zero;
-    }
-
-    #endregion
-
     #region Uygulama Tıklama ve Dışarı Sürükleme
 
     private void OnAppItemLeftDown(object sender, MouseButtonEventArgs e)
@@ -398,6 +296,7 @@ public partial class FolderPanel : UserControl
 
         if (source is FrameworkElement { DataContext: DockItemViewModel item })
         {
+            AppsItemsControl.CaptureMouse();
             _draggedItem = item;
             _appDragStart = e.GetPosition(PopupBody);
         }
@@ -421,11 +320,12 @@ public partial class FolderPanel : UserControl
             if (isOutside && ViewModel is not null)
             {
                 var item = _draggedItem;
-                _draggedItem = null;
+                EndDrag();
 
                 // Klasörden çıkar ve dock'a yerleştir
-                ViewModel.OwnerViewModel?.RemoveAppFromFolder(ViewModel.Folder.Id, item.Id, -1);
-                ViewModel.CloseFolderPanel();
+                var vm = ViewModel;
+                vm.CloseFolderPanel();
+                vm.OwnerViewModel?.RemoveAppFromFolder(vm.Folder.Id, item.Id, -1);
             }
         }
     }
@@ -435,7 +335,7 @@ public partial class FolderPanel : UserControl
         if (_draggedItem is not null)
         {
             var item = _draggedItem;
-            _draggedItem = null;
+            EndDrag();
             item.ClickCommand.Execute(null);
             ViewModel?.CloseFolderPanel();
             e.Handled = true;

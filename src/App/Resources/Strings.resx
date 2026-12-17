@@ -2430,6 +2430,9 @@
   <data name="DockFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
+  <data name="DockFolderSaveName" xml:space="preserve">
+    <value>Save name (Enter)</value>
+  </data>
   <data name="DockFolderRename" xml:space="preserve">
     <value>Rename</value>
   </data>

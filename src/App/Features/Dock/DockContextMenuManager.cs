@@ -137,7 +137,7 @@ public static class DockContextMenuManager
         return false;
     }
 
-    private static bool IsPointInsideVisual(FrameworkElement element, int screenX, int screenY)
+    internal static bool IsPointInsideVisual(FrameworkElement element, int screenX, int screenY)
     {
         if (!element.IsVisible || PresentationSource.FromVisual(element) is null)
             return false;

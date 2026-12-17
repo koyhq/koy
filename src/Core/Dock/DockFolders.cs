@@ -6,6 +6,9 @@ namespace Koy.Core.Dock;
 /// </summary>
 public static class DockFolders
 {
+    // Kapak zaten fare bırakıldığında paneli açıp kapatır. Basıldığında da kapatırsak tekrar açılır.
+    public static bool ShouldDismissPanel(bool insidePanel, bool onFolder) => !insidePanel && !onFolder;
+
     /// <summary>
     /// Sıra ve klasörler uygulamayı kısayol dosyasının adıyla tutar (<see cref="PinnedOrder.IdOf"/>); dock görünümü ise tam yol
     /// taşır (DockItem.Id). Çağıran hangisini verirse versin eşleşme dosya adıyla yapılır; aksi halde sürüklenen uygulama

@@ -1511,8 +1511,8 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
                 Items[i].SnapScale(targetScale);
         }
 
-        _isAnimating = true;
-        AnimationNeeded?.Invoke(this, EventArgs.Empty);
+        if (animate)
+            RequestAnimation();
     }
 
     // Sabitli uygulamaları sürükleyerek sıralama: görsel kayma yaylarla, bırakınca sıra Core'da kalıcı yazılır.
@@ -1732,9 +1732,10 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
         if (entry.IsPressed == pressed)
             return;
 
-        entry.SetPressed(pressed, animate: !ReduceMotion);
-        _isAnimating = true;
-        AnimationNeeded?.Invoke(this, EventArgs.Empty);
+        var animate = !ReduceMotion;
+        entry.SetPressed(pressed, animate);
+        if (animate)
+            RequestAnimation();
     }
 
     public void OnHoverEnded()
@@ -1748,8 +1749,8 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
                 Items[i].SetTargetScale(1.0);
         }
 
-        _isAnimating = true;
-        AnimationNeeded?.Invoke(this, EventArgs.Empty);
+        if (animate)
+            RequestAnimation();
     }
 
     public void UpdateSprings(double deltaSeconds)
@@ -1802,7 +1803,6 @@ public sealed partial class DockViewModel : ObservableObject, IDisposable
     {
         var folders = DockFolders.Rename(_settings.DockItems.Folders, folderVm.Folder.Id, newName);
         DockFeature.SavePinnedOrder(_settings.DockItems.PinnedOrder, folders, _settings);
-        folderVm.Title = newName;
     }
 
     public void RemoveAppFromFolder(string folderId, string itemId, int insertIndex)

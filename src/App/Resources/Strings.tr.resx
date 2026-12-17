@@ -2430,6 +2430,9 @@
   <data name="DockFolder" xml:space="preserve">
     <value>Klasör</value>
   </data>
+  <data name="DockFolderSaveName" xml:space="preserve">
+    <value>Adı kaydet (Enter)</value>
+  </data>
   <data name="DockFolderRename" xml:space="preserve">
     <value>Adını değiştir</value>
   </data>

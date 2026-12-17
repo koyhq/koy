@@ -373,16 +373,18 @@
                             </Style>
                         </Border.Style>
 
-                        <!-- Orijin ortada (ItemSize küçülünce de doğru): hover ve basma ayrı çarpan -->
+                        <!-- Basma yalnız içeriği küçültür, kenara basıldığında fare klasörden çıkmaz. -->
                         <Border.RenderTransform>
                             <TransformGroup>
                                 <ScaleTransform ScaleX="{Binding Scale}" ScaleY="{Binding Scale}"/>
-                                <ScaleTransform ScaleX="{Binding PressScale}" ScaleY="{Binding PressScale}"/>
                                 <TranslateTransform X="{Binding TranslateX}" Y="{Binding TranslateY}"/>
                             </TransformGroup>
                         </Border.RenderTransform>
 
-                        <Grid Opacity="{Binding PressOpacity}">
+                        <Grid Opacity="{Binding PressOpacity}" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform ScaleX="{Binding PressScale}" ScaleY="{Binding PressScale}"/>
+                            </Grid.RenderTransform>
                             <!-- 2x2 Mini Simge Izgarası -->
                             <ItemsControl ItemsSource="{Binding PreviewIcons}"
                                           Width="{Binding IconSize}"
