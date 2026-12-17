@@ -4,6 +4,8 @@ export function initTabs(root) {
   const panels = [...root.querySelectorAll('[role="tabpanel"]')];
   const shots = [...root.querySelectorAll('.shot')];
 
+  // Sekme seçilmeden hareketli WebP'yi indirme. Hareket azaltmada sabit kare kalır.
+  const live = root.querySelector('picture source');
   function select(tab, focus = false) {
     const key = tab.dataset.key;
     for (const t of tabs) {
@@ -12,10 +14,15 @@ export function initTabs(root) {
       t.tabIndex = on ? 0 : -1;
     }
     for (const p of panels) p.hidden = p.dataset.key !== key;
-    for (const s of shots) s.classList.toggle('is-active', s.dataset.key === key);
+    if (live) live.media = key === 'arkaplan' ? '(prefers-reduced-motion: no-preference)' : 'not all';
+    for (const s of shots) {
+      s.classList.toggle('is-active', s.dataset.key === key);
+      s.setAttribute('aria-hidden', String(s.dataset.key !== key));
+    }
     if (focus) tab.focus();
   }
 
+  select(tabs.find(t => t.getAttribute('aria-selected') === 'true') ?? tabs[0]);
   for (const t of tabs) t.addEventListener('click', () => select(t));
   root.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
     const i = tabs.indexOf(document.activeElement);
