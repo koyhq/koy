@@ -79,7 +79,7 @@ public sealed class KoyGraphiteSearchView : ScrollViewer
 
     private Button Row(GraphiteSearchHit hit, bool first)
     {
-        var title = new TextBlock { Text = hit.Title, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+        var title = new TextBlock { Text = hit.Title, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
         title.SetResourceReference(TextBlock.ForegroundProperty, "KoyTextPrimary");
         title.SetResourceReference(TextBlock.FontSizeProperty, "KoyFontRowTitle");
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -92,7 +92,7 @@ public sealed class KoyGraphiteSearchView : ScrollViewer
             texts.Children.Add(desc);
         }
 
-        var badgeText = new TextBlock { Text = hit.Badge, FontSize = 11, FontWeight = FontWeights.SemiBold };
+        var badgeText = new TextBlock { Text = hit.Badge, MaxWidth = 160, TextWrapping = TextWrapping.Wrap, FontSize = 12, FontWeight = FontWeights.SemiBold };
         badgeText.SetResourceReference(TextBlock.ForegroundProperty, "KoyAccentText");
         var badge = new Border { Padding = new Thickness(10, 4, 10, 4), CornerRadius = new CornerRadius(10), Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Child = badgeText };
         badge.SetResourceReference(Border.BackgroundProperty, "KoyGraphiteRaised");

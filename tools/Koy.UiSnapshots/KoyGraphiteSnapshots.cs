@@ -60,14 +60,19 @@ internal static class KoyGraphiteSnapshots
                 Shot(PageNames[i]);
             }
 
-            // Ana sayfadaki "Kart ayarları" / "Konum seç" derin bağlantısı: Gelişmiş açılır, Paneller ve servisler seçili.
+            // Ana sayfadaki iki bağlantı artık farklı konuları açar.
             vm.SelectPage(KoyWindowPageIndex.Notch);
             vm.SelectSubTab(KoyWindowPageIndex.Notch, KoyWindowViewModel.NotchPanelsSubTab);
-            g.RevealSubTabs(KoyWindowPageIndex.Notch);
+            g.RevealSubTabs(KoyWindowPageIndex.Notch, "WeatherHeader");
+            root.UpdateLayout();
+            render(root, 880, 1500, Name("centik-hava"));
+            g.Expanders.Single(e => e.TitleKey == "WeatherHeader").Collapse(animate: false);
+            g.RevealSubTabs(KoyWindowPageIndex.Notch, "HomeCardSectionTitle");
             root.UpdateLayout();
             render(root, 880, 1300, Name("centik-derin-baglanti"));
 
-            // Gelişmiş bölümleri açık (bugünkü alt sekmeler içinde).
+            g.Expanders.Single(e => e.TitleKey == "SubTabNotchPanels").Collapse(animate: false);
+            // İlk konu açık.
             foreach (var (page, name) in new[] { (KoyWindowPageIndex.General, "genel"), (KoyWindowPageIndex.Notch, "centik"), (KoyWindowPageIndex.Dock, "dock"), (KoyWindowPageIndex.Appearance, "gorunum") })
             {
                 vm.SelectPage(page);
@@ -83,7 +88,7 @@ internal static class KoyGraphiteSnapshots
             notch.SimulateHover(2, IdleDisplayMode.RingClockDay);
             Shot("centik-uzerine-halka");
             notch.SimulateHover(2, null);
-            // Biçim kartı 0.3 çentikte gizli (hep yüzen ada); kapalı arka plan kartı denenir.
+            // Kapalı arka plan kartı denenir.
             notch.SimulateHover(1, NotchCollapsedBackground.Ambient);
             Shot("centik-uzerine-ambiyans");
             notch.SimulateHover(1, null);
@@ -92,10 +97,10 @@ internal static class KoyGraphiteSnapshots
             var dock = (DockPageTop)g.Tops.First(t => t is DockPageTop);
             foreach (var (mode, n) in new[] { (DockProximityMode.ReserveSpace, "yer-ayir"), (DockProximityMode.Dodge, "cekil"), (DockProximityMode.AlwaysFloating, "hep-havada") })
             {
-                dock.SimulateHover(2, mode);
+                dock.SimulateHover(1, mode);
                 Shot("dock-uzerine-" + n);
             }
-            dock.SimulateHover(2, null);
+            dock.SimulateHover(1, null);
             dock.SimulateHover(0, DockStyleMode.FullWidth);
             Shot("dock-uzerine-tam");
             dock.SimulateHover(0, null);
@@ -112,8 +117,10 @@ internal static class KoyGraphiteSnapshots
             look.Preview.Flat = false;
 
             // Arama: sonuçlar içerik alanında, sayfa rozetiyle.
-            vm.SettingsSearchQuery = Strings.Get("GraphiteQuickAutoHide");
+            vm.SettingsSearchQuery = Strings.Get("HideWindowsTaskbarTitle");
             Shot("arama");
+            vm.SettingsSearchQuery = Strings.Get("ProxAlwaysHidden");
+            Shot("arama-kart");
             vm.SettingsSearchQuery = "zzzz";
             Shot("arama-sonucsuz");
             vm.SettingsSearchQuery = "";
@@ -310,7 +317,7 @@ internal static class KoyGraphiteSnapshots
                 for (var r = 0; r < 12; r++)
                 {
                     var value = prox[r % prox.Length];
-                    var group = value is DockStyleMode ? 0 : 2;
+                    var group = value is DockStyleMode ? 0 : 1;
                     dockHovers.Add(Animate(() => dock.SimulateHover(group, value)));
                     Pump(TimeSpan.FromMilliseconds(150));
                     dockHovers.Add(Animate(() => dock.SimulateHover(group, null)));

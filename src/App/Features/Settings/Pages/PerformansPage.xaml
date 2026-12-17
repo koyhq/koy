@@ -95,14 +95,5 @@
             </Grid>
         </Border>
 
-        <!-- Bilgi Kutusu -->
-        <Border x:Name="IdleNotice" Style="{StaticResource InfoNoticeStyle}">
-            <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <res:KoyIcon Data="{StaticResource IconInfo}" Size="16" Foreground="{DynamicResource KoyFgInfo}" Margin="0,1,10,0" VerticalAlignment="Top" />
-                <TextBlock Text="{Binding [IdleNotice], Source={x:Static res:Loc.Instance}}"
-                           Grid.Column="1" Foreground="{DynamicResource KoyFgInfo}" FontSize="12.5" TextWrapping="Wrap" />
-            </Grid>
-        </Border>
     </StackPanel>
 </UserControl>

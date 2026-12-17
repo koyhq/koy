@@ -1,8 +1,10 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Koy.App.Resources;
+using Koy.App.Features.Settings.Graphite;
 
 namespace Koy.App.Features.Settings;
 
@@ -82,11 +84,7 @@ public partial class KoyWindow : Window, IDisposable
         }
     }
 
-    /// <summary>
-    /// Arama sonucuna gidilince satır görünür olur mu. Satırdan sayfaya kadar gizli bir ata varsa hayır; yalnız aramanın
-    /// kendisinin açtığı kaplar sayılmaz: alt sekmeler (SubTab0..n, sekme seçilince görünür) ve 0.3 Gelişmiş gövdeleri;
-    /// ayarı hızlı kartta gösterildiği için gizlenen çift satırlar da erişilebilir sayılır.
-    /// </summary>
+    // Kapalı konular sonuç seçilince açılır. Dock stilinin gizlediği satırlar ise erişilemez.
     private bool IsReachable(SettingsRow row)
     {
         if (row.PageIndex < 0 || row.PageIndex >= PagesHost.Children.Count)
@@ -96,11 +94,15 @@ public partial class KoyWindow : Window, IDisposable
         DependencyObject? node = row.Element;
         while (node is not null && !ReferenceEquals(node, page))
         {
+            // Sonuç açılırken süzgeç kalkar ve kapalı anahtara bağlı satırlar tekrar gizlenir.
+            if (node is System.Windows.Controls.StackPanel { IsEnabled: false, Style: { } style }
+                && style == TryFindResource("DependentSettingsStyle"))
+                return false;
+
             if (node is FrameworkElement { Visibility: Visibility.Collapsed } fe
                 && !SettingsRowState.GetIsFilteredOut(fe)
-                && !fe.Name.StartsWith("SubTab", StringComparison.Ordinal)
                 && !_graphite.IsExpanderBody(fe)
-                && !_graphite.IsShownElsewhere(fe))
+                && fe is not KoyGraphiteExpander)
                 return false;
 
             node = LogicalTreeHelper.GetParent(node)
@@ -119,13 +121,26 @@ public partial class KoyWindow : Window, IDisposable
             return;
         }
 
-        // Seçili dock'ta geçersiz (DockSettingsMatrix) ya da başka nedenle gizlenmiş satırlar aranmaz: sonuca gidilince
-        // görünmeyen bir satıra inilirdi. 0.3'te Genel'deki çift satırlar sayılır (ayar hızlı kartta görünür).
+        // Yalnız seçildiğinde gösterilebilen satırlar aranır.
         var rows = Index.Rows.Where(IsReachable).ToList();
         var byKey = rows.ToDictionary(r => r.Entry.Key);
         ViewModel.SettingsSearchResults = Koy.Core.Settings.SettingsSearch.Search(rows.Select(r => r.Entry), query, limit: 12)
             .Select(h => new SettingsSearchResult(h.Entry.Title, h.Entry.Page, byKey[h.Entry.Key]))
             .ToList();
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (!e.Handled && e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control &&
+            e.OriginalSource is not FrameworkElement { DataContext: ShortcutRowViewModel { IsCapturing: true } } &&
+            _graphite.Sidebar?.Search is { IsVisible: true, IsEnabled: true } search &&
+            !ViewModel.IsUninstallConfirming && !ViewModel.IsUpdateOverlayOpen && !ViewModel.IsWhatsNewOverlayOpen && !ViewModel.Extensions.IsConfirming)
+        {
+            search.Focus();
+            search.SelectAll();
+            e.Handled = true;
+        }
     }
 
     private void SettingsSearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -146,21 +161,10 @@ public partial class KoyWindow : Window, IDisposable
     {
         ViewModel.SettingsSearchQuery = "";
         // Süzgeç satırı gizliyorsa önce kapatılır; yoksa gidilen satır görünmezdi.
-        if (ViewModel.ShowChangedOnly && SettingsRowState.GetIsFilteredOut(result.Row.Element))
+        if (ViewModel.ShowChangedOnly)
             ViewModel.ShowChangedOnly = false;
 
         ViewModel.SelectPage(result.Row.PageIndex);
-        // Satır bir alt sekme (SubTab0, SubTab1...) içindeyse ilgili alt sekmeyi de aç.
-        for (DependencyObject? current = result.Row.Element; current is not null; current = LogicalTreeHelper.GetParent(current))
-        {
-            if (current is FrameworkElement fe &&
-                fe.Name.StartsWith("SubTab", StringComparison.Ordinal) &&
-                int.TryParse(fe.Name.AsSpan(6), out var subTabIndex))
-            {
-                ViewModel.SelectSubTab(result.Row.PageIndex, subTabIndex);
-                break;
-            }
-        }
         _graphite.Reveal(result.Row.Element);
         ContentScrollViewer?.ScrollToTop();
         // Sayfa görünür olup ölçüldükten sonra satıra kaydırılır ve ~1,5 sn vurgulanır.
@@ -170,6 +174,17 @@ public partial class KoyWindow : Window, IDisposable
     private void Highlight(FrameworkElement row)
     {
         ClearHighlight();
+        if (!row.IsVisible || ViewModel.IsSettingsSearching)
+            return;
+
+        // Enter'dan sonra Tab ile tüm menüyü dolaşmadan ayarı değiştirebil.
+        if (IsActive && InputManager.Current.MostRecentInputDevice is KeyboardDevice)
+        {
+            var controls = WalkTree(row).OfType<Control>()
+                .Where(c => c.IsVisible && c.IsEnabled && c.Focusable && c.IsTabStop);
+            var target = controls.FirstOrDefault(c => c is RadioButton { IsChecked: true }) ?? controls.FirstOrDefault();
+            target?.Focus();
+        }
         row.BringIntoView();
         SettingsRowState.SetIsHighlighted(row, true);
         _highlighted = row;
@@ -420,10 +435,6 @@ public partial class KoyWindow : Window, IDisposable
             .Where(i => i != KoyWindowViewModel.AdvancedPageIndex)
             .Any(i => HasChangedSettingsOnPage(i, changed));
 
-        // "Yalnız değişenler" açıkken 0.3 sayfasının önizlemesi ve seçenek kartları gizlenir: süzgeç yalnız ayar satırlarını
-        // süzer, kartlar boş durum yazısının üstüne binerdi. Aynı ayarların satırları Gelişmiş'te süzgeçle görünür.
-        _graphite.SetPageTopsVisible(!only);
-
         if (EmptyChangedState is not null)
         {
             EmptyChangedState.Visibility = only && !hasChangedOnSelected
@@ -551,13 +562,8 @@ public partial class KoyWindow : Window, IDisposable
         Height = Math.Max(Height, MinHeight);
     }
 
-    // Eklentiler sayfası yalnız pencere görünür ve sayfa seçiliyken canlıdır (indeks ve görseller; AGENTS #5).
-    private void SyncExtensionsActive() =>
-        ViewModel.Extensions.SetActive(IsVisible && _graphite.IsSectionShown(KoyWindowViewModel.ExtensionsPageIndex));
-
     private void OnIsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        SyncExtensionsActive();
         if (IsVisible)
         {
             if (_userStyleWatcher is not null || Application.Current is not { } app)
@@ -628,7 +634,6 @@ public partial class KoyWindow : Window, IDisposable
         if (e.PropertyName == nameof(KoyWindowViewModel.SelectedPageIndex))
         {
             UpdateEmptyPageState();
-            SyncExtensionsActive();
             ContentScrollViewer?.ScrollToTop();
             if (!IsVisible)
                 return;
@@ -642,18 +647,19 @@ public partial class KoyWindow : Window, IDisposable
     }
 
     /// <param name="subTabIndex">Sayfanın alt sekmesi (örn. Çentik › Paneller); verilmezse sayfanın kendi seçimi kalır.</param>
-    public static void ShowInstance(int pageIndex = 0, int subTabIndex = -1)
+    public static void ShowInstance(int pageIndex = 0, int subTabIndex = -1, string? anchor = null)
     {
         var win = Instance;
+        win.ViewModel.SettingsSearchQuery = "";
         win.ViewModel.LoadFromSettings();
         win.ViewModel.SelectPage(pageIndex);
         if (subTabIndex >= 0)
             win.ViewModel.SelectSubTab(pageIndex, subTabIndex);
         win.ApplyChangedMarks();
         win.ContentScrollViewer?.ScrollToTop();
-        // 0.3 pencerede alt sekmeler kapalı Gelişmiş bölümünde: derin bağlantı bölümü açıp sekmeye kaydırır.
+        // Ana sayfadan gelen bağlantı, hedefin bulunduğu konuyu da açar.
         if (subTabIndex >= 0)
-            win.Graphite.RevealSubTabs(pageIndex);
+            win.Graphite.RevealSubTabs(pageIndex, anchor);
 
         if (win.WindowState == WindowState.Minimized)
         {

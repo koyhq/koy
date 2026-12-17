@@ -15,7 +15,6 @@
 
     <StackPanel>
         <!-- BAŞLANGIÇ -->
-        <TextBlock x:Name="StartupHeader" Text="{Binding [StartupHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
         <Border x:Name="RunAtStartupRow" Style="{StaticResource SettingRowStyle}">
             <Grid>
@@ -51,7 +50,6 @@
         </Border>
 
         <!-- DİL -->
-        <TextBlock x:Name="LanguageHeader" Text="{Binding [LanguageHeader], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SectionHeaderStyle}" />
 
         <Border x:Name="InterfaceLanguageRow" Style="{StaticResource SettingRowStyle}">
             <Grid>
@@ -62,11 +60,14 @@
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
                     <TextBlock Text="{Binding [InterfaceLanguageTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
                 </StackPanel>
-                <ComboBox Grid.Column="1" AutomationProperties.Name="{Binding [InterfaceLanguageTitle], Source={x:Static res:Loc.Instance}}" HorizontalAlignment="Right" Width="180" SelectedValuePath="Tag"
-                          SelectedValue="{Binding Language}" Style="{StaticResource SettingComboBoxStyle}">
-                    <ComboBoxItem Content="Türkçe (TR)" Tag="tr" />
-                    <ComboBoxItem Content="English (EN)" Tag="en" />
-                </ComboBox>
+                <Border Grid.Column="1" Style="{StaticResource SegmentContainerStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Content="{Binding [LanguageTurkish], Source={x:Static res:Loc.Instance}}" GroupName="Language" Style="{StaticResource SegRadioStyle}"
+                                     IsChecked="{Binding Language, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=tr}" />
+                        <RadioButton Content="{Binding [LanguageEnglish], Source={x:Static res:Loc.Instance}}" GroupName="Language" Style="{StaticResource SegRadioStyle}"
+                                     IsChecked="{Binding Language, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=en}" />
+                    </StackPanel>
+                </Border>
             </Grid>
         </Border>
 
@@ -87,20 +88,22 @@
             </Grid>
         </Border>
 
-        <Border Style="{StaticResource SettingRowStyle}" IsEnabled="{Binding AutoCheckUpdates}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="{Binding [AutoInstallUpdatesTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
-                    <TextBlock Text="{Binding [AutoInstallUpdatesDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
-                </StackPanel>
-                <CheckBox Grid.Column="1" AutomationProperties.Name="{Binding [AutoInstallUpdatesTitle], Source={x:Static res:Loc.Instance}}" IsChecked="{Binding AutoInstallUpdates}" HorizontalAlignment="Right" VerticalAlignment="Center"
-                          Style="{StaticResource ToggleSwitchStyle}" />
-            </Grid>
-        </Border>
+        <StackPanel Style="{StaticResource DependentSettingsStyle}" IsEnabled="{Binding AutoCheckUpdates}">
+            <Border Style="{StaticResource SettingRowStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="{Binding [AutoInstallUpdatesTitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingTitleStyle}" />
+                        <TextBlock Text="{Binding [AutoInstallUpdatesDesc], Source={x:Static res:Loc.Instance}}" Style="{StaticResource SettingDescStyle}" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" AutomationProperties.Name="{Binding [AutoInstallUpdatesTitle], Source={x:Static res:Loc.Instance}}" IsChecked="{Binding AutoInstallUpdates}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                              Style="{StaticResource ToggleSwitchStyle}" />
+                </Grid>
+            </Border>
+        </StackPanel>
 
         <Border Style="{StaticResource SettingRowStyle}">
             <Grid>

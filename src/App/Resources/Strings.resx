@@ -247,7 +247,7 @@
     <value>Run a coding tool with your voice or a typed command</value>
   </data>
   <data name="NavPerformance" xml:space="preserve">
-    <value>Performance</value>
+    <value>Memory, battery and data</value>
   </data>
   <data name="NavAbout" xml:space="preserve">
     <value>About</value>
@@ -256,19 +256,19 @@
     <value>Exit Koy</value>
   </data>
   <data name="GeneralSubtitle" xml:space="preserve">
-    <value>Startup, language and updates</value>
+    <value>Startup, language and the Windows taskbar</value>
   </data>
   <data name="NotchSubtitle" xml:space="preserve">
-    <value>Visibility, open panels and notch behavior</value>
+    <value>What should the closed notch show?</value>
   </data>
   <data name="DockSubtitle" xml:space="preserve">
-    <value>Layout, sizes and window management</value>
+    <value>Choose a layout and see how windows fit around it.</value>
   </data>
   <data name="DisplaysSubtitle" xml:space="preserve">
     <value>Each display's notch and dock are configured separately</value>
   </data>
   <data name="AppearanceSubtitle" xml:space="preserve">
-    <value>Theme, accent color and animations</value>
+    <value>Theme and window surface</value>
   </data>
   <data name="ShortcutsSubtitle" xml:space="preserve">
     <value>Keyboard, mouse and wheel actions</value>
@@ -278,9 +278,6 @@
   </data>
   <data name="AboutSubtitle" xml:space="preserve">
     <value>Version and license details</value>
-  </data>
-  <data name="StartupHeader" xml:space="preserve">
-    <value>Startup</value>
   </data>
   <data name="RunAtStartupTitle" xml:space="preserve">
     <value>Launch Koy on Windows startup</value>
@@ -293,9 +290,6 @@
   </data>
   <data name="HideWindowsTaskbarDesc" xml:space="preserve">
     <value>Single dock bar on screen when the dock is active</value>
-  </data>
-  <data name="LanguageHeader" xml:space="preserve">
-    <value>Language</value>
   </data>
   <data name="InterfaceLanguageTitle" xml:space="preserve">
     <value>Interface language</value>
@@ -360,9 +354,6 @@
   <data name="NotchEdgeLineThicknessTitle" xml:space="preserve">
     <value>Line thickness</value>
   </data>
-  <data name="IdleDisplayTitle" xml:space="preserve">
-    <value>Idle display</value>
-  </data>
   <data name="IdleClockBattery" xml:space="preserve">
     <value>Clock, battery &amp; connections</value>
   </data>
@@ -371,9 +362,6 @@
   </data>
   <data name="IdleRingClockDay" xml:space="preserve">
     <value>Ring &amp; day</value>
-  </data>
-  <data name="IdleRingClockDayDesc" xml:space="preserve">
-    <value>Battery ring on the left, day and time on the right. Date and connections appear when you hover.</value>
   </data>
   <data name="IdleNone" xml:space="preserve">
     <value>None</value>
@@ -398,9 +386,6 @@
   </data>
   <data name="PanelControlCenterTitle" xml:space="preserve">
     <value>Control center</value>
-  </data>
-  <data name="DockGeneralHeader" xml:space="preserve">
-    <value>General</value>
   </data>
   <data name="DockEnabledTitle" xml:space="preserve">
     <value>Enable dock</value>
@@ -445,19 +430,19 @@
     <value>Always floating</value>
   </data>
   <data name="ProxReserveDesc" xml:space="preserve">
-    <value>The dock is always visible; windows end above it, like the Windows taskbar.</value>
+    <value>Windows leave room for the dock.</value>
   </data>
   <data name="ProxDockDownDesc" xml:space="preserve">
-    <value>The dock floats; when a window gets close it snaps to the screen bottom and thins out. It stays visible over maximized windows and reserves no space.</value>
+    <value>The dock snaps to the edge as windows approach.</value>
   </data>
   <data name="ProxDodgeDesc" xml:space="preserve">
-    <value>The dock hides only when a window gets close to it or is maximized; it returns when the mouse reaches the bottom edge, or when the window moves away.</value>
+    <value>The dock hides when a window gets close.</value>
   </data>
   <data name="ProxAlwaysHiddenDesc" xml:space="preserve">
-    <value>The dock stays hidden whatever the windows do, until the mouse reaches the bottom edge.</value>
+    <value>Move the pointer to the edge to reveal the dock.</value>
   </data>
   <data name="ProxAlwaysFloatingDesc" xml:space="preserve">
-    <value>The dock always floats above the bottom edge: it never snaps down, hides or reserves space, even next to a maximized window. It hides only in full screen.</value>
+    <value>The dock floats above windows.</value>
   </data>
   <data name="DockSizeHeader" xml:space="preserve">
     <value>Dimensions</value>
@@ -599,9 +584,6 @@
   </data>
   <data name="MultiMonitorNotice" xml:space="preserve">
     <value>When an app goes fullscreen on one display, Koy is hidden only on that display. Other displays remain unaffected.</value>
-  </data>
-  <data name="ThemeHeader" xml:space="preserve">
-    <value>Theme</value>
   </data>
   <data name="ThemeTitle" xml:space="preserve">
     <value>Theme</value>
@@ -1239,9 +1221,6 @@
   <data name="IntervalStartupOnly" xml:space="preserve">
     <value>On startup only</value>
   </data>
-  <data name="IdleNotice" xml:space="preserve">
-    <value>Koy uses 0% CPU when idle. Timers only run when their respective panel is open.</value>
-  </data>
   <data name="DiagnosticInfoTitle" xml:space="preserve">
     <value>Information for bug reporting</value>
   </data>
@@ -1344,14 +1323,8 @@
   <data name="WindowHideTip" xml:space="preserve">
     <value>Hide window (Koy keeps running)</value>
   </data>
-  <data name="ThemeDesc" xml:space="preserve">
-    <value>System follows the Windows app theme. Only the Koy window changes; the notch and dock stay dark.</value>
-  </data>
   <data name="UseWindowsAccentDesc" xml:space="preserve">
     <value>While on, the color choice above is disabled.</value>
-  </data>
-  <data name="SurfaceHeader" xml:space="preserve">
-    <value>Surface</value>
   </data>
   <data name="CornerRadiusDesc" xml:space="preserve">
     <value>Corners of the Koy window, setup wizard and menu. The notch and dock are not affected.</value>
@@ -1561,7 +1534,7 @@
     <value>Show advanced settings</value>
   </data>
   <data name="DeveloperModeDesc" xml:space="preserve">
-    <value>Shows the advanced configuration list</value>
+    <value>Show the raw settings list in About.</value>
   </data>
   <data name="AdvancedFilterPlaceholder" xml:space="preserve">
     <value>Search setting or key...</value>
@@ -1696,13 +1669,13 @@
     <value>Koy setup</value>
   </data>
   <data name="WizStep1" xml:space="preserve">
-    <value>Step 1 / 4</value>
+    <value>Step 1 of 3</value>
   </data>
   <data name="WizWelcomeTitle" xml:space="preserve">
     <value>Welcome to Koy</value>
   </data>
   <data name="WizWelcomeBody" xml:space="preserve">
-    <value>A smart notch and a minimal floating dock for Windows 10 / 11. Let's set your preferences before you start.</value>
+    <value>Choose your language and what you want on your screen.</value>
   </data>
   <data name="WizLangTitle" xml:space="preserve">
     <value>Interface language</value>
@@ -1711,7 +1684,7 @@
     <value>Choose the language used in the app.</value>
   </data>
   <data name="WizStep2" xml:space="preserve">
-    <value>Step 2 / 4</value>
+    <value>Step 2 of 3</value>
   </data>
   <data name="WizLayoutTitle" xml:space="preserve">
     <value>What should Koy show on screen?</value>
@@ -1735,34 +1708,10 @@
     <value>Dock only</value>
   </data>
   <data name="WizDockDesc" xml:space="preserve">
-    <value>The notch is off; clock and battery sit at the right end of the dock.</value>
+    <value>The dock replaces the Windows taskbar.</value>
   </data>
   <data name="WizStep3" xml:space="preserve">
-    <value>Step 3 / 4</value>
-  </data>
-  <data name="WizStep4" xml:space="preserve">
-    <value>Step 4 / 4</value>
-  </data>
-  <data name="WizLocationTitle" xml:space="preserve">
-    <value>Use your location for weather?</value>
-  </data>
-  <data name="WizLocationBody" xml:space="preserve">
-    <value>The notch can show the weather. Your location is read only when Koy starts (at most once a day) and stays on this computer; only rounded coordinates are sent to Open-Meteo for the forecast and to OpenStreetMap for the city name. You can change this later in the Koy window.</value>
-  </data>
-  <data name="WizLocationYes" xml:space="preserve">
-    <value>Yes, use my location</value>
-  </data>
-  <data name="WizLocationYesDesc" xml:space="preserve">
-    <value>Windows may ask for permission.</value>
-  </data>
-  <data name="WizLocationNo" xml:space="preserve">
-    <value>Not now</value>
-  </data>
-  <data name="WizLocationNoDesc" xml:space="preserve">
-    <value>Weather stays hidden until you pick a city or turn location on in the Koy window.</value>
-  </data>
-  <data name="WizLocating" xml:space="preserve">
-    <value>Getting your location…</value>
+    <value>Step 3 of 3</value>
   </data>
   <data name="WeatherHeader" xml:space="preserve">
     <value>Weather</value>
@@ -1771,7 +1720,7 @@
     <value>Use my location for weather</value>
   </data>
   <data name="WeatherUseLocationDesc" xml:space="preserve">
-    <value>Read once when Koy starts, at most once a day. Windows may ask for permission.</value>
+    <value>Windows may ask for permission. Koy reads your location at startup at most once a day. Rounded coordinates go to Open-Meteo for forecasts and OpenStreetMap for city names.</value>
   </data>
   <data name="WeatherCityTitle" xml:space="preserve">
     <value>City</value>
@@ -1825,10 +1774,10 @@
     <value>Licensed under CC BY 4.0</value>
   </data>
   <data name="WizDoneTitle" xml:space="preserve">
-    <value>All set!</value>
+    <value>Ready to start</value>
   </data>
   <data name="WizDoneBody" xml:space="preserve">
-    <value>Your choices have been applied. You can change settings anytime from the menu at the bottom right or from the Koy window.</value>
+    <value>Open settings from the Koy menu in the system tray. To see the weather, choose a city under Notch.</value>
   </data>
   <data name="WizStartupTitle" xml:space="preserve">
     <value>Start Koy when Windows starts</value>
@@ -1951,10 +1900,10 @@
     <value>Taskbar settings</value>
   </data>
   <data name="DockStyleCapsuleDesc" xml:space="preserve">
-    <value>Koy's own floating dock. You choose how it behaves when a window comes close.</value>
+    <value>The dock fits your icons.</value>
   </data>
   <data name="DockStyleFullDesc" xml:space="preserve">
-    <value>Works like the Windows taskbar: full width with Start, search and the system area.</value>
+    <value>Replaces the Windows taskbar.</value>
   </data>
   <data name="DockPositionHeader" xml:space="preserve">
     <value>Position and size</value>
@@ -2831,9 +2780,6 @@
   </data>
   <data name="NotchStyleTitle" xml:space="preserve">
     <value>Notch style</value>
-  </data>
-  <data name="NotchStyleDesc" xml:space="preserve">
-    <value>Pinned touches the top edge of the screen; Floating leaves a small gap above.</value>
   </data>
   <data name="NotchStylePinned" xml:space="preserve">
     <value>Pinned to screen</value>
@@ -3886,7 +3832,7 @@
     <value>Connecting Google or Outlook from the Koy window is optional and strictly read-only. Tokens are encrypted on your device via Windows DPAPI and cached locally for offline viewing.</value>
   </data>
   <data name="SubTabGeneralSystem" xml:space="preserve">
-    <value>System &amp; units</value>
+    <value>Updates and units</value>
   </data>
   <data name="SubTabGeneralProfiles" xml:space="preserve">
     <value>Profiles</value>
@@ -3895,19 +3841,19 @@
     <value>App rules</value>
   </data>
   <data name="SubTabNotchBehavior" xml:space="preserve">
-    <value>Behavior &amp; indicators</value>
+    <value>Visibility and notifications</value>
   </data>
   <data name="SubTabNotchVisuals" xml:space="preserve">
-    <value>Visuals &amp; effects</value>
+    <value>Background, music and clock</value>
   </data>
   <data name="SubTabNotchPanels" xml:space="preserve">
-    <value>Panels &amp; services</value>
+    <value>Panels and home cards</value>
   </data>
   <data name="SubTabNotchSearch" xml:space="preserve">
-    <value>Search</value>
+    <value>Search and history</value>
   </data>
   <data name="SubTabDockBehavior" xml:space="preserve">
-    <value>Layout &amp; behavior</value>
+    <value>Position and windows</value>
   </data>
   <data name="SubTabDockAppearance" xml:space="preserve">
     <value>Icons &amp; badges</value>
@@ -3916,10 +3862,10 @@
     <value>Sections &amp; tray</value>
   </data>
   <data name="SubTabAppearanceTheme" xml:space="preserve">
-    <value>Theme &amp; surface</value>
+    <value>Accent color, corners and contrast</value>
   </data>
   <data name="SubTabAppearanceScaleMotion" xml:space="preserve">
-    <value>Scale, icons &amp; motion</value>
+    <value>Text, scale and motion</value>
   </data>
   <data name="LiveBgBuiltinHeader" xml:space="preserve">
     <value>Built-in notch animations</value>
@@ -3932,9 +3878,6 @@
   </data>
   <data name="NotchCollapsedBackgroundTitle" xml:space="preserve">
     <value>Collapsed notch background</value>
-  </data>
-  <data name="NotchCollapsedBackgroundDesc" xml:space="preserve">
-    <value>Background when the notch is closed. Plain is always dark; Album color uses the playing track's cover; Ambient uses a static color from your chosen preset.</value>
   </data>
   <data name="NotchCollapsedBackgroundDefault" xml:space="preserve">
     <value>Plain</value>
@@ -4026,44 +3969,29 @@
   <data name="GraphiteSearchClear" xml:space="preserve">
     <value>Clear search</value>
   </data>
-  <data name="GraphiteQuickTaskbar" xml:space="preserve">
-    <value>taskbar</value>
-  </data>
-  <data name="GraphiteQuickAutoHide" xml:space="preserve">
-    <value>hide</value>
-  </data>
-  <data name="GraphiteQuickWeather" xml:space="preserve">
-    <value>weather</value>
-  </data>
   <data name="GraphitePreviewNote" xml:space="preserve">
     <value>Preview · {0}</value>
   </data>
   <data name="GraphitePreviewHovered" xml:space="preserve">
-    <value>Hovering</value>
+    <value>Preview</value>
   </data>
   <data name="GraphitePreviewSelected" xml:space="preserve">
     <value>Selected</value>
   </data>
-  <data name="GraphitePreviewWin10" xml:space="preserve">
-    <value>Windows 10 flat</value>
+  <data name="LanguageTurkish" xml:space="preserve">
+    <value>Türkçe</value>
   </data>
-  <data name="GraphitePreviewWin11" xml:space="preserve">
-    <value>Windows 11 depth</value>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>English</value>
   </data>
-  <data name="GraphiteTilesOn" xml:space="preserve">
-    <value>Tiled</value>
+  <data name="TopicExpanded" xml:space="preserve">
+    <value>Expanded</value>
   </data>
-  <data name="GraphiteTilesOff" xml:space="preserve">
-    <value>Single island</value>
+  <data name="TopicCollapsed" xml:space="preserve">
+    <value>Collapsed</value>
   </data>
-  <data name="GraphiteMemorySummary" xml:space="preserve">
-    <value>Idle CPU 0%</value>
-  </data>
-  <data name="GraphiteAccentDesc" xml:space="preserve">
-    <value>Hover to preview · Windows accent option supported</value>
-  </data>
-  <data name="GraphiteMotionSpeedDesc" xml:space="preserve">
-    <value>Springs ≤600 ms · respects Windows "reduce animations"</value>
+  <data name="MouseAndCorners" xml:space="preserve">
+    <value>Mouse and hot corners</value>
   </data>
 </root>
 

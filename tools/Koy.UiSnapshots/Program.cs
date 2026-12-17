@@ -426,11 +426,9 @@ public static class Program
             if (win.FindName("ContentScrollViewer") is System.Windows.Controls.ScrollViewer sv)
                 sv.VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Disabled;
             ((FrameworkElement)win.Content).Measure(new Size(880, double.PositiveInfinity));
-            for (var sub = 0; sub < 3; sub++)
+            for (var sub = 0; sub < 4; sub++)
             {
-                kvm.SelectPage(1);
-                win.Graphite.RevealSubTabs(1);
-                kvm.NotchSubTabIndex = sub;
+                ShowSettingsTopic(win, 1, sub);
                 RenderElement((FrameworkElement)win.Content, 880, 1500, Name($"ayar-centik-{sub}"));
             }
         }
@@ -1232,8 +1230,18 @@ public static class Program
         set.Vm.Dispose();
     }
 
+    private static void ShowSettingsTopic(KoyWindow win, int page, int sub)
+    {
+        // Konular artık bağımsız açılır. Önceki görüntünün konusu açık kalmasın.
+        foreach (var topic in win.Graphite.Expanders.Where(e => e.IsExpanded))
+            topic.Collapse(animate: false);
+        win.ViewModel.SelectPage(page);
+        win.ViewModel.SelectSubTab(page, sub);
+        win.Graphite.RevealSubTabs(page);
+    }
+
     /// <summary>
-    /// Ayar sayfalarının tam boy görüntüleri: Dock (kapsül ve tam genişlik, üç alt sekme) ve Çentik (üç alt sekme). Ayarlar geçici dosyada;
+    /// Ayar sayfalarının tam boy görüntüleri: Dock (kapsül ve tam genişlik, üç konu) ve Çentik (dört ana konu). Ayarlar geçici dosyada;
     /// sayfa kaydırması kapalı, pencere içeriğe göre uzar. Dosya adı: ayar-{sayfa}-{durum}-{alt sekme}. <c>--scene ayar</c>.
     /// </summary>
     private static void RenderSettingsPages(string outDir, string prefix, string theme)
@@ -1262,20 +1270,15 @@ public static class Program
 
                 for (var sub = 0; sub < 3; sub++)
                 {
-                    vm.SelectPage(2);
-                    // Alt sekmeler kapalı "Gelişmiş" bölümünde: bütün satırlar görünsün diye açılır.
-                    win.Graphite.RevealSubTabs(2);
-                    vm.DockSubTabIndex = sub;
+                    ShowSettingsTopic(win, 2, sub);
                     RenderElement((FrameworkElement)win.Content, 880, 1500, Path.Combine(outDir, $"{prefix}-{theme}-ayar-dock-{label}-{sub}.png"));
                 }
 
                 if (style == DockStyleMode.FloatingCapsule)
                 {
-                    for (var sub = 0; sub < 3; sub++)
+                    for (var sub = 0; sub < 4; sub++)
                     {
-                        vm.SelectPage(1);
-                        win.Graphite.RevealSubTabs(1);
-                        vm.NotchSubTabIndex = sub;
+                        ShowSettingsTopic(win, 1, sub);
                         RenderElement((FrameworkElement)win.Content, 880, 1500, Path.Combine(outDir, $"{prefix}-{theme}-ayar-centik-{sub}.png"));
                     }
                 }

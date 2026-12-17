@@ -182,6 +182,19 @@
         </Style.Triggers>
     </Style>
 
+    <!-- Bağlı seçenekler anahtar kapalıyken yer tutmaz. Değişenler görünümünde kayıtlı değer okunabilir. -->
+    <Style x:Key="DependentSettingsStyle" TargetType="StackPanel">
+        <Style.Triggers>
+            <MultiDataTrigger>
+                <MultiDataTrigger.Conditions>
+                    <Condition Binding="{Binding IsEnabled, RelativeSource={RelativeSource Self}}" Value="False" />
+                    <Condition Binding="{Binding ShowChangedOnly}" Value="False" />
+                </MultiDataTrigger.Conditions>
+                <Setter Property="Visibility" Value="Collapsed" />
+            </MultiDataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Segment kapsayıcısı (SegRadioStyle düğmelerini sarar) -->
     <Style x:Key="SegmentContainerStyle" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource KoyBgSegment}" />

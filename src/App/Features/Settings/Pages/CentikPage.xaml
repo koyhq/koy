@@ -27,94 +27,9 @@
             </Grid>
         </Border>
 
-        <Border Name="SubTabBar" HorizontalAlignment="Left" Margin="0,8,0,12">
-            <Border.Style>
-                <Style TargetType="Border" BasedOn="{StaticResource SegmentContainerStyle}">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <StackPanel Orientation="Horizontal">
-                <RadioButton Content="{Binding [SubTabNotchBehavior], Source={x:Static res:Loc.Instance}}" GroupName="CentikSubTab"
-                             IsChecked="{Binding NotchSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=0}"
-                             Style="{StaticResource SegRadioStyle}" />
-                <RadioButton Content="{Binding [SubTabNotchVisuals], Source={x:Static res:Loc.Instance}}" GroupName="CentikSubTab"
-                             IsChecked="{Binding NotchSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=1}"
-                             Style="{StaticResource SegRadioStyle}" />
-                <RadioButton Content="{Binding [SubTabNotchPanels], Source={x:Static res:Loc.Instance}}" GroupName="CentikSubTab"
-                             IsChecked="{Binding NotchSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=2}"
-                             Style="{StaticResource SegRadioStyle}" />
-                <RadioButton Content="{Binding [SubTabNotchSearch], Source={x:Static res:Loc.Instance}}" GroupName="CentikSubTab"
-                             IsChecked="{Binding NotchSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=3}"
-                             Style="{StaticResource SegRadioStyle}" />
-            </StackPanel>
-        </Border>
-
-        <sub:CentikBehaviorSubPage x:Name="SubTab0">
-            <sub:CentikBehaviorSubPage.Style>
-                <Style TargetType="UserControl">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding NotchSubTabIndex}" Value="0">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:CentikBehaviorSubPage.Style>
-        </sub:CentikBehaviorSubPage>
-
-        <sub:CentikVisualsSubPage x:Name="SubTab1">
-            <sub:CentikVisualsSubPage.Style>
-                <Style TargetType="UserControl">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding NotchSubTabIndex}" Value="1">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:CentikVisualsSubPage.Style>
-        </sub:CentikVisualsSubPage>
-
-        <sub:CentikPanelsSubPage x:Name="SubTab2">
-            <sub:CentikPanelsSubPage.Style>
-                <Style TargetType="UserControl">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding NotchSubTabIndex}" Value="2">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:CentikPanelsSubPage.Style>
-        </sub:CentikPanelsSubPage>
-
-        <sub:CentikSearchSubPage x:Name="SubTab3">
-            <sub:CentikSearchSubPage.Style>
-                <Style TargetType="UserControl">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding NotchSubTabIndex}" Value="3">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:CentikSearchSubPage.Style>
-        </sub:CentikSearchSubPage>
+        <sub:CentikBehaviorSubPage x:Name="SubTab0" Tag="SubTabNotchBehavior" />
+        <sub:CentikVisualsSubPage x:Name="SubTab1" Tag="SubTabNotchVisuals" />
+        <sub:CentikPanelsSubPage x:Name="SubTab2" Tag="SubTabNotchPanels" />
+        <sub:CentikSearchSubPage x:Name="SubTab3" Tag="SubTabNotchSearch" />
     </StackPanel>
 </UserControl>

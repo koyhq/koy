@@ -54,12 +54,30 @@ public sealed class SettingsPageIndex
         for (var page = 0; page < pagesHost.Children.Count; page++)
         {
             var section = "";
+            var topic = "";
             foreach (var element in Walk(pagesHost.Children[page]))
             {
+                if (element is Graphite.KoyGraphiteExpander expander)
+                {
+                    // Önceki konunun son ara başlığı yeni konudaki sonuçlara taşınmasın.
+                    topic = Strings.Get(expander.TitleKey);
+                    section = "";
+                    continue;
+                }
+
                 if (element is TextBlock header && header.Style == headerStyle && headerStyle is not null)
                 {
                     section = Text(header);
                     index._headers.Add(header);
+                    continue;
+                }
+
+                if (element is Graphite.KoyOptionCardGroup card &&
+                    SettingsKeyMap.TryGetSettingKey(card.PropertyName, out var target))
+                {
+                    var choice = new SettingSearchEntry($"{page}:{card.TitleKey}", PageName(page),
+                        Strings.Get(card.TitleKey), string.Join(" · ", card.Labels), [.. card.Labels]);
+                    index._rows.Add(new SettingsRow(choice, page, card, $"{target.Section}.{target.Name}"));
                     continue;
                 }
 
@@ -78,7 +96,7 @@ public sealed class SettingsPageIndex
                     Page: PageName(page),
                     Title: Text(title),
                     Description: desc is null ? "" : Text(desc),
-                    Keywords: section.Length > 0 ? [section] : []);
+                    Keywords: new[] { topic, section }.Where(s => s.Length > 0).Distinct().ToArray());
                 index._rows.Add(new SettingsRow(entry, page, row, SettingKeyOf(inner)));
             }
         }
@@ -126,7 +144,12 @@ public sealed class SettingsPageIndex
                 var path = BindingOperations.GetBinding(d, prop)?.Path?.Path;
                 if (string.IsNullOrEmpty(path))
                     continue;
-                var root = path.Split('.')[0];
+                var root = path switch
+                {
+                    "Weather.UseLocation" => "WeatherUseLocation",
+                    "Weather.Query" => "WeatherCity",
+                    _ => path.Split('.')[0]
+                };
                 if (SettingsKeyMap.TryGetSettingKey(root, out var target))
                     return $"{target.Section}.{target.Name}";
             }

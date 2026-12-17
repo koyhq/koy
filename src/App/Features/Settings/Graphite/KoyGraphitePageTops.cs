@@ -11,7 +11,7 @@ namespace Koy.App.Features.Settings.Graphite;
 /// <summary>
 /// Çentik, Dock ve Görünüm sayfalarının üstü: canlı önizleme + küçük resimli seçenek kartları (tasarımın üst yarısı).
 /// Kartlar ViewModel'in aynı özelliklerine yazar; önizleme üzerine gelinen kartı seçim yapılmadan gösterir
-/// (<see cref="KoyWindowGraphite.Shown{T}"/>). Ayarın tam satırı sayfanın Gelişmiş bölümünde kalır.
+/// (<see cref="KoyWindowGraphite.Shown{T}"/>).
 /// Pencere kurulurken bir kez oluşturulur; Dispose ViewModel aboneliğini çözer.
 /// </summary>
 public abstract class KoyGraphitePageTop : StackPanel, IDisposable
@@ -127,13 +127,13 @@ public sealed class NotchPageTop : KoyGraphitePageTop
             nameof(KoyWindowViewModel.NotchCollapsedBackground))
     {
         Children.Add(_preview);
-        var style = Add(new KoyOptionCardGroup("NotchStyleTitle",
+        var style = Add(new KoyOptionCardGroup("NotchStyleTitle", nameof(KoyWindowViewModel.NotchStyle),
             [
                 new(NotchStyleMode.Floating, "NotchStyleFloating", () => GraphiteThumbs.NotchStyle(true)),
                 new(NotchStyleMode.Pinned, "NotchStylePinned", () => GraphiteThumbs.NotchStyle(false)),
             ],
             () => Vm.NotchStyle, v => Vm.NotchStyle = (NotchStyleMode)v));
-        var bg = Add(new KoyOptionCardGroup("NotchCollapsedBackgroundTitle",
+        var bg = Add(new KoyOptionCardGroup("NotchCollapsedBackgroundTitle", nameof(KoyWindowViewModel.NotchCollapsedBackground),
             [.. Backgrounds.Select(b => new OptionCardItem(b.Value, b.Key, () => GraphiteThumbs.Swatch(b.Value switch
             {
                 NotchCollapsedBackground.AlbumColor => GraphiteShapes.AlbumSwatch,
@@ -141,7 +141,7 @@ public sealed class NotchPageTop : KoyGraphitePageTop
                 _ => GraphiteShapes.Raised
             })))],
             () => Vm.NotchCollapsedBackground, v => Vm.NotchCollapsedBackground = (NotchCollapsedBackground)v));
-        var idle = Add(new KoyOptionCardGroup("IdleDisplayRowTitle",
+        var idle = Add(new KoyOptionCardGroup("IdleDisplayRowTitle", nameof(KoyWindowViewModel.IdleDisplayMode),
             [.. Idle.Select(i => new OptionCardItem(i.Value, i.Key, () => GraphiteThumbs.Idle(KoyGraphitePreview.NotchContent(i.Value))))],
             () => Vm.IdleDisplayMode, v => Vm.IdleDisplayMode = (IdleDisplayMode)v));
 
@@ -175,7 +175,7 @@ public sealed class NotchPageTop : KoyGraphitePageTop
     }
 }
 
-/// <summary>Dock: mini dock + Dock biçimi, Grup karoları (Grafit dock'ta), Pencere yaklaşınca (kapsülde).</summary>
+/// <summary>Dock: mini dock + Dock biçimi, Pencere yaklaşınca (kapsülde).</summary>
 public sealed class DockPageTop : KoyGraphitePageTop
 {
     private static readonly (DockProximityMode Value, string Key, string Note)[] Proximity =
@@ -188,33 +188,26 @@ public sealed class DockPageTop : KoyGraphitePageTop
     ];
 
     private readonly MiniDockPreview _preview = new();
-    private readonly FrameworkElement _tiles;
     private readonly FrameworkElement _proximity;
-    private readonly Grid _styleRow;
 
     public DockPageTop(KoyWindowViewModel vm)
         : base(vm, nameof(KoyWindowViewModel.DockStyle), nameof(KoyWindowViewModel.DockGraphiteTiles),
             nameof(KoyWindowViewModel.DockProximity), nameof(KoyWindowViewModel.DockEdge))
     {
         Children.Add(_preview);
-        var style = Add(new KoyOptionCardGroup("DockStyleTitle",
+        var style = Add(new KoyOptionCardGroup("DockStyleTitle", nameof(KoyWindowViewModel.DockStyle),
             [
                 new(DockStyleMode.FloatingCapsule, "StyleCapsule", () => GraphiteThumbs.DockStyle(false)),
                 new(DockStyleMode.FullWidth, "StyleFullWidth", () => GraphiteThumbs.DockStyle(true)),
             ],
             () => Vm.DockStyle, v => Vm.DockStyle = (DockStyleMode)v));
-        var tiles = Add(new KoyOptionCardGroup("DockGraphiteTilesTitle",
-            [new(true, "GraphiteTilesOn", () => GraphiteThumbs.Tiles(true)), new(false, "GraphiteTilesOff", () => GraphiteThumbs.Tiles(false))],
-            () => Vm.DockGraphiteTiles, v => Vm.DockGraphiteTiles = (bool)v));
-        var proximity = Add(new KoyOptionCardGroup("DockProximityTitle",
+        var proximity = Add(new KoyOptionCardGroup("DockProximityTitle", nameof(KoyWindowViewModel.DockProximity),
             [.. Proximity.Select(p => new OptionCardItem(p.Value, p.Key, () => GraphiteThumbs.Proximity(KoyGraphitePreview.DockScene(DockStyleMode.FloatingCapsule, p.Value))))],
             () => Vm.DockProximity, v => Vm.DockProximity = (DockProximityMode)v));
 
-        _tiles = tiles;
-        _proximity = proximity;
-        _styleRow = Columns((style, 1), (tiles, 1));
-        Children.Add(_styleRow);
-        Children.Add(Columns((proximity, 1)));
+        Children.Add(Columns((style, 1)));
+        _proximity = Columns((proximity, 1));
+        Children.Add(_proximity);
         Ready();
     }
 
@@ -223,13 +216,8 @@ public sealed class DockPageTop : KoyGraphitePageTop
     protected override void Refresh(bool animate)
     {
         var style = Shown(0, Vm.DockStyle);
-        var tiles = Groups[1].Hovered is bool h ? h : Vm.DockGraphiteTiles;
-        var proximity = Shown(2, Vm.DockProximity);
-        // Grup karoları yalnız Grafit dock'ta (dikey tam genişlik bugünkü çubuk), "Pencere yaklaşınca" yalnız kapsülde geçerli (DockSettingsMatrix).
+        var proximity = Shown(1, Vm.DockProximity);
         var graphite = DockGraphite.Applies(Vm.DockScope);
-        _tiles.Visibility = graphite ? Visibility.Visible : Visibility.Collapsed;
-        _styleRow.ColumnDefinitions[1].Width = graphite ? new GridLength(1, GridUnitType.Star) : new GridLength(0);
-        Groups[0].Margin = new Thickness(0, 0, graphite ? 4 : 0, 8);
         _proximity.Visibility = Vm.DockStyle == DockStyleMode.FullWidth ? Visibility.Collapsed : Visibility.Visible;
 
         var scene = KoyGraphitePreview.DockScene(style, proximity);
@@ -237,10 +225,9 @@ public sealed class DockPageTop : KoyGraphitePageTop
         var note = index switch
         {
             0 => style == DockStyleMode.FullWidth ? "DockStyleFullDesc" : "DockStyleCapsuleDesc",
-            1 => tiles ? "GraphiteTilesOn" : "GraphiteTilesOff",
             _ => scene.FullWidth ? "DockStyleFullDesc" : Proximity.First(p => p.Value == proximity).Note,
         };
-        _preview.Update(scene, tiles && graphite, Strings.Get(note), hovered: value is not null, animate);
+        _preview.Update(scene, Vm.DockGraphiteTiles && graphite, Strings.Get(note), hovered: value is not null, animate);
     }
 }
 
@@ -257,29 +244,18 @@ public sealed class AppearancePageTop : KoyGraphitePageTop
         [(CornerStyle.Sharp, "CornerSharp"), (CornerStyle.Standard, "CornerStandard"), (CornerStyle.Round, "CornerRound")];
 
     private readonly MiniDesktopPreview _preview = new();
-    private string? _hoveredAccent;
 
     public AppearancePageTop(KoyWindowViewModel vm)
         : base(vm, nameof(KoyWindowViewModel.Theme), nameof(KoyWindowViewModel.Material), nameof(KoyWindowViewModel.CornerRadius))
     {
         Children.Add(_preview);
-        var theme = Add(new KoyOptionCardGroup("ThemeTitle",
+        var theme = Add(new KoyOptionCardGroup("ThemeTitle", nameof(KoyWindowViewModel.Theme),
             [.. Themes.Select(t => new OptionCardItem(t.Value, t.Key, () => GraphiteThumbs.Theme(t.Value)))],
             () => Vm.Theme, v => Vm.Theme = (AppTheme)v));
-        var material = Add(new KoyOptionCardGroup("MaterialTitle",
+        var material = Add(new KoyOptionCardGroup("MaterialTitle", nameof(KoyWindowViewModel.Material),
             [.. Materials.Select(m => new OptionCardItem(m.Value, m.Key, () => GraphiteThumbs.Material(m.Value)))],
             () => Vm.Material, v => Vm.Material = (MaterialLevel)v));
-        var corner = Add(new KoyOptionCardGroup("CornerRadiusTitle",
-            [.. Corners.Select(c => new OptionCardItem(c.Value, c.Key, () => GraphiteThumbs.Corner(c.Value)))],
-            () => CornerSetting.Resolve(Vm.CornerRadius), v => Vm.CornerRadius = CornerSetting.ToStored((CornerStyle)v)));
-
         Children.Add(Columns((theme, 1), (material, 1)));
-        Children.Add(Columns((corner, 1)));
-        Children.Add(new KoyGraphiteAppearanceCard(vm, hex =>
-        {
-            _hoveredAccent = hex;
-            Refresh(animate: false);
-        }));
         Ready();
     }
 
@@ -289,12 +265,12 @@ public sealed class AppearancePageTop : KoyGraphitePageTop
     {
         var theme = Shown(0, Vm.Theme);
         var material = Shown(1, Vm.Material);
-        var corner = Shown(2, CornerSetting.Resolve(Vm.CornerRadius));
+        var corner = CornerSetting.Resolve(Vm.CornerRadius);
         var look = KoyGraphitePreview.DesktopLook(theme, !ThemeManager.SystemUsesLightTheme(), material, corner, KoyGraphiteResources.UsesDepth);
         var note = string.Join(" · ",
             Strings.Get(Themes.First(t => t.Value == theme).Key),
             Strings.Get(Materials.First(m => m.Value == material).Key),
             Strings.Get(Corners.First(c => c.Value == corner).Key));
-        _preview.Update(look, note, hovered: Hover().Value is not null || _hoveredAccent is not null, animate, _hoveredAccent);
+        _preview.Update(look, note, hovered: Hover().Value is not null, animate);
     }
 }

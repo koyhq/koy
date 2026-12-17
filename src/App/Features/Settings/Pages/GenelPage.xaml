@@ -14,77 +14,8 @@
         <TextBlock Text="{Binding [General], Source={x:Static res:Loc.Instance}}" Style="{StaticResource PageTitleStyle}" />
         <TextBlock Text="{Binding [GeneralSubtitle], Source={x:Static res:Loc.Instance}}" Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,8" />
 
-        <!-- Alt sekme çubuğu; "Yalnız değişenler" açıkken tüm alt sekmeler bir arada görünür. -->
-        <Border Name="SubTabBar" HorizontalAlignment="Left" Margin="0,4,0,12">
-            <Border.Style>
-                <Style TargetType="Border" BasedOn="{StaticResource SegmentContainerStyle}">
-                    <Setter Property="Visibility" Value="Visible" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <StackPanel Orientation="Horizontal">
-                <RadioButton Content="{Binding [SubTabGeneralSystem], Source={x:Static res:Loc.Instance}}" GroupName="GenelSubTabs"
-                             IsChecked="{Binding GeneralSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=0}"
-                             Style="{StaticResource SegRadioStyle}" />
-                <RadioButton Content="{Binding [SubTabGeneralProfiles], Source={x:Static res:Loc.Instance}}" GroupName="GenelSubTabs"
-                             IsChecked="{Binding GeneralSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=1}"
-                             Style="{StaticResource SegRadioStyle}" />
-                <RadioButton Content="{Binding [SubTabGeneralRules], Source={x:Static res:Loc.Instance}}" GroupName="GenelSubTabs"
-                             IsChecked="{Binding GeneralSubTabIndex, Converter={x:Static local:ComparisonToBoolConverter.Instance}, ConverterParameter=2}"
-                             Style="{StaticResource SegRadioStyle}" />
-            </StackPanel>
-        </Border>
-
-        <sub:GenelSystemSubPage x:Name="SubTab0">
-            <sub:GenelSystemSubPage.Style>
-                <Style TargetType="sub:GenelSystemSubPage">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding GeneralSubTabIndex}" Value="0">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:GenelSystemSubPage.Style>
-        </sub:GenelSystemSubPage>
-
-        <sub:GenelProfilesSubPage x:Name="SubTab1">
-            <sub:GenelProfilesSubPage.Style>
-                <Style TargetType="sub:GenelProfilesSubPage">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding GeneralSubTabIndex}" Value="1">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:GenelProfilesSubPage.Style>
-        </sub:GenelProfilesSubPage>
-
-        <sub:GenelRulesSubPage x:Name="SubTab2">
-            <sub:GenelRulesSubPage.Style>
-                <Style TargetType="sub:GenelRulesSubPage">
-                    <Setter Property="Visibility" Value="Collapsed" />
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding GeneralSubTabIndex}" Value="2">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                        <DataTrigger Binding="{Binding ShowChangedOnly}" Value="True">
-                            <Setter Property="Visibility" Value="Visible" />
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </sub:GenelRulesSubPage.Style>
-        </sub:GenelRulesSubPage>
+        <sub:GenelSystemSubPage x:Name="SubTab0" Tag="SubTabGeneralSystem" />
+        <sub:GenelProfilesSubPage x:Name="SubTab1" Tag="SubTabGeneralProfiles" />
+        <sub:GenelRulesSubPage x:Name="SubTab2" Tag="SubTabGeneralRules" />
     </StackPanel>
 </UserControl>
