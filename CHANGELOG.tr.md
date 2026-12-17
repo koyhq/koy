@@ -5,6 +5,20 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına day
 
 ---
 
+## [0.3.5](https://github.com/koyhq/koy/compare/v0.3.4...v0.3.5) (2026-12-17)
+- **Daha sade kurulum ve ayarlar.** Üç adımda dilinizi ve ekran düzeninizi seçin. İlgili ayarlar birlikte açılır. Bir özelliği kapattığınızda ona bağlı seçenekler gizlenir.
+- **Dalga üzerinden ileri veya geri sarın.** Çentikteki dalga rengini albüm kapağından alır. Şarkıda istediğiniz yere gitmek için dalgayı sürükleyin. Dalganın üzerindeki tek nokta şarkının neresinde olduğunuzu gösterir.
+- **Dock klasörlerini kolayca düzenleyin.** Adı değiştirmek için başlığa veya kaleme tıklayın. Enter ile kaydedin, Esc ile vazgeçin. Klasörün dışına tıklayarak kapatın.
+
+### Düzeltmeler
+
+* Koyu temada klasör içindeki uygulama adları artık okunuyor. Dock simgeleri ve klasörleri kısa tıklamalarda da tepki veriyor.
+* Oynat ve duraklat simgeleri tıklamayla birlikte değişiyor. Duraklatınca dalga ve üzerindeki nokta hemen duruyor.
+
+### Performans
+
+* Müzik kartı, oynatıcıdan gelen bildirimlerin arasında da noktayı akıcı biçimde ilerletiyor. Çizim için ayrılan belleği yeniden kullanarak geçici bellek ihtiyacını azaltıyor.
+
 ## [0.3.4](https://github.com/koyhq/koy/compare/v0.3.3...v0.3.4) (2026-12-14)
 Öne çıkanlar:
 - **Dock ses simgesi Windows ile aynı:** Varsayılan ses çıkışı değişince (kulaklık, Bluetooth, HDMI) ya da uykudan dönüşte ses sürücüsü yeniden kurulunca dock'taki ses simgesi Windows'un tersini gösterebiliyordu (Hızlı Ayarlar'da sessiz, dock'ta açık ya da tam tersi). Koy artık o anki varsayılan çıkış aygıtını izliyor; dock, çentikteki Kontrol sayfası ve ses göstergesi her zaman Windows ile aynı durumu gösteriyor.

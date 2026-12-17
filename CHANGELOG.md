@@ -7,6 +7,20 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 
 ---
 
+## [0.3.5](https://github.com/koyhq/koy/compare/v0.3.4...v0.3.5) (2026-12-17)
+- **Simpler setup and settings.** Choose a layout and language in three steps. Related controls now open together, and options that depend on a disabled setting stay out of the way.
+- **One waveform for playback and seeking.** Drag along the album-colored wave to jump to a different part of the song. A single dot follows the wave as the track plays.
+- **Easier Dock folders.** Click the folder title or pencil to rename it. Press Enter to save, Esc to cancel, or click outside the folder to close it.
+
+### Fixed
+
+* Folder labels stay readable in dark mode. Short clicks on Dock icons and folders now have visible feedback.
+* Play and pause icons respond to the click while the player confirms its state. Pausing holds the waveform and its position immediately.
+
+### Performance
+
+* The music card updates the dot between player notifications and reuses drawing buffers to reduce temporary allocations.
+
 ## [0.3.4](https://github.com/koyhq/koy/compare/v0.3.3...v0.3.4) (2026-12-14)
 Highlights:
 - **Dock volume icon in sync with Windows:** the dock's volume icon could show the opposite of Windows' own state (muted in Quick Settings, unmuted in the dock, or the other way round) after the default output device changed (headset, Bluetooth, HDMI) or the audio driver restarted on resume from sleep. Koy now follows the current default output device, so the dock, the notch Control page and the volume indicator always show the same state as Windows.
