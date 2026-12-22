@@ -2205,6 +2205,24 @@
   <data name="SystemKoySelf" xml:space="preserve">
     <value>Koy itself</value>
   </data>
+  <data name="SystemCleanMemory" xml:space="preserve">
+    <value>Free up memory</value>
+  </data>
+  <data name="SystemCleanMemoryTip" xml:space="preserve">
+    <value>Free up memory. Empties the memory of background apps; the effect is temporary, apps take it back as you use them.</value>
+  </data>
+  <data name="SystemCleaning" xml:space="preserve">
+    <value>Freeing memory…</value>
+  </data>
+  <data name="SystemCleaned" xml:space="preserve">
+    <value>{0} freed (temporary)</value>
+  </data>
+  <data name="SystemCleanNoChange" xml:space="preserve">
+    <value>No noticeable change</value>
+  </data>
+  <data name="SystemCleanFailed" xml:space="preserve">
+    <value>Could not free memory</value>
+  </data>
   <data name="HomeCpu" xml:space="preserve">
     <value>CPU</value>
   </data>

@@ -69,6 +69,15 @@ Unutma:
 
 Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`); `App.ReloadNotch` görünümden bağımsız durumu (`FocusTimers`, `KeepAwakeController`, pano geçmişi payı) `NotchFeature.StopForReload` → `NotchCarryOver` ile yeni örneğe devreder, yeni Pomodoro süreleri `FocusTimers.Reconfigure` ile sonraki oturumdan geçerli olur. Yeni böyle bir durum eklenirse devre katılır. Zamanlayıcı ya da yoklama yok.
 
+## RAM temizle (Sistem sayfası)
+| Katman | Dosya | Ne yapılır |
+|---|---|---|
+| Core | `src/Core/SystemStats/MemoryClean.cs` | `MemoryCleanPolicy` (hangi süreç atlanır), sonuç ve eşik, `IMemoryCleaner`; test: `MemoryCleanPolicyTests` |
+| Platform | `src/Platform/SystemStats/MemoryCleaner.cs` | `EmptyWorkingSet`, her ekranda en üstteki, ses kullanan ve o an çalışan (işlemci kullanan) süreçler atlanır; 5 sn sonra kullanılabilir bellek farkı |
+| App | `src/App/Features/SystemInfo/` | Düğme `SystemPanel.xaml`, komut `SystemStatsViewModel.CleanMemoryAsync` |
+
+Sınırlar: yalnız kullanıcı basınca çalışır (zamanlayıcı, eşik yok), yönetici yetkisi istemez, bekleme listesine dokunmaz ve Koy'un kendi çalışma kümesini boşaltmaz. Etki geçicidir, arayüz bunu söyler.
+
 ## Çentik kartı ve Windows bildirimleri
 | Katman | Dosya | Ne yapılır |
 |---|---|---|

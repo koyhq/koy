@@ -193,6 +193,14 @@ MIB_IF_TABLE2
 MIB_IF_ROW2
 K32GetProcessMemoryInfo
 PROCESS_MEMORY_COUNTERS_EX2
+K32EmptyWorkingSet
+CreateToolhelp32Snapshot
+Process32FirstW
+Process32NextW
+PROCESSENTRY32W
+IAudioSessionManager2
+IAudioSessionEnumerator
+IAudioSessionControl2
 GetCurrentProcess
 
 WlanOpenHandle
