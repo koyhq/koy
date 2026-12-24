@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Koy.Core.Diagnostics;
+using Koy.Core.Shell;
 using Koy.Core.SystemStats;
+using Koy.Platform.Display;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Dwm;
@@ -157,35 +159,43 @@ public sealed class MemoryCleaner : IMemoryCleaner
     }
 
     /// <summary>
-    /// Kullanıcının baktığı uygulamalar: ön plandaki, her ekranda en üstteki pencere ve onların üstünde duran küçük
-    /// pencereler (resim içinde resim, sabitlenmiş not). Yalnız ön plana bakmak yetmez: çentik açılınca odak Koy'da olabilir.
+    /// Kullanıcının baktığı uygulamalar: ön plandaki ve ekranda bir parçası görünen her pencere (karar: MemoryCleanVisibility).
+    /// Yalnız ön plana bakmak yetmez: çentik açılınca odak Koy'da olabilir.
     /// </summary>
     private static unsafe HashSet<int> VisibleProcessIds()
     {
-        var result = new HashSet<int> { ProcessIdOf(PInvoke.GetForegroundWindow()) };
-        var coveredMonitors = new HashSet<nint>();
+        var windows = new List<MemoryCleanWindow>();
         var ownPid = Environment.ProcessId;
+        // EnumWindows üstten alta sıralar.
         PInvoke.EnumWindows((HWND hwnd, LPARAM _) =>
         {
-            if (!PInvoke.IsWindowVisible(hwnd) || PInvoke.IsIconic(hwnd) || IsCloaked(hwnd))
+            if (!PInvoke.IsWindowVisible(hwnd) || IsCloaked(hwnd))
                 return true;
 
             var pid = ProcessIdOf(hwnd);
             if (pid == 0 || pid == ownPid || !HasTitle(hwnd) || hwnd == PInvoke.GetShellWindow())
                 return true;
 
-            var monitor = (nint)PInvoke.MonitorFromWindow(hwnd, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST).Value;
-            if (coveredMonitors.Contains(monitor))
-                return true;
-
-            result.Add(pid);
-            const WINDOW_EX_STYLE floating = WINDOW_EX_STYLE.WS_EX_TOPMOST | WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_NOACTIVATE;
+            // Katmanlı (LAYERED) pencere yarı saydam olabilir: arkasını örttüğü varsayılmaz.
+            const WINDOW_EX_STYLE floating = WINDOW_EX_STYLE.WS_EX_TOPMOST | WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_NOACTIVATE | WINDOW_EX_STYLE.WS_EX_LAYERED;
             var style = (WINDOW_EX_STYLE)PInvoke.GetWindowLong(hwnd, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
-            if ((style & floating) == 0)
-                coveredMonitors.Add(monitor);
+            windows.Add(new MemoryCleanWindow(pid, BoundsOf(hwnd), (style & floating) != 0, PInvoke.IsIconic(hwnd)));
             return true;
         }, 0);
-        return result;
+
+        using var monitors = new MonitorService();
+        var screens = monitors.GetMonitors().Select(m => m.WorkArea).ToList();
+        return [ProcessIdOf(PInvoke.GetForegroundWindow()), .. MemoryCleanVisibility.VisiblePids(windows, screens)];
+    }
+
+    // GetWindowRect görünmez boyutlandırma kenarını da sayar; yan yana pencerelerin arasından görünen uygulama örtülü sanılırdı.
+    private static unsafe WindowRect BoundsOf(HWND hwnd)
+    {
+        RECT r;
+        if (PInvoke.DwmGetWindowAttribute(hwnd, DWMWINDOWATTRIBUTE.DWMWA_EXTENDED_FRAME_BOUNDS, &r, (uint)sizeof(RECT)).Failed
+            && !PInvoke.GetWindowRect(hwnd, out r))
+            return WindowRect.Empty;
+        return new WindowRect(r.left, r.top, r.right, r.bottom);
     }
 
     // Mağaza uygulamasının çerçevesi ortak ApplicationFrameHost'undur; asıl süreç alt pencerededir; bulunamazsa 0.
