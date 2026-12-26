@@ -7,7 +7,6 @@ using Koy.Platform.Display;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Dwm;
-using Windows.Win32.Graphics.Gdi;
 using Windows.Win32.Media.Audio;
 using Windows.Win32.System.Com;
 using Windows.Win32.System.Diagnostics.ToolHelp;
@@ -47,11 +46,11 @@ public sealed class MemoryCleaner : IMemoryCleaner
     {
         try
         {
-            var before = AvailableBytes();
-            Trim();
+            var before = Read();
+            var trimmed = Trim();
             await Task.Delay(SettleTime).ConfigureAwait(false);
-            var after = AvailableBytes();
-            return before == 0 || after == 0 ? null : new MemoryCleanResult(before, after);
+            var after = Read();
+            return before is null || after is null ? null : new MemoryCleanResult(before.Value, after.Value, trimmed);
         }
         catch (Exception ex)
         {
@@ -60,26 +59,27 @@ public sealed class MemoryCleaner : IMemoryCleaner
         }
     }
 
-    private static void Trim()
+    /// <summary>Boşaltılan çalışma kümelerinin toplamını verir.</summary>
+    private static long Trim()
     {
         var processes = ListProcesses();
         // En sona bırakılır: liste ile boşaltma arasında kullanıcı başka uygulamaya geçmiş olabilir.
         var busy = AudioProcessIds();
         busy.UnionWith(VisibleProcessIds());
-        foreach (var pid in MemoryCleanPolicy.SelectTargets(processes, busy, Environment.ProcessId))
-            TryEmpty(pid);
+        var targets = MemoryCleanPolicy.SelectTargets(processes, busy, Environment.ProcessId).ToHashSet();
+        return processes.Where(p => targets.Contains(p.Pid) && TryEmpty(p.Pid)).Sum(p => p.WorkingSetBytes);
     }
 
-    private static void TryEmpty(int pid)
+    private static bool TryEmpty(int pid)
     {
         var handle = PInvoke.OpenProcess(
             PROCESS_ACCESS_RIGHTS.PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_ACCESS_RIGHTS.PROCESS_SET_QUOTA, false, (uint)pid);
         if (handle.IsNull)
-            return;
+            return false;
 
         try
         {
-            PInvoke.K32EmptyWorkingSet(handle);
+            return PInvoke.K32EmptyWorkingSet(handle);
         }
         finally
         {
@@ -176,16 +176,27 @@ public sealed class MemoryCleaner : IMemoryCleaner
             if (pid == 0 || pid == ownPid || !HasTitle(hwnd) || hwnd == PInvoke.GetShellWindow())
                 return true;
 
-            // Katmanlı (LAYERED) pencere yarı saydam olabilir: arkasını örttüğü varsayılmaz.
-            const WINDOW_EX_STYLE floating = WINDOW_EX_STYLE.WS_EX_TOPMOST | WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_NOACTIVATE | WINDOW_EX_STYLE.WS_EX_LAYERED;
+            const WINDOW_EX_STYLE floating = WINDOW_EX_STYLE.WS_EX_TOPMOST | WINDOW_EX_STYLE.WS_EX_TOOLWINDOW | WINDOW_EX_STYLE.WS_EX_NOACTIVATE;
             var style = (WINDOW_EX_STYLE)PInvoke.GetWindowLong(hwnd, WINDOW_LONG_PTR_INDEX.GWL_EXSTYLE);
-            windows.Add(new MemoryCleanWindow(pid, BoundsOf(hwnd), (style & floating) != 0, PInvoke.IsIconic(hwnd)));
+            windows.Add(new MemoryCleanWindow(pid, BoundsOf(hwnd), (style & floating) != 0 || IsTranslucent(hwnd, style), PInvoke.IsIconic(hwnd)));
             return true;
         }, 0);
 
         using var monitors = new MonitorService();
         var screens = monitors.GetMonitors().Select(m => m.WorkArea).ToList();
         return [ProcessIdOf(PInvoke.GetForegroundWindow()), .. MemoryCleanVisibility.VisiblePids(windows, screens)];
+    }
+
+    // Katmanlı pencere saydam olabilir; tam opaksa (Electron uygulamaları) sıradan pencere gibi arkasını örter. Okunamıyorsa saydam sayılır.
+    private static unsafe bool IsTranslucent(HWND hwnd, WINDOW_EX_STYLE style)
+    {
+        if ((style & WINDOW_EX_STYLE.WS_EX_LAYERED) == 0)
+            return false;
+
+        byte alpha;
+        LAYERED_WINDOW_ATTRIBUTES_FLAGS flags;
+        return !PInvoke.GetLayeredWindowAttributes(hwnd, null, &alpha, &flags)
+            || flags != LAYERED_WINDOW_ATTRIBUTES_FLAGS.LWA_ALPHA || alpha != byte.MaxValue;
     }
 
     // GetWindowRect görünmez boyutlandırma kenarını da sayar; yan yana pencerelerin arasından görünen uygulama örtülü sanılırdı.
@@ -329,9 +340,9 @@ public sealed class MemoryCleaner : IMemoryCleaner
         }
     }
 
-    private static long AvailableBytes()
+    private static MemoryReading? Read()
     {
         var mem = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
-        return PInvoke.GlobalMemoryStatusEx(ref mem) ? (long)mem.ullAvailPhys : 0;
+        return PInvoke.GlobalMemoryStatusEx(ref mem) ? new MemoryReading((long)mem.ullAvailPhys, (long)(mem.ullTotalPageFile - mem.ullAvailPageFile)) : null;
     }
 }

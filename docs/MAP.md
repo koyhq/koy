@@ -73,7 +73,7 @@ Unutma: ayar çentiği yeniden kurar (`RebuildsNotch`); `App.ReloadNotch` görü
 | Katman | Dosya | Ne yapılır |
 |---|---|---|
 | Core | `src/Core/SystemStats/MemoryClean.cs` | `MemoryCleanPolicy` (hangi süreç atlanır), sonuç ve eşik, `IMemoryCleaner`; test: `MemoryCleanPolicyTests`. `MemoryCleanVisibility.cs`: hangi pencere ekranda görünüyor; test: `MemoryCleanVisibilityTests` |
-| Platform | `src/Platform/SystemStats/MemoryCleaner.cs` | `EmptyWorkingSet`, ekranda bir parçası görünen, ses kullanan ve o an çalışan (işlemci kullanan) süreçler atlanır; 5 sn sonra kullanılabilir bellek farkı |
+| Platform | `src/Platform/SystemStats/MemoryCleaner.cs` | `EmptyWorkingSet`, ekranda bir parçası görünen, ses kullanan ve o an çalışan (işlemci kullanan) süreçler atlanır; 5 sn sonra kullanılabilir bellek farkı, başka uygulamaların bıraktığı bellek (commit düşüşü) çıkarılarak |
 | App | `src/App/Features/SystemInfo/` | Düğme `SystemPanel.xaml`, komut `SystemStatsViewModel.CleanMemoryAsync` |
 
 Sınırlar: yalnız kullanıcı basınca çalışır (zamanlayıcı, eşik yok), yönetici yetkisi istemez, bekleme listesine dokunmaz ve Koy'un kendi çalışma kümesini boşaltmaz. Etki geçicidir, arayüz bunu söyler.

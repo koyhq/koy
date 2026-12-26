@@ -32,7 +32,7 @@ internal sealed class FakeSystemStats : ISystemStatsService
 internal sealed class FakeMemoryCleaner : IMemoryCleaner
 {
     public Task<MemoryCleanResult?> CleanAsync() =>
-        Task.FromResult<MemoryCleanResult?>(new MemoryCleanResult(5L << 30, (5L << 30) + (1229L << 20)));
+        Task.FromResult<MemoryCleanResult?>(new MemoryCleanResult(new(5L << 30, 0), new((5L << 30) + (1229L << 20), 0), 2L << 30));
 }
 
 internal sealed class FakeShellActions : IShellActionService

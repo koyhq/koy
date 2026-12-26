@@ -6,13 +6,29 @@ namespace Koy.Core.SystemStats;
 /// <param name="IsWorking">Tarama sırasında işlemciyi kullanıyordu (render, derleme, dışa aktarma).</param>
 public readonly record struct MemoryCleanProcess(int Pid, int ParentPid, string Name, int SessionId, long WorkingSetBytes, bool IsWorking = false);
 
-/// <summary>Temizliğin sonucu. Ölçü "kullanılabilir" bellektir; arada başka uygulamalar da bellek alıp verebilir.</summary>
-public sealed record MemoryCleanResult(long AvailableBeforeBytes, long AvailableAfterBytes)
+/// <summary>Bir andaki kullanılabilir fiziksel bellek ve sistemin ayırdığı toplam bellek (commit).</summary>
+public readonly record struct MemoryReading(long AvailableBytes, long CommittedBytes);
+
+/// <summary>Temizliğin sonucu.</summary>
+/// <param name="TrimmedBytes">Boşaltılan çalışma kümelerinin toplamı; kazanç bundan büyük olamaz.</param>
+public sealed record MemoryCleanResult(MemoryReading Before, MemoryReading After, long TrimmedBytes)
 {
     /// <summary>Bundan küçük fark ölçüm gürültüsüdür; kazanç diye gösterilmez.</summary>
     public const long NoticeableBytes = 50L * 1024 * 1024;
 
-    public long FreedBytes => Math.Max(0, AvailableAfterBytes - AvailableBeforeBytes);
+    /// <summary>
+    /// Kullanılabilir bellekteki artış. Çalışma kümesini boşaltmak commit'i değiştirmez; commit düştüyse o kadarını
+    /// arada bellek bırakan başka uygulamalar açmıştır ve sayılmaz.
+    /// </summary>
+    public long FreedBytes
+    {
+        get
+        {
+            var gained = After.AvailableBytes - Before.AvailableBytes;
+            var releasedByOthers = Math.Max(0, Before.CommittedBytes - After.CommittedBytes);
+            return Math.Clamp(gained - releasedByOthers, 0, Math.Max(0, TrimmedBytes));
+        }
+    }
 
     public bool IsNoticeable => FreedBytes >= NoticeableBytes;
 }

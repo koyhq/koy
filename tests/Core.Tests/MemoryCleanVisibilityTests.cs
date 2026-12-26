@@ -23,6 +23,14 @@ public class MemoryCleanVisibilityTests
     public void KucukPencereninArkasindakiBuyukPencereGorunur() =>
         Assert.Equal([1, 2], Visible(W(1, 500, 100, 800, 800), W(2, 0, 0, 1920, 1040)));
 
+    // Örtülmeyen parça altta, üstte ya da solda kalabilir.
+    [Theory]
+    [InlineData(0, 0, 1920, 520)]
+    [InlineData(0, 520, 1920, 1040)]
+    [InlineData(960, 0, 1920, 1040)]
+    public void OrtulmeyenParcasiKalanPencereGorunur(int left, int top, int right, int bottom) =>
+        Assert.Equal([1, 2], Visible(W(1, left, top, right, bottom), W(2, 0, 0, 1920, 1040)));
+
     [Fact]
     public void TamOrtulenPencereGorunmez() =>
         Assert.Equal([1], Visible(W(1, 0, 0, 1920, 1040), W(2, 100, 100, 900, 900), W(3, 0, 0, 1920, 1040)));

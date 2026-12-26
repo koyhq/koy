@@ -89,14 +89,24 @@ public class MemoryCleanPolicyTests
     public void KendiSureciBilinmiyorsaHicbirSeySecilmez() =>
         Assert.Empty(MemoryCleanPolicy.SelectTargets([P(5, "Discord")], [], Own));
 
+    // (kullanılabilir, commit) önce → sonra, boşaltılan toplam (MB).
     [Theory]
-    [InlineData(1000, 1200, 200, true)]
-    [InlineData(1000, 1050, 50, true)]
-    [InlineData(1000, 1049, 49, false)]
-    [InlineData(1000, 900, 0, false)]
-    public void SonucYalnizGercekArtisiGosterir(long before, long after, long freed, bool noticeable)
+    [InlineData(1000, 5000, 1200, 5000, 800, 200, true)]
+    [InlineData(1000, 5000, 1050, 5000, 800, 50, true)]
+    [InlineData(1000, 5000, 1049, 5000, 800, 49, false)]
+    [InlineData(1000, 5000, 900, 5000, 800, 0, false)]
+    // Başka uygulama bellek bıraktı (24 Aralık ölçümü: boşaltma yokken +102 MB, commit -88 MB).
+    [InlineData(1000, 5000, 1102, 4912, 800, 14, false)]
+    [InlineData(1000, 5000, 1500, 4800, 800, 300, true)]
+    // Commit'in artması kazanca eklenmez.
+    [InlineData(1000, 5000, 1100, 5400, 800, 100, true)]
+    // Kazanç boşaltılandan büyük olamaz.
+    [InlineData(1000, 5000, 1300, 5000, 120, 120, true)]
+    [InlineData(1000, 5000, 1300, 5000, 0, 0, false)]
+    public void SonucYalnizTemizliginKazanciniGosterir(
+        long before, long commitBefore, long after, long commitAfter, long trimmed, long freed, bool noticeable)
     {
-        var result = new MemoryCleanResult(before * Mb, after * Mb);
+        var result = new MemoryCleanResult(new(before * Mb, commitBefore * Mb), new(after * Mb, commitAfter * Mb), trimmed * Mb);
         Assert.Equal(freed * Mb, result.FreedBytes);
         Assert.Equal(noticeable, result.IsNoticeable);
     }
