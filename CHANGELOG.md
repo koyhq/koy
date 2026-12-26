@@ -7,6 +7,20 @@ Entries up to 0.2.2 are English summaries. The full history of those releases is
 
 ---
 
+## [0.3.6](https://github.com/koyhq/koy/compare/v0.3.5...v0.3.6) (2026-12-26)
+
+
+### Added
+
+* **notch:** add a free up memory button to the System page ([d03ea51](https://github.com/koyhq/koy/commit/d03ea51084e219c8073d634f94477d87abf717c0))
+* **notch:** add a free up memory button to the System page ([0ee68bb](https://github.com/koyhq/koy/commit/0ee68bb9b8665f68d6275f5d3c2d18598ebbd795))
+
+
+### Fixed
+
+* **notch:** keep every visible app out of the memory cleanup ([38187c2](https://github.com/koyhq/koy/commit/38187c27a9ced9c6593d840831a7b6c22566932e))
+* **notch:** report only the memory the cleanup itself freed ([4cd4b44](https://github.com/koyhq/koy/commit/4cd4b4470ff8b6bf94ec2014b9f63f94ac72e62c))
+
 ## [0.3.5](https://github.com/koyhq/koy/compare/v0.3.4...v0.3.5) (2026-12-17)
 - **Simpler setup and settings.** Choose a layout and language in three steps. Related controls now open together, and options that depend on a disabled setting stay out of the way.
 - **One waveform for playback and seeking.** Drag along the album-colored wave to jump to a different part of the song. A single dot follows the wave as the track plays.
