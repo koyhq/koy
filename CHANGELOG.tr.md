@@ -5,6 +5,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) standardına day
 
 ---
 
+## [0.3.6](https://github.com/koyhq/koy/compare/v0.3.5...v0.3.6) (2026-12-26)
+- **Çentikten RAM temizle.** Sistem sayfasındaki bellek kartına süpürge düğmesi geldi. Tek tıkla arka planda boşta duran uygulamaların belleğini boşaltır ve ne kadar yer açıldığını gösterir. Etkisi geçicidir: uygulamalar kullandıkça belleği geri alır.
+
+### Eklenenler
+
+* Temizlik yalnız sen tıklayınca çalışır, yönetici izni istemez. Ekranda görünen, ses kullanan ya da arka planda iş yapan uygulamalara, ekran okuyuculara ve sanal makinelere dokunmaz.
+* Sonuç yalnız temizliğin açtığı belleği sayar. O sırada başka uygulamaların bıraktığı bellek eklenmez, küçük farklarda "Belirgin değişiklik yok" yazar.
+
 ## [0.3.5](https://github.com/koyhq/koy/compare/v0.3.4...v0.3.5) (2026-12-17)
 - **Daha sade kurulum ve ayarlar.** Üç adımda dilinizi ve ekran düzeninizi seçin. İlgili ayarlar birlikte açılır. Bir özelliği kapattığınızda ona bağlı seçenekler gizlenir.
 - **Dalga üzerinden ileri veya geri sarın.** Çentikteki dalga rengini albüm kapağından alır. Şarkıda istediğiniz yere gitmek için dalgayı sürükleyin. Dalganın üzerindeki tek nokta şarkının neresinde olduğunuzu gösterir.
