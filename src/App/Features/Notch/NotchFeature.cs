@@ -106,6 +106,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
     private WeatherService? _weatherService;
     // Cihaz konumunun yer adı: bütün ekranların çentikleri tek servisi paylaşır (koordinat başına tek istek).
     private readonly PlaceNameService _placeNameService = new();
+    private readonly Koy.Platform.SystemStats.MemoryCleaner _memoryCleaner = new();
     // Kurulması ucuz: dosya ya da ağ işi yalnız Ana sayfa görünürken başlar.
     private readonly Koy.Core.Lyrics.LyricsProvider _lyricsProvider = new(
         new Koy.Core.Lyrics.LocalLyricsSource(Koy.Core.Lyrics.LocalLyricsSource.DefaultDirectory),
@@ -297,7 +298,7 @@ public sealed class NotchFeature(AppSettings settings, SharedServices services, 
         var calendarVm = new CalendarViewModel(settings, _sharedEvents);
         // Sistem verisi çentik açıkken ve Ana ya da Sistem görünürken alınır, yoksa bırakılır (SystemStatsViewModel.SetActive).
         var systemVm = new SystemStatsViewModel(() => services.AcquireSystemStats(_networkService), services.ReleaseSystemStats,
-            networkUnit: settings.General.NetworkSpeedUnit);
+            networkUnit: settings.General.NetworkSpeedUnit, cleaner: _memoryCleaner);
         var quickLaunchVm = new QuickLaunchViewModel(services.QuickLaunch);
         var clipboardVm = _clipboardHistory is null ? null : new ClipboardViewModel(_clipboardHistory);
 

@@ -28,6 +28,13 @@ internal sealed class FakeSystemStats : ISystemStatsService
     public void Dispose() { }
 }
 
+/// <summary>Hiçbir sürece dokunmaz; sonuç satırını göstermek için sabit bir kazanç döner.</summary>
+internal sealed class FakeMemoryCleaner : IMemoryCleaner
+{
+    public Task<MemoryCleanResult?> CleanAsync() =>
+        Task.FromResult<MemoryCleanResult?>(new MemoryCleanResult(new(5L << 30, 0), new((5L << 30) + (1229L << 20), 0), 2L << 30));
+}
+
 internal sealed class FakeShellActions : IShellActionService
 {
     public void SendWinKey() { }

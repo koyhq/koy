@@ -2205,6 +2205,24 @@
   <data name="SystemKoySelf" xml:space="preserve">
     <value>Koy'un kendisi</value>
   </data>
+  <data name="SystemCleanMemory" xml:space="preserve">
+    <value>RAM temizle</value>
+  </data>
+  <data name="SystemCleanMemoryTip" xml:space="preserve">
+    <value>RAM temizle. Arka plandaki uygulamaların belleğini boşaltır; etkisi geçicidir, uygulamalar kullandıkça geri alır.</value>
+  </data>
+  <data name="SystemCleaning" xml:space="preserve">
+    <value>Temizleniyor…</value>
+  </data>
+  <data name="SystemCleaned" xml:space="preserve">
+    <value>{0} açıldı (geçici)</value>
+  </data>
+  <data name="SystemCleanNoChange" xml:space="preserve">
+    <value>Belirgin değişiklik yok</value>
+  </data>
+  <data name="SystemCleanFailed" xml:space="preserve">
+    <value>Temizlenemedi</value>
+  </data>
   <data name="HomeCpu" xml:space="preserve">
     <value>CPU</value>
   </data>

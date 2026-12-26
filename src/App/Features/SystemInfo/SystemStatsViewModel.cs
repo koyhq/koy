@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Koy.App.Resources;
 using Koy.Core.SystemStats;
 
@@ -15,12 +16,15 @@ namespace Koy.App.Features.SystemInfo;
 public sealed partial class SystemStatsViewModel : ObservableObject, IDisposable
 {
     private const string NoValue = "–";
+    private static readonly TimeSpan CleanMessageTime = TimeSpan.FromSeconds(6);
 
     private readonly Func<ISystemStatsService> _acquire;
     private readonly Action _release;
     private readonly Dispatcher _dispatcher;
     private readonly Koy.Core.Units.NetworkSpeedUnit _networkUnit;
+    private readonly IMemoryCleaner? _cleaner;
     private ISystemStatsService? _service;
+    private string? _cleanMessage;
     private bool _disposed;
 
     // Servis her görünüşte yeniden kurulur ve ilk örneğe kadar boştur; son tam örnek burada kalır ki
@@ -30,12 +34,15 @@ public sealed partial class SystemStatsViewModel : ObservableObject, IDisposable
     /// <param name="acquire">Servisi alır (SharedServices.AcquireSystemStats); çağrı sayılır.</param>
     /// <param name="release">Aldığı servisi bırakır (SharedServices.ReleaseSystemStats).</param>
     /// <param name="networkUnit">Ağ hızı birimi (bayt ya da bit, issue #77); ayar değişince çentik yeniden kurulur.</param>
+    /// <param name="cleaner">"RAM temizle" düğmesi; null ise düğme gizlenir.</param>
     public SystemStatsViewModel(Func<ISystemStatsService> acquire, Action release, Dispatcher? dispatcher = null,
-        Koy.Core.Units.NetworkSpeedUnit networkUnit = Koy.Core.Units.NetworkSpeedUnit.Bytes)
+        Koy.Core.Units.NetworkSpeedUnit networkUnit = Koy.Core.Units.NetworkSpeedUnit.Bytes,
+        IMemoryCleaner? cleaner = null)
     {
         _acquire = acquire;
         _release = release;
         _networkUnit = networkUnit;
+        _cleaner = cleaner;
         _dispatcher = dispatcher ?? Dispatcher.CurrentDispatcher;
         Apply(SystemSnapshot.Empty);
     }
@@ -62,6 +69,15 @@ public sealed partial class SystemStatsViewModel : ObservableObject, IDisposable
     /// <summary>"9,2 / 16 GB".</summary>
     [ObservableProperty]
     private string _memoryDetailText = "";
+
+    /// <summary>Sistem sayfasında bellek halkasının altı: normalde <see cref="MemoryDetailText"/>, temizlikte durum ve sonuç.</summary>
+    [ObservableProperty]
+    private string _memoryCaption = "";
+
+    /// <summary>Temizlik durumu ya da sonucu değişti; ekran okuyucuya yalnız bu duyurulur, saniyelik bellek değeri değil.</summary>
+    public event Action? CleanMessageShown;
+
+    public bool CanCleanMemory => _cleaner is not null;
 
     [ObservableProperty]
     private string _networkName = "";
@@ -96,6 +112,34 @@ public sealed partial class SystemStatsViewModel : ObservableObject, IDisposable
         {
             Deactivate();
         }
+    }
+
+    /// <summary>Yalnız düğmeyle çalışır. Sonuç bir süre halkanın altında durur; o sırada düğme yeniden basılamaz.</summary>
+    [RelayCommand]
+    private async Task CleanMemoryAsync()
+    {
+        if (_cleaner is null)
+            return;
+
+        ShowCleanMessage(Strings.Get("SystemCleaning"));
+        var result = await _cleaner.CleanAsync();
+        ShowCleanMessage(result switch
+        {
+            null => Strings.Get("SystemCleanFailed"),
+            { IsNoticeable: false } => Strings.Get("SystemCleanNoChange"),
+            _ => string.Format(CultureInfo.CurrentCulture, Strings.Get("SystemCleaned"),
+                SystemFormat.Size(result.FreedBytes, CultureInfo.CurrentCulture))
+        });
+        await Task.Delay(CleanMessageTime);
+        ShowCleanMessage(null);
+    }
+
+    private void ShowCleanMessage(string? message)
+    {
+        _cleanMessage = message;
+        MemoryCaption = message ?? MemoryDetailText;
+        if (message is not null)
+            CleanMessageShown?.Invoke();
     }
 
     private void Deactivate()
@@ -137,6 +181,7 @@ public sealed partial class SystemStatsViewModel : ObservableObject, IDisposable
         RamProgress = Math.Clamp(s.RamPercent, 0, 100) / 100;
         RamText = hasData ? SystemFormat.Percent(s.RamPercent, CultureInfo.CurrentCulture) : NoValue;
         MemoryDetailText = hasData ? SystemFormat.Memory(s.RamUsedBytes, s.RamTotalBytes, CultureInfo.CurrentCulture) : "";
+        MemoryCaption = _cleanMessage ?? MemoryDetailText;
 
         NetworkName = string.IsNullOrWhiteSpace(s.NetworkName) ? Strings.Get("SystemNoNetwork") : s.NetworkName;
         DownloadText = "↓ " + (hasRates ? SystemFormat.Speed(s.NetDownBytesPerSec, _networkUnit, CultureInfo.CurrentCulture) : NoValue);

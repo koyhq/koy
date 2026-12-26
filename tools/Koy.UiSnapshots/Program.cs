@@ -574,7 +574,7 @@ public static partial class Program
             new Koy.App.Features.Focus.FocusViewModel(timers, settings, tasks: MakeTasks()),
             new Koy.App.Features.Shelf.ShelfViewModel(new FakeShelf(shelf ?? [])),
             MakeCalendar(settings),
-            new Koy.App.Features.SystemInfo.SystemStatsViewModel(statsFactory ?? (() => new FakeSystemStats()), () => { }),
+            new Koy.App.Features.SystemInfo.SystemStatsViewModel(statsFactory ?? (() => new FakeSystemStats()), () => { }, cleaner: new FakeMemoryCleaner()),
             MakeQuickLaunch(),
             new Koy.App.Features.ClipboardPanel.ClipboardViewModel(new FakeClipboard()));
 
@@ -1602,6 +1602,12 @@ public static partial class Program
         set = MakeNotch(music: false);
         set.Vm.Controller.Expand(Koy.Core.Notch.NotchPanel.System);
         ShotNotch(set, name("sistem"), expanded: true);
+        // "RAM temizle" sonucu: halkanın altındaki satırda, düğme o sırada soluk.
+        // Dispatcher üzerinden: gerçek tıklamadaki gibi await arayüz iş parçacığına dönsün.
+        var systemVm = set.Vm.SystemStats;
+        System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => systemVm.CleanMemoryCommand.Execute(null));
+        Flush();
+        ShotNotch(set, name("sistem-temizlendi"), expanded: true);
         set.Vm.Dispose();
 
         // Sekmeden dönüş: servis yeni kurulur, yalnız anlık değerler (RAM) hazırdır; CPU ve hız son bilinen değerle görünür.
